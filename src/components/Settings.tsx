@@ -1,12 +1,18 @@
-import { useRef } from 'react'
-import {
-  Badge, Box, Button, Card, Flex, Heading, Select, Separator, Switch, Text, TextField,
-} from '@radix-ui/themes'
+import { useRef, useState } from 'react'
+import { AlertDialog, Button, Dialog, Flex, Select, Switch, TextField } from '@radix-ui/themes'
+import { ChevronIcon } from './icons'
 import { CADENCE_LABEL, fmtMoney, type Cadence } from '../periods'
 import { annualValue, type AppState, type LiveBenefit, type Override } from '../store'
 import type { OneOffBenefit } from '../benefits'
 
 const CADENCES: Cadence[] = ['monthly', 'quarterly', 'semiannual', 'annual']
+
+const PER: Record<Cadence, string> = {
+  monthly: 'a month',
+  quarterly: 'a quarter',
+  semiannual: 'every six months',
+  annual: 'a year',
+}
 
 interface Props {
   state: AppState
@@ -22,11 +28,30 @@ interface Props {
   importState: (s: AppState) => void
 }
 
+function Section({ title, intro, children }: { title: string; intro?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section>
+      <div className="section-head"><h2 className="section-title">{title}</h2></div>
+      <div className="surface">
+        {intro && <p className="muted" style={{ fontSize: 14, lineHeight: '20px', margin: 0 }}>{intro}</p>}
+        {children}
+      </div>
+    </section>
+  )
+}
+
 export function Settings({
   state, benefits, oneOffs, year,
   setAnnualFee, setCardOpened, setOverride, resetOverride, setOneOffYear, clearYear, importState,
 }: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
+  const [pending, setPending] = useState<AppState | null>(null)
+  const [importError, setImportError] = useState<string | null>(null)
+  const [confirmClear, setConfirmClear] = useState(false)
+  const [editing, setEditing] = useState<string | null>(null)
+  const [editingOneOff, setEditingOneOff] = useState<string | null>(null)
+  const editingBenefit = benefits.find((b) => b.id === editing)
+  const editingOneOffItem = oneOffs.find((o) => o.id === editingOneOff)
 
   function exportJson() {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })
@@ -41,20 +66,15 @@ export function Settings({
     setTimeout(() => URL.revokeObjectURL(url), 0)
   }
 
-  function importJson(file: File) {
+  function readFile(file: File) {
     file.text().then((text) => {
       try {
         const parsed = JSON.parse(text) as AppState
         if (typeof parsed !== 'object' || parsed === null || !('claims' in parsed)) {
           throw new Error('not a tracker file')
         }
-        const incoming = Object.keys(parsed.claims ?? {}).length
-        const current = Object.keys(state.claims).length
-        if (!confirm(
-          `Replace everything with this file? Your ${current} logged benefits, amounts and `
-          + `settings go away and ${incoming} from the file take their place. This cannot be undone.`
-        )) return
-        importState({
+        setImportError(null)
+        setPending({
           version: 1,
           annualFee: typeof parsed.annualFee === 'number' ? parsed.annualFee : state.annualFee,
           cardOpened: typeof parsed.cardOpened === 'string' ? parsed.cardOpened : state.cardOpened,
@@ -65,166 +85,109 @@ export function Settings({
           skipped: parsed.skipped ?? {},
         })
       } catch {
-        alert('That file is not a tracker export. Look for the platinum-tracker-YYYY-MM-DD.json that Export JSON writes.')
+        setImportError('That file isn’t a backup from this app. Look for a platinum-tracker file ending in .json.')
       }
     })
   }
 
   return (
-    <Flex direction="column" gap="4">
-      <Card size="3">
-        <Heading as="h2" size="3" mb="1">Your card</Heading>
-        <Text as="p" size="2" color="gray" mb="3">
-          The date you opened the card decides which periods were ever yours. Credits whose period
-          closed before then are shown as a dash rather than counted against you. The fee is what
-          the credits are measured against.
-        </Text>
-        <Flex gap="4" wrap="wrap">
-          <Box>
-            <Text as="label" size="1" color="gray" htmlFor="card-opened">Card opened</Text>
-            <Box mt="1">
-              <TextField.Root
-                id="card-opened"
-                type="date"
-                max={new Date().toISOString().slice(0, 10)}
-                style={{ width: 180 }}
-                value={state.cardOpened ?? ''}
-                onChange={(e) => setCardOpened(e.target.value || null)}
-              />
-            </Box>
-          </Box>
-          <Box>
-            <Text as="label" size="1" color="gray" htmlFor="annual-fee">Annual fee</Text>
-            <Box mt="1">
-              <TextField.Root
-                id="annual-fee"
-                type="number"
-                min="0"
-                step="1"
-                style={{ width: 140 }}
-                value={state.annualFee}
-                onChange={(e) => setAnnualFee(Math.max(0, Number(e.target.value) || 0))}
-              />
-            </Box>
-          </Box>
+    <div className="stack-lg">
+      <Section
+        title="Your card"
+        intro="Your opening date decides which periods were ever yours, so credits that closed before it aren't counted against you. The fee is what your credits are measured against."
+      >
+        <Flex gap="4" wrap="wrap" mt="4">
+          <div>
+            <label className="field-label" htmlFor="card-opened">Card opened</label>
+            <TextField.Root
+              id="card-opened"
+              type="date"
+              size="3"
+              max={new Date().toISOString().slice(0, 10)}
+              style={{ width: 190 }}
+              value={state.cardOpened ?? ''}
+              onChange={(e) => setCardOpened(e.target.value || null)}
+            />
+          </div>
+          <div>
+            <label className="field-label" htmlFor="annual-fee">Annual fee</label>
+            <TextField.Root
+              id="annual-fee"
+              type="number"
+              size="3"
+              min="0"
+              step="1"
+              style={{ width: 150 }}
+              value={state.annualFee}
+              onChange={(e) => setAnnualFee(Math.max(0, Number(e.target.value) || 0))}
+            >
+              <TextField.Slot>$</TextField.Slot>
+            </TextField.Root>
+          </div>
         </Flex>
-        {state.cardOpened && (
-          <Text as="p" size="1" color="gray" mt="3">
-            Periods that closed before {new Date(state.cardOpened + 'T00:00:00')
-              .toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} are
-            excluded. A period that was still open on that date counts in full.
-          </Text>
-        )}
-      </Card>
+      </Section>
 
-      <Card size="3">
-        <Heading as="h2" size="3" mb="1">Benefits and amounts</Heading>
-        <Text as="p" size="2" color="gray" mb="3">
-          Amounts came from public 2026 write-ups, and a few of them disagreed with each other. Your
-          statement is the authority: correct anything that is wrong here and the totals follow.
-          Turning a benefit off hides it everywhere and drops it from the math.
-        </Text>
-        {benefits.map((b, i) => (
-          <Box key={b.id}>
-            {i > 0 && <Separator size="4" my="3" />}
-            <Flex align="center" gap="3" wrap="wrap">
-              <Switch
-                checked={b.enabled}
-                aria-label={`Track ${b.name}`}
-                onCheckedChange={(checked) => setOverride(b.id, { enabled: checked })}
-              />
-              <Box style={{ flex: '1 1 220px' }}>
-                <Text as="div" size="2" weight="medium" color={b.enabled ? undefined : 'gray'}>{b.name}</Text>
-                <Flex gap="2" align="center" mt="1" wrap="wrap">
-                  <Text size="1" color="gray">{fmtMoney(annualValue(b))} a year</Text>
-                  {b.confidence === 'check' && <Badge size="1" color="amber" variant="outline">verify</Badge>}
-                  {b.retired && <Badge size="1" color="gray" variant="outline">retired</Badge>}
-                  {b.edited && <Badge size="1" color="indigo" variant="outline">edited</Badge>}
-                </Flex>
-              </Box>
-              <TextField.Root
-                type="number"
-                min="0"
-                step="0.01"
-                size="2"
-                style={{ width: 104 }}
-                value={b.amount}
-                aria-label={`Amount per period for ${b.name}`}
-                onChange={(e) => setOverride(b.id, { amount: Math.max(0, Number(e.target.value) || 0) })}
-              />
-              <Select.Root
-                value={b.cadence}
-                onValueChange={(v) => setOverride(b.id, { cadence: v as Cadence })}
-              >
-                <Select.Trigger aria-label={`Cadence for ${b.name}`} style={{ width: 132 }} />
-                <Select.Content>
-                  {CADENCES.map((c) => (
-                    <Select.Item key={c} value={c}>{CADENCE_LABEL[c]}</Select.Item>
-                  ))}
-                </Select.Content>
-              </Select.Root>
-              {(b.edited || state.overrides[b.id]) && (
-                <Button size="1" variant="ghost" color="gray" onClick={() => resetOverride(b.id)}>
-                  Default
-                </Button>
-              )}
-            </Flex>
-          </Box>
-        ))}
-      </Card>
+      <Section
+        title="Benefits and amounts"
+        intro="Amounts come from public 2026 write-ups, and a few disagreed. Your statement is the authority, so tap a credit to correct its amount or turn it off."
+      >
+        <div className="rows">
+          {benefits.map((b) => (
+            <button type="button" className="row" key={b.id} onClick={() => setEditing(b.id)}
+              aria-label={`Edit ${b.name}`}>
+              <div className="row-main" style={{ opacity: b.enabled ? 1 : .6 }}>
+                <div className="row-title">{b.name}</div>
+                <div className="row-sub" style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <span>{fmtMoney(b.amount)} {PER[b.cadence]}</span>
+                  {!b.enabled && <span className="chip">Off</span>}
+                  {b.confidence === 'check' && b.enabled && <span className="chip warning">Verify</span>}
+                  {b.edited && <span className="chip primary">Edited</span>}
+                </div>
+              </div>
+              <span className="chev"><ChevronIcon size={20} /></span>
+            </button>
+          ))}
+        </div>
+      </Section>
 
-      <Card size="3">
-        <Heading as="h2" size="3" mb="1">Multi-year credits</Heading>
-        <Text as="p" size="2" color="gray" mb="3">
-          Multi-year credits don't reset annually, so they stay out of the annual fee math. Record the year you
-          last claimed one.
-        </Text>
-        {oneOffs.map((o) => {
-          const usedYear = state.oneOffs[o.id]?.usedYear ?? null
-          const nextYear = usedYear === null ? null : usedYear + o.everyYears
-          const eligible = nextYear === null || nextYear <= year
-          return (
-            <Flex key={o.id} align="center" gap="3" wrap="wrap">
-              <Box style={{ flex: '1 1 220px' }}>
-                <Text as="div" size="2" weight="medium">{o.name}</Text>
-                <Text as="div" size="1" color="gray" mt="1">
-                  {fmtMoney(o.amount)} every {o.everyYears} years
-                  {usedYear === null
-                    ? ' · never claimed'
-                    : ` · claimed ${usedYear}, next eligible ${nextYear}`}
-                  {eligible && usedYear !== null && ' · eligible now'}
-                </Text>
-              </Box>
-              <TextField.Root
-                type="number"
-                min="2000"
-                max={year + 1}
-                step="1"
-                style={{ width: 120 }}
-                placeholder="Year used"
-                value={usedYear ?? ''}
-                aria-label={`Year last claimed for ${o.name}`}
-                onChange={(e) => setOneOffYear(o.id, e.target.value === '' ? null : Number(e.target.value))}
-              />
-              {usedYear !== null && (
-                <Button size="1" variant="ghost" color="gray" onClick={() => setOneOffYear(o.id, null)}>
-                  Clear
-                </Button>
-              )}
-            </Flex>
-          )
-        })}
-      </Card>
+      <Section
+        title="Multi-year credits"
+        intro="These don't reset every year, so they stay out of the fee math. Enter the year you last claimed each one."
+      >
+        <div className="rows">
+          {oneOffs.map((o) => {
+            const usedYear = state.oneOffs[o.id]?.usedYear ?? null
+            const nextYear = usedYear === null ? null : usedYear + o.everyYears
+            const eligible = nextYear === null || nextYear <= year
+            return (
+              <button type="button" className="row" key={o.id} onClick={() => setEditingOneOff(o.id)}
+                aria-label={`Edit ${o.name}`}>
+                <div className="row-main">
+                  <div className="row-title">{o.name}</div>
+                  <div className="row-sub" style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <span>
+                      {fmtMoney(o.amount)} every {o.everyYears} years
+                      {usedYear === null ? ', never claimed' : `, claimed ${usedYear}`}
+                    </span>
+                    {eligible
+                      ? <span className="chip success">Available now</span>
+                      : <span className="chip">Next in {nextYear}</span>}
+                  </div>
+                </div>
+                <span className="chev"><ChevronIcon size={20} /></span>
+              </button>
+            )
+          })}
+        </div>
+      </Section>
 
-      <Card size="3">
-        <Heading as="h2" size="3" mb="1">Your data</Heading>
-        <Text as="p" size="2" color="gray" mb="3">
-          Everything lives in this browser&rsquo;s local storage and never leaves your machine. Clearing
-          site data wipes it, so export a copy if you care about the history.
-        </Text>
-        <Flex gap="2" wrap="wrap">
-          <Button variant="soft" onClick={exportJson}>Export JSON</Button>
-          <Button variant="soft" onClick={() => fileRef.current?.click()}>Import JSON</Button>
+      <Section
+        title="Your data"
+        intro="Everything is stored in this browser and never leaves your machine. Clearing site data erases it, so export a backup if you want to keep your history."
+      >
+        <Flex gap="2" wrap="wrap" mt="4">
+          <Button variant="soft" onClick={exportJson}>Export a backup</Button>
+          <Button variant="soft" onClick={() => fileRef.current?.click()}>Restore a backup</Button>
           <input
             ref={fileRef}
             type="file"
@@ -232,23 +195,146 @@ export function Settings({
             style={{ display: 'none' }}
             onChange={(e) => {
               const f = e.target.files?.[0]
-              if (f) importJson(f)
+              if (f) readFile(f)
               e.target.value = ''
             }}
           />
-          <Button
-            variant="soft"
-            color="red"
-            onClick={() => {
-              if (confirm(`Clear the ${year} credits you logged by hand? Credits Plaid found on your statement stay, and so do amounts and settings. This cannot be undone.`)) {
-                clearYear(year)
-              }
-            }}
-          >
-            Clear {year} hand-logged
+          <Button variant="ghost" color="red" onClick={() => setConfirmClear(true)}>
+            Clear what I logged in {year}
           </Button>
         </Flex>
-      </Card>
-    </Flex>
+        {importError && <p style={{ color: 'var(--md-error)', fontSize: 14, margin: '12px 0 0' }}>{importError}</p>}
+      </Section>
+
+
+      <Dialog.Root open={editingBenefit !== undefined} onOpenChange={(o) => { if (!o) setEditing(null) }}>
+        {editingBenefit && (
+          <Dialog.Content className="sheet" maxWidth="440px" aria-describedby={undefined}>
+            <Dialog.Title className="sheet-title">{editingBenefit.name}</Dialog.Title>
+            <p className="sheet-sub">
+              {fmtMoney(annualValue(editingBenefit))} a year.{' '}
+              {editingBenefit.confidence === 'check'
+                ? 'Sources disagreed on this amount, so check it against your statement.'
+                : 'Changes apply right away.'}
+            </p>
+            <label className="row" style={{ cursor: 'pointer', flexWrap: 'nowrap', borderRadius: 16 }}>
+              <div className="row-main">
+                <div className="row-title">Track this credit</div>
+                <div className="row-sub">Turned off, it&rsquo;s hidden everywhere and left out of the totals.</div>
+              </div>
+              <Switch
+                checked={editingBenefit.enabled}
+                onCheckedChange={(checked) => setOverride(editingBenefit.id, { enabled: checked })}
+              />
+            </label>
+            <Flex gap="3" mt="4" wrap="wrap">
+              <div style={{ flex: '1 1 140px' }}>
+                <label className="field-label" htmlFor="edit-amount">Amount</label>
+                <TextField.Root
+                  id="edit-amount"
+                  type="number"
+                  size="3"
+                  min="0"
+                  step="0.01"
+                  value={editingBenefit.amount}
+                  onChange={(e) => setOverride(editingBenefit.id, { amount: Math.max(0, Number(e.target.value) || 0) })}
+                >
+                  <TextField.Slot>$</TextField.Slot>
+                </TextField.Root>
+              </div>
+              <div style={{ flex: '1 1 140px' }}>
+                <label className="field-label" htmlFor="edit-cadence">Resets</label>
+                <Select.Root
+                  value={editingBenefit.cadence}
+                  onValueChange={(v) => setOverride(editingBenefit.id, { cadence: v as Cadence })}
+                >
+                  <Select.Trigger id="edit-cadence" style={{ width: '100%', height: 40 }} />
+                  <Select.Content>
+                    {CADENCES.map((c) => (
+                      <Select.Item key={c} value={c}>{CADENCE_LABEL[c]}</Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Root>
+              </div>
+            </Flex>
+            <div className="sheet-actions">
+              {(editingBenefit.edited || state.overrides[editingBenefit.id]) && (
+                <Button variant="ghost" size="3" onClick={() => resetOverride(editingBenefit.id)}
+                  style={{ marginRight: 'auto' }}>
+                  Reset to default
+                </Button>
+              )}
+              <Dialog.Close><Button size="3">Done</Button></Dialog.Close>
+            </div>
+          </Dialog.Content>
+        )}
+      </Dialog.Root>
+
+      <Dialog.Root open={editingOneOffItem !== undefined} onOpenChange={(o) => { if (!o) setEditingOneOff(null) }}>
+        {editingOneOffItem && (
+          <Dialog.Content className="sheet" maxWidth="440px" aria-describedby={undefined}>
+            <Dialog.Title className="sheet-title">{editingOneOffItem.name}</Dialog.Title>
+            <p className="sheet-sub">
+              {fmtMoney(editingOneOffItem.amount)} every {editingOneOffItem.everyYears} years. Enter the
+              year you last claimed it, or leave it blank if you never have.
+            </p>
+            <label className="field-label" htmlFor="oneoff-year">Year last claimed</label>
+            <TextField.Root
+              id="oneoff-year"
+              type="number"
+              size="3"
+              min="2000"
+              max={year + 1}
+              step="1"
+              placeholder="Never"
+              value={state.oneOffs[editingOneOffItem.id]?.usedYear ?? ''}
+              onChange={(e) => setOneOffYear(editingOneOffItem.id, e.target.value === '' ? null : Number(e.target.value))}
+            />
+            <div className="sheet-actions">
+              {state.oneOffs[editingOneOffItem.id]?.usedYear != null && (
+                <Button variant="ghost" size="3" style={{ marginRight: 'auto' }}
+                  onClick={() => setOneOffYear(editingOneOffItem.id, null)}>
+                  Never claimed
+                </Button>
+              )}
+              <Dialog.Close><Button size="3">Done</Button></Dialog.Close>
+            </div>
+          </Dialog.Content>
+        )}
+      </Dialog.Root>
+
+      <AlertDialog.Root open={pending !== null} onOpenChange={(o) => { if (!o) setPending(null) }}>
+        <AlertDialog.Content className="sheet" maxWidth="420px">
+          <AlertDialog.Title>Restore this backup?</AlertDialog.Title>
+          <AlertDialog.Description size="2">
+            It replaces everything in the app now, including your {Object.keys(state.claims).length} logged
+            benefits, amounts and settings, with the {Object.keys(pending?.claims ?? {}).length} from the file.
+            You can undo this right after.
+          </AlertDialog.Description>
+          <Flex gap="3" mt="4" justify="end">
+            <AlertDialog.Cancel><Button variant="ghost">Cancel</Button></AlertDialog.Cancel>
+            <AlertDialog.Action>
+              <Button onClick={() => { if (pending) importState(pending); setPending(null) }}>Restore</Button>
+            </AlertDialog.Action>
+          </Flex>
+        </AlertDialog.Content>
+      </AlertDialog.Root>
+
+      <AlertDialog.Root open={confirmClear} onOpenChange={setConfirmClear}>
+        <AlertDialog.Content className="sheet" maxWidth="420px">
+          <AlertDialog.Title>Clear what you logged in {year}?</AlertDialog.Title>
+          <AlertDialog.Description size="2">
+            Credits Plaid found on your statement stay, and so do your amounts and settings. You can
+            undo this right after.
+          </AlertDialog.Description>
+          <Flex gap="3" mt="4" justify="end">
+            <AlertDialog.Cancel><Button variant="ghost">Cancel</Button></AlertDialog.Cancel>
+            <AlertDialog.Action>
+              <Button color="red" onClick={() => clearYear(year)}>Clear {year}</Button>
+            </AlertDialog.Action>
+          </Flex>
+        </AlertDialog.Content>
+      </AlertDialog.Root>
+    </div>
   )
 }

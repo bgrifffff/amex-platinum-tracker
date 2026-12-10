@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Badge, Box, Button, Card, Flex, Separator, Text, TextField } from '@radix-ui/themes'
+import { Button, Dialog, DropdownMenu, IconButton, TextField } from '@radix-ui/themes'
 import { CADENCE_LABEL, fmtMoney, type PeriodRef } from '../periods'
 import type { LiveBenefit } from '../store'
+import { CheckIcon, ClockIcon, MoreIcon } from './icons'
 
 /**
  * Urgency is absolute calendar distance, not a fraction of the period.
@@ -24,25 +25,24 @@ export function statusOf(amount: number, used: number, daysLeft: number): Status
   return 'open'
 }
 
-function daysPhrase(daysLeft: number): string {
+export function daysPhrase(daysLeft: number): string {
   if (daysLeft === 0) return 'Ends today'
   if (daysLeft === 1) return '1 day left'
   return `${daysLeft} days left`
 }
 
+/** Chip tone for a deadline: neutral when distant, blue within a month, red within a week. */
+export function deadlineTone(daysLeft: number): '' | 'primary' | 'error' {
+  if (daysLeft <= CRITICAL_DAYS) return 'error'
+  if (daysLeft <= URGENT_DAYS) return 'primary'
+  return ''
+}
+
 export const CADENCE_NOUN: Record<string, string> = {
   monthly: 'month',
   quarterly: 'quarter',
-  semiannual: 'half',
+  semiannual: 'half-year',
   annual: 'year',
-}
-
-const EDGE: Record<Status, string> = {
-  done: 'var(--green-9)',
-  critical: 'var(--red-9)',
-  urgent: 'var(--amber-9)',
-  partial: 'var(--green-a7)',
-  open: 'var(--gray-a6)',
 }
 
 interface Props {
@@ -62,160 +62,175 @@ interface Props {
   /** True when this period cannot be used at all, e.g. already billed elsewhere. */
   skipped?: boolean
   onSetSkipped: (skipped: boolean) => void
+  /** Show the deadline on the card itself, for views not already grouped by deadline. */
+  showDeadline?: boolean
 }
 
 export function BenefitCard({
   benefit, period, amount, used, daysLeft, onSetUsed, onSetEnrolled, skipped, onSetSkipped,
-  auto, awaiting, manualOnly,
+  auto, awaiting, manualOnly, showDeadline,
 }: Props) {
   const [showNote, setShowNote] = useState(false)
+  const [adding, setAdding] = useState(false)
   const [partial, setPartial] = useState('')
 
   const status = statusOf(amount, used, daysLeft)
+  const done = status === 'done'
   const remaining = Math.max(0, amount - used)
   // A posted credit is proof. A tick of my own only records that I spent the money.
   const confirmed = Boolean(auto)
-  const tickedOnly = status === 'done' && !confirmed
+  const noun = CADENCE_NOUN[benefit.cadence]
 
-  const partialIsValid = partial !== '' && Number.isFinite(Number(partial)) && Number(partial) > 0
+  const partialValue = Number(partial)
+  const partialIsValid = partial !== '' && Number.isFinite(partialValue) && partialValue > 0
 
   function applyPartial() {
     if (!partialIsValid) return
-    onSetUsed(Math.min(amount, used + Number(partial)))
+    onSetUsed(Math.min(amount, used + partialValue))
     setPartial('')
+    setAdding(false)
   }
 
+  const deadline = period.end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+
   return (
-    // Inset shadow rather than a border, so the rail follows the card's radius.
-    <Card size="2" style={{
-      boxShadow: `inset 4px 0 0 ${skipped ? 'var(--gray-a6)' : EDGE[status]}`,
-      opacity: skipped ? .72 : 1,
-    }}>
-      <Flex justify="between" gap="4" align="start" wrap="wrap">
-        <Box style={{ flex: '1 1 260px' }}>
-          <Text as="div" weight="medium" size="3">{benefit.name}</Text>
-          <Flex gap="2" mt="2" wrap="wrap" align="center">
-            {/* One badge for state, so "Used" and "awaiting" can never contradict each other. */}
-            {skipped ? (
-              <Badge color="gray" variant="soft">Not using this {CADENCE_NOUN[benefit.cadence]}</Badge>
-            ) : confirmed ? (
-              <Badge color="green" variant="solid">Credit posted &#10003;</Badge>
-            ) : awaiting ? (
-              <Badge color="blue" variant="surface">Spent, awaiting credit</Badge>
-            ) : tickedOnly ? (
-              <Badge color="green" variant="surface">Logged by hand</Badge>
-            ) : (
-              <Badge
-                variant="soft"
-                color={status === 'critical' ? 'red' : status === 'urgent' ? 'amber' : 'gray'}
-              >
-                {daysPhrase(daysLeft)}{status === 'critical' || status === 'urgent' ? '!' : ''}
-              </Badge>
-            )}
+    <div className={`bcard${skipped ? ' quiet' : ''}`} style={{ viewTransitionName: `card-${benefit.id}` } as React.CSSProperties}>
+      <div className="bcard-top">
+        <div style={{ minWidth: 0 }}>
+          <div className="bcard-name">{benefit.name}</div>
+          <div className="bcard-meta">
+            {CADENCE_LABEL[benefit.cadence]}, {period.label}
+            {showDeadline && !done && !skipped && `, use by ${deadline}`}
+          </div>
+        </div>
+        <div className={`bcard-amount num${done ? ' success' : ''}`}>
+          {used > 0 && !done
+            ? <>{fmtMoney(used)} <span className="of">of {fmtMoney(amount)}</span></>
+            : fmtMoney(amount)}
+        </div>
+      </div>
 
-            {/* An unenrolled credit pays nothing, so this is the only badge that
-                outranks the deadline. Everything else is a footnote and lives in Details. */}
-            {!benefit.enrolled && !skipped && <Badge color="red" variant="soft">Not enrolled</Badge>}
-          </Flex>
-        </Box>
+      <div className="bcard-chips">
+        {/* One chip for state, so "used" and "awaiting" can never contradict each other. */}
+        {skipped ? (
+          <span className="chip">Not using this {noun}</span>
+        ) : confirmed ? (
+          <span className="chip success"><CheckIcon size={14} />Credit posted</span>
+        ) : done ? (
+          <span className="chip success">Logged by you</span>
+        ) : awaiting ? (
+          <span className="chip primary">Spent, waiting for the credit</span>
+        ) : showDeadline ? (
+          <span className={`chip ${deadlineTone(daysLeft)}`}>
+            <ClockIcon size={14} />{daysPhrase(daysLeft)}
+          </span>
+        ) : null}
+        {/* Enrollment lives in one banner above the list. Repeating it on every card was noise,
+            so the card only says so in views where that banner isn't beside it. */}
+        {!benefit.enrolled && !skipped && showDeadline && <span className="chip warning">Not enrolled</span>}
+      </div>
 
-        <Box style={{ textAlign: 'right' }}>
-          {/* Green only once the whole credit is accounted for; a partial is not a win. */}
-          <Text as="div" size="5" weight="bold" className="num"
-            color={used >= amount ? 'green' : undefined}>
-            {used > 0 ? (
-              <>
-                <Text color={used >= amount ? 'green' : 'gray'}>{fmtMoney(used)}</Text>
-                {' / '}{fmtMoney(amount)}
-              </>
-            ) : fmtMoney(amount)}
-          </Text>
-          <Text as="div" size="1" color="gray">
-            {CADENCE_LABEL[benefit.cadence]} &middot; {period.label}
-          </Text>
-        </Box>
-      </Flex>
-
-      <Flex gap="2" mt="3" align="center" wrap="wrap">
+      <div className="bcard-actions">
         {skipped ? (
           <Button size="2" variant="soft" onClick={() => onSetSkipped(false)}>
-            I can use this after all
+            I can use it after all
           </Button>
-        ) : confirmed ? (
-          // Clearing a manual claim cannot remove a credit Amex actually posted,
-          // so offering the button would be offering an action that does nothing.
-          <Text size="1" color="gray">Amex posted this credit, so it can&rsquo;t be cleared by hand.</Text>
-        ) : status === 'done' ? (
-          <Button size="2" variant="soft" onClick={() => onSetUsed(0)}>Clear</Button>
+        ) : done ? (
+          confirmed ? null : (
+            <Button size="2" variant="ghost" onClick={() => onSetUsed(0)}>Clear</Button>
+          )
         ) : (
           <>
-            <Button size="2" variant="soft" onClick={() => onSetUsed(amount)}>
+            <Button size="2" onClick={() => onSetUsed(amount)}>
               Log {fmtMoney(remaining)} spent
             </Button>
+            <Button size="2" variant="ghost" onClick={() => setAdding(true)} style={{ marginLeft: 4 }}>
+              Log part of it
+            </Button>
+          </>
+        )}
+
+        <span className="spacer" />
+
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger>
+            <IconButton size="2" variant="ghost" color="gray" aria-label={`More for ${benefit.name}`}>
+              <MoreIcon />
+            </IconButton>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Content align="end">
+            <DropdownMenu.Item onSelect={() => setShowNote((v) => !v)}>
+              {showNote ? 'Hide details' : 'Show details'}
+            </DropdownMenu.Item>
+            {benefit.enroll && (
+              <DropdownMenu.Item onSelect={() => onSetEnrolled(!benefit.enrolled)}>
+                {benefit.enrolled ? 'Mark as not enrolled' : 'I’ve enrolled'}
+              </DropdownMenu.Item>
+            )}
+            {!skipped && !done && (
+              <DropdownMenu.Item onSelect={() => onSetSkipped(true)}>
+                I can&rsquo;t use it this {noun}
+              </DropdownMenu.Item>
+            )}
+            {used > 0 && !confirmed && (
+              <>
+                <DropdownMenu.Separator />
+                <DropdownMenu.Item color="red" onSelect={() => onSetUsed(0)}>
+                  Clear the {fmtMoney(used)} I logged
+                </DropdownMenu.Item>
+              </>
+            )}
+          </DropdownMenu.Content>
+        </DropdownMenu.Root>
+      </div>
+
+      <Dialog.Root open={adding} onOpenChange={(o) => { setAdding(o); if (!o) setPartial('') }}>
+        <Dialog.Content className="sheet" maxWidth="420px" aria-describedby={undefined}>
+          <Dialog.Title className="sheet-title">How much did you spend?</Dialog.Title>
+          <p className="sheet-sub num">
+            {used > 0
+              ? `${benefit.name}: ${fmtMoney(used)} of ${fmtMoney(amount)} is logged so far.`
+              : `${benefit.name}: up to ${fmtMoney(amount)} counts toward this credit.`}
+          </p>
+          <form onSubmit={(e) => { e.preventDefault(); applyPartial() }}>
+            <label className="field-label" htmlFor={`partial-${benefit.id}`}>Amount spent</label>
             <TextField.Root
-              size="2"
+              id={`partial-${benefit.id}`}
+              size="3"
               type="number"
+              inputMode="decimal"
               min="0"
               step="0.01"
-              placeholder="Add $"
-              style={{ width: 104 }}
+              autoFocus
               value={partial}
-              aria-label={`Amount to add to ${benefit.name}, on top of the ${fmtMoney(used)} already logged`}
               onChange={(e) => setPartial(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') applyPartial() }}
             >
               <TextField.Slot>$</TextField.Slot>
             </TextField.Root>
-            {/* Always mounted, so the commit control never appears out of nowhere. */}
-            <Button size="2" variant="soft" disabled={!partialIsValid} onClick={applyPartial}>Add</Button>
-            {used > 0 && (
-              <>
-                <Text size="1" color="gray" className="num">
-                  {partialIsValid
-                    ? `${fmtMoney(used)} + ${fmtMoney(Number(partial))} = ${fmtMoney(Math.min(amount, used + Number(partial)))}`
-                    : `${fmtMoney(used)} logged so far`}
-                </Text>
-                <Button size="2" variant="ghost" color="gray" onClick={() => onSetUsed(0)}>Clear</Button>
-              </>
-            )}
-          </>
-        )}
-        <Box style={{ flex: 1 }} />
-        {!skipped && used < amount && (
-          <Button size="2" variant="ghost" color="gray" onClick={() => onSetSkipped(true)}>
-            Can&rsquo;t use this {CADENCE_NOUN[benefit.cadence]}
-          </Button>
-        )}
-        {benefit.enroll && !skipped && (
-          <Button size="2" variant="ghost" color="gray"
-            onClick={() => onSetEnrolled(!benefit.enrolled)}>
-            {benefit.enrolled ? 'Mark not enrolled' : 'I\u2019ve enrolled'}
-          </Button>
-        )}
-        <Button size="2" variant="ghost" color="gray" onClick={() => setShowNote((v) => !v)} aria-expanded={showNote}>
-          {showNote ? 'Hide details' : 'Details'}
-        </Button>
-      </Flex>
+            <p className="muted num" style={{ fontSize: 13, margin: '8px 0 0', minHeight: 18 }}>
+              {partialIsValid && `That brings it to ${fmtMoney(Math.min(amount, used + partialValue))} of ${fmtMoney(amount)}.`}
+            </p>
+            <div className="sheet-actions">
+              <Dialog.Close><Button type="button" variant="ghost" size="3">Cancel</Button></Dialog.Close>
+              <Button type="submit" size="3" disabled={!partialIsValid}>Log it</Button>
+            </div>
+          </form>
+        </Dialog.Content>
+      </Dialog.Root>
 
       {showNote && (
-        <>
-          <Separator size="4" my="3" />
-          <Text as="p" size="2" color="gray">{benefit.note}</Text>
+        <div className="bcard-note">
+          <p>{benefit.note}</p>
           {benefit.confidence === 'check' && (
-            <Text as="p" size="2" color="gray" mt="2">
-              Sources disagreed on this amount, so check it against your statement and correct it
-              in Settings if it is wrong.
-            </Text>
+            <p>Sources disagreed on this amount, so check it against your statement and correct it in Settings if it&rsquo;s wrong.</p>
           )}
-          {manualOnly && <Text as="p" size="2" color="gray" mt="2">{manualOnly}</Text>}
+          {manualOnly && <p>{manualOnly}</p>}
           {!benefit.enrolled && (
-            <Text as="p" size="2" color="gray" mt="2">
-              Amex pays this credit only after you enroll in the Amex app. Spend against it before
-              then and you get nothing back.
-            </Text>
+            <p>Amex pays this credit only after you enroll in the Amex app. Anything you spend before then earns nothing back.</p>
           )}
-        </>
+          {confirmed && <p>Amex posted this credit, so it can&rsquo;t be cleared by hand.</p>}
+        </div>
       )}
-    </Card>
+    </div>
   )
 }

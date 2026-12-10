@@ -1,24 +1,16 @@
-import { Box, Card, Flex, Heading, Text } from '@radix-ui/themes'
 import {
   CADENCE_LABEL, fmtMoney, periodsInYear, type Cadence, type PeriodRef,
 } from '../periods'
-import { amountForPeriod, periodWasAvailable, type Claim, type LiveBenefit } from '../store'
+import { amountForPeriod, annualValue, periodWasAvailable, type Claim, type LiveBenefit } from '../store'
 
 const CADENCE_ORDER: Cadence[] = ['monthly', 'quarterly', 'semiannual', 'annual']
 
-const CADENCE_NOUN: Record<Cadence, string> = {
-  monthly: 'month',
-  quarterly: 'quarter',
-  semiannual: 'half',
-  annual: 'year',
-}
-
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-/** Column heading for one period: short enough to fit, specific enough to be unambiguous. */
+/** Column label: one letter for months so twelve fit on a phone, words for the rest. */
 function columnLabel(cadence: Cadence, index: number): string {
   switch (cadence) {
-    case 'monthly': return MONTH_SHORT[index]
+    case 'monthly': return MONTH_SHORT[index][0]
     case 'quarterly': return `Q${index + 1}`
     case 'semiannual': return index === 0 ? 'Jan–Jun' : 'Jul–Dec'
     case 'annual': return 'Full year'
@@ -44,170 +36,130 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
   const active = benefits.filter((b) => b.enabled)
 
   return (
-    <Flex direction="column" gap="4">
+    <div className="stack">
       {CADENCE_ORDER.map((cadence) => {
         const rows = active.filter((b) => b.cadence === cadence)
         if (rows.length === 0) return null
 
         const periods = periodsInYear(cadence, year)
-        const currentIndex = periods.length === 1 ? -1 : periods.findIndex(
-          (p) => p.start.getTime() <= now.getTime() && p.end.getTime() >= now.getTime(),
-        )
-        const openPeriod = periods.find(
-          (p) => p.start.getTime() <= now.getTime() && p.end.getTime() >= now.getTime(),
-        )
+        const cols = { gridTemplateColumns: `repeat(${periods.length}, minmax(0, 1fr))` }
+        const isOpen = (p: PeriodRef) => p.start.getTime() <= now.getTime() && p.end.getTime() >= now.getTime()
+        const currentIndex = periods.findIndex(isOpen)
+        const openPeriod = periods[currentIndex]
 
         return (
-          <Card size="2" key={cadence}>
-            <Flex justify="between" align="baseline" mb="3" wrap="wrap" gap="2">
-              <Heading as="h2" size="3">{CADENCE_LABEL[cadence]}</Heading>
+          <section className="surface" key={cadence} aria-labelledby={`cad-${cadence}`}>
+            <div className="section-head" style={{ margin: '0 0 12px' }}>
+              <h3 className="section-title" id={`cad-${cadence}`}>{CADENCE_LABEL[cadence]}</h3>
               {openPeriod && (
-                <Text size="1" color="gray">
-                  {currentIndex >= 0
-                    ? `Now in ${columnLabel(cadence, currentIndex)}, closes ${deadline(openPeriod)}`
+                <span className="muted" style={{ fontSize: 13 }}>
+                  {periods.length > 1
+                    ? `${cadence === 'monthly' ? MONTH_SHORT[currentIndex] : columnLabel(cadence, currentIndex)} closes ${deadline(openPeriod)}`
                     : `Closes ${deadline(openPeriod)}`}
-                </Text>
+                </span>
               )}
-            </Flex>
+            </div>
 
-            <Box style={{ overflowX: 'auto' }}>
-              <table className="grid">
-                <thead>
-                  <tr>
-                    <th scope="col">Benefit</th>
-                    {periods.map((p, i) => (
-                      <th key={p.key} scope="col" className={i === currentIndex ? 'current' : undefined}>
-                        {columnLabel(cadence, i)}
-                        {i === currentIndex && <span className="now-dot" aria-label="current period" />}
-                      </th>
-                    ))}
-                    <th scope="col">Used</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((b) => {
-                    let usedTotal = 0
-                    let reachable = 0
+            {periods.length > 1 && (
+              <div className="ycols" style={cols} aria-hidden>
+                {periods.map((p, i) => (
+                  <span key={p.key} className={i === currentIndex ? 'current' : undefined}>{columnLabel(cadence, i)}</span>
+                ))}
+              </div>
+            )}
 
-                    const cells = periods.map((period, i) => {
-                      const amount = amountForPeriod(b, period)
-                      const isCurrent = i === currentIndex
+            {rows.map((b) => {
+              let usedTotal = 0
+              let reachable = 0
 
-                      if (!periodWasAvailable(period, cardOpened)) {
-                        const label = `${b.name}, ${period.label}: before you opened the card`
-                        return (
-                          <td key={period.key}>
-                            <Text size="2" color="gray" title={label} aria-label={label}
-                              style={{ opacity: .4 }}>&ndash;</Text>
-                          </td>
-                        )
-                      }
+              const cells = periods.map((period, i) => {
+                const amount = amountForPeriod(b, period)
+                const current = i === currentIndex && periods.length > 1 ? ' current' : ''
 
-                      if (isSkipped(b.id, period.key)) {
-                        const label = `${b.name}, ${period.label}: you marked this one unusable`
-                        return (
-                          <td key={period.key} className={isCurrent ? 'current' : undefined}>
-                            <span className="pip skipped" title={label} aria-label={label}>
-                              &ndash;
-                            </span>
-                          </td>
-                        )
-                      }
+                if (!periodWasAvailable(period, cardOpened)) {
+                  const label = `${period.label}: before you opened the card`
+                  return <span key={period.key} className="pip na" role="img" title={label} aria-label={label} />
+                }
 
-                      reachable += amount
-                      const used = Math.min(claimFor(b.id, period.key)?.used ?? 0, amount)
-                      usedTotal += used
-                      const future = period.start.getTime() > now.getTime()
-                      const closed = period.end.getTime() < now.getTime()
+                if (isSkipped(b.id, period.key)) {
+                  const label = `${period.label}: you marked this one unusable`
+                  return <span key={period.key} className={`pip skipped${current}`} role="img" title={label} aria-label={label} />
+                }
 
-                      const cls = used >= amount ? 'used'
-                        : used > 0 ? 'partial'
-                        : closed ? 'missed'
-                        : ''
+                reachable += amount
+                const used = Math.min(claimFor(b.id, period.key)?.used ?? 0, amount)
+                usedTotal += used
+                const future = period.start.getTime() > now.getTime()
+                const closed = period.end.getTime() < now.getTime()
 
-                      const glyph = used >= amount ? '✓'
-                        : used > 0 ? '½'
-                        : closed ? '✕'
-                        : ''
+                const cls = used >= amount ? 'used' : used > 0 ? 'partial' : closed ? 'missed' : ''
+                const glyph = used >= amount ? '✓' : used > 0 ? '½' : closed ? '✕' : ''
 
-                      const title = `${b.name}, ${period.label}: ${fmtMoney(used)} of ${fmtMoney(amount)} used`
-                        + (future ? ` (opens ${period.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`
-                          : closed && used < amount ? ' (closed unused)'
-                          : ` (use by ${deadline(period)})`)
+                const title = `${period.label}: ${fmtMoney(used)} of ${fmtMoney(amount)} used`
+                  + (future ? `, opens ${period.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+                    : closed && used < amount ? ', closed unused'
+                    : `, use by ${deadline(period)}`)
 
-                      return (
-                        <td key={period.key} className={isCurrent ? 'current' : undefined}>
-                          <button
-                            className={`pip ${cls}`}
-                            title={title}
-                            aria-label={title}
-                            disabled={future}
-                            onClick={() => setUsed(b.id, period.key, used >= amount ? 0 : amount)}
-                          >
-                            {glyph}
-                          </button>
-                        </td>
-                      )
-                    })
+                return (
+                  <button
+                    key={period.key}
+                    className={`pip ${cls}${current}`}
+                    title={title}
+                    aria-label={title}
+                    aria-current={current ? 'date' : undefined}
+                    disabled={future}
+                    onClick={() => setUsed(b.id, period.key, used >= amount ? 0 : amount)}
+                  >
+                    {glyph}
+                  </button>
+                )
+              })
 
-                    return (
-                      <tr key={b.id}>
-                        <th scope="row">
-                          <Text as="div" size="2">{b.name}</Text>
-                          <Text as="div" size="1" color="gray">
-                            {fmtMoney(b.amount)} each {CADENCE_NOUN[cadence]}
-                          </Text>
-                        </th>
-                        {cells}
-                        <td>
-                          <Text size="2">{fmtMoney(usedTotal)}</Text>
-                          <Text size="2" color="gray"> / {fmtMoney(reachable)}</Text>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </Box>
-          </Card>
+              return (
+                <div className="yrow" key={b.id} role="group" aria-label={b.name}>
+                  <div className="yrow-head">
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 14, lineHeight: '20px', fontWeight: 500 }}>{b.name}</div>
+                      <div className="muted" style={{ fontSize: 12 }}>{fmtMoney(annualValue(b))} a year</div>
+                    </div>
+                    <div className="num" style={{ fontSize: 14, whiteSpace: 'nowrap' }}>
+                      {reachable === 0 ? <span className="muted">Not yours yet</span> : (
+                        <>
+                          <span style={{ fontWeight: 500 }}>{fmtMoney(usedTotal)}</span>
+                          <span className="muted"> of {fmtMoney(reachable)}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  <div className="ystrip" style={cols}>{cells}</div>
+                </div>
+              )
+            })}
+          </section>
         )
       })}
 
-      <Card size="2">
-        <Flex gap="4" wrap="wrap" mb="2">
+      <div className="surface-low">
+        <div className="legend">
           {[
-            { cls: 'used', glyph: '\u2713', label: 'Logged in full' },
-            { cls: 'partial', glyph: '\u00bd', label: 'Partly logged' },
-            { cls: 'missed', glyph: '\u2715', label: 'Expired unlogged' },
-            { cls: '', glyph: '', label: 'Open now' },
-            { cls: 'skipped', glyph: '\u2013', label: 'Not usable' },
+            { cls: 'used', glyph: '✓', label: 'Used' },
+            { cls: 'partial', glyph: '½', label: 'Partly used' },
+            { cls: 'missed', glyph: '✕', label: 'Expired unused' },
+            { cls: '', glyph: '', label: 'Open' },
+            { cls: 'skipped', glyph: '', label: 'Not usable' },
+            { cls: 'na', glyph: '', label: 'Before your card' },
           ].map((l) => (
-            <Flex key={l.label} align="center" gap="2">
-              {/* The legend keys are real pips, so they cannot drift from the grid. */}
-              <span className={`pip ${l.cls}`} aria-hidden>{l.glyph}</span>
-              <Text size="1" color="gray">{l.label}</Text>
-            </Flex>
+            // The legend keys are real pips, so they cannot drift from the grid.
+            <span key={l.label}><span className={`pip ${l.cls}`} aria-hidden>{l.glyph}</span>{l.label}</span>
           ))}
-          <Flex align="center" gap="2">
-            <span className="pip" style={{ opacity: .35 }} aria-hidden />
-            <Text size="1" color="gray">Not open yet</Text>
-          </Flex>
-          <Flex align="center" gap="2">
-            <Text size="1" color="gray" style={{ opacity: .4 }}>&ndash;</Text>
-            <Text size="1" color="gray">Before your card</Text>
-          </Flex>
-        </Flex>
-        <Text as="p" size="1" color="gray">
-          A highlighted column is the period you are in now. Clicking a square logs that
-          period&rsquo;s whole credit as spent, and clicking again clears it. Partial amounts go in
-          on the Now tab, and hovering a square shows its exact deadline.
-        </Text>
-      </Card>
-
-      <Text size="2" color="gray">
-        No credit rolls over. Every unused square is money gone on the last day of that month,
-        quarter or half.
-      </Text>
-    </Flex>
+          <span><span className="pip" style={{ opacity: .4 }} aria-hidden />Not open yet</span>
+        </div>
+        <p className="muted" style={{ fontSize: 13, lineHeight: '18px', margin: '12px 0 0' }}>
+          Tap a square to log that period&rsquo;s full credit, and tap again to clear it. The ringed
+          square is the period you&rsquo;re in. No credit rolls over, so an open square is money that
+          disappears when its period ends.
+        </p>
+      </div>
+    </div>
   )
 }
