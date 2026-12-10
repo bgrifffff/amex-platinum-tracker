@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check } from 'lucide-react'
+import { Check, CheckCircle2, Circle, CircleDot, Clock, MinusCircle } from 'lucide-react'
 import {
   Button, Chip, Field, InputWithPrefix, List, ListRow, Sheet, Switch, type ChipTone,
 } from '@/design-system'
@@ -102,6 +102,20 @@ export function CreditRow({
     setOpen(false)
   }
 
+  const stateIcon = skipped ? <MinusCircle className="text-text-secondary" />
+    : confirmed ? <CheckCircle2 className="text-success" />
+    : done ? <Check className="text-success" />
+    : awaiting ? <Clock className="text-primary-text" />
+    : used > 0 ? <CircleDot className="text-success" />
+    : <Circle className="text-outline" />
+
+  const stateLabel = skipped ? 'Skipped'
+    : confirmed ? 'Amex posted this credit'
+    : done ? 'You logged this as used'
+    : awaiting ? 'Spent, waiting for the credit'
+    : used > 0 ? `${fmtMoney(used)} of ${fmtMoney(amount)} logged`
+    : 'Not used yet'
+
   const statusChip = skipped ? <Chip>Skipped</Chip>
     : confirmed ? <Chip tone="success" icon={<Check />}>Credit posted</Chip>
     : done ? <Chip tone="success">Logged by you</Chip>
@@ -112,9 +126,10 @@ export function CreditRow({
   return (
     <>
       <ListRow
+        leading={stateIcon}
         title={benefit.name}
         muted={skipped}
-        actionLabel={`Open ${benefit.name}`}
+        actionLabel={`${benefit.name}. ${stateLabel}. Open to log spending`}
         onClick={(el) => { setOpener(el); setOpen(true) }}
         subtitle={
           <>
@@ -122,7 +137,7 @@ export function CreditRow({
               {CADENCE_LABEL[benefit.cadence]}, {period.label}
               {showDeadline && !done && !skipped ? `, use by ${deadline}` : ''}
             </span>
-            {statusChip}
+            {showDeadline ? statusChip : (confirmed || done || skipped || awaiting ? statusChip : null)}
             {/* The banner above this list already says which credits need enrolling.
                 Repeating it on every row put six amber chips on one screen. */}
             {!benefit.enrolled && !skipped && showDeadline && <Chip tone="warning">Not enrolled</Chip>}

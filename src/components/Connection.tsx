@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
+import { AlertCircle } from 'lucide-react'
 import { usePlaidLink } from 'react-plaid-link'
 import {
-  Banner, Button, Chip, List, ListRow, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Surface,
+  Button, Chip, List, ListRow, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Surface,
 } from '@/design-system'
 import { createLinkToken, exchangePublicToken, type BridgeStatus } from '../plaid'
 import { UNDETECTABLE, type LearnedRule, type MatchResult, type Txn } from '../matching'
-import { fmtMoney } from '../periods'
+import { fmtMoney, shortDate, shortIsoDate } from '../periods'
 import type { LiveBenefit } from '../store'
 
 function LinkButton({ onLinked, onError, label }: {
@@ -99,14 +100,21 @@ export function Connection({
         badges and inflate the headline, with nothing otherwise saying the money is fictional.
       */}
       {status?.linked && status.env === 'sandbox' && (
-        <Banner label="Test data" title="These numbers are test data"
-          body={<>Plaid&rsquo;s sandbox invents every transaction, so any &ldquo;Credit posted&rdquo; and the
-            totals on every other tab are fake. Set <Code>PLAID_ENV=production</Code> before trusting
-            them, and disconnect to clear the test data.</>} />
+        <Surface variant="tonal" as="section" aria-labelledby="sandbox-title">
+          <h3 className={H3} id="sandbox-title">These numbers are test data</h3>
+          <p className={P}>
+            Plaid&rsquo;s sandbox invents every transaction, so any &ldquo;Credit posted&rdquo; and the
+            totals on every other page are fake. Set <Code>PLAID_ENV=production</Code> before trusting
+            them, and disconnect to clear the test data.
+          </p>
+        </Surface>
       )}
 
       {error && online !== false && (
-        <div role="alert" className="rounded-lg bg-error-container px-5 py-4 text-body text-error">{error}</div>
+        <Surface role="alert" compact className="flex items-start gap-3 text-body">
+          <AlertCircle className="mt-0.5 size-5 shrink-0 text-error" aria-hidden />
+          <span>{error}</span>
+        </Surface>
       )}
 
       <Surface>
@@ -126,7 +134,7 @@ export function Connection({
               Connect the card and the app reads your statement credits directly. You sign in on
               American Express&rsquo;s own page through Plaid, so no password reaches this app, and the
               access token it stores never leaves your machine. Running against Plaid{' '}
-              <Chip tone="warning">{status.env}</Chip>.
+              <Chip>{status.env}</Chip>.
             </p>
             <LinkButton label="Connect American Express" onLinked={onRefresh} onError={onError} />
           </>
@@ -136,7 +144,7 @@ export function Connection({
               Connected to <span className="font-medium text-text">{status.institutionName ?? 'your card'}</span>{' '}
               &middot; {status.transactionCount} transactions &middot;{' '}
               {status.lastSyncedAt
-                ? `last synced ${new Date(status.lastSyncedAt).toLocaleString('en-US')}`
+                ? `last synced ${shortDate(new Date(status.lastSyncedAt))}`
                 : 'never synced'}{' '}
               &middot; Plaid {status.env}
             </p>
@@ -162,10 +170,10 @@ export function Connection({
             <div className="mt-3 flex flex-col gap-1">
               {match.credits.slice(0, 8).map((c) => (
                 <div key={c.transactionId} className="flex flex-wrap items-center gap-2 text-body">
-                  <span className="text-text-secondary">{c.date}</span>
+                  <span className="text-text-secondary">{shortIsoDate(c.date)}</span>
                   <span className="num font-medium">{fmtMoney(c.amount)}</span>
                   <span className="text-text-secondary">{c.name}</span>
-                  {c.confidence === 'medium' && <Chip tone="warning">Amount differs</Chip>}
+                  {c.confidence === 'medium' && <Chip>Amount differs</Chip>}
                 </div>
               ))}
             </div>
@@ -185,7 +193,7 @@ export function Connection({
               <ListRow
                 key={t.id}
                 title={t.name}
-                subtitle={<>{t.date} &middot; {fmtMoney(Math.abs(t.amount))} credited</>}
+                subtitle={<>{shortIsoDate(t.date)} &middot; {fmtMoney(Math.abs(t.amount))} credited</>}
                 trailing={
                   <Select onValueChange={(v) => teach(t.name, v)}>
                     <SelectTrigger className="w-[200px]" aria-label={`Assign ${t.name} to a benefit`}>

@@ -100,6 +100,17 @@ export function daysLeft(period: PeriodRef, now: Date): number {
   return Math.max(0, Math.round(ms / 86400000))
 }
 
+/** The one date style in the app: "Dec 31". */
+export function shortDate(d: Date): string {
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
+/** A Plaid date ("2026-11-22") as "Nov 22". Parsed as a local date so it doesn't slip a day. */
+export function shortIsoDate(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number)
+  return shortDate(new Date(y, m - 1, d))
+}
+
 export function fmtMoney(n: number): string {
   const rounded = Math.round(n * 100) / 100
   return rounded % 1 === 0

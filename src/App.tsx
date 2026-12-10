@@ -12,7 +12,7 @@ import { YearGrid } from './components/YearGrid'
 import { Settings } from './components/Settings'
 import { Connection } from './components/Connection'
 import { CATEGORY_ORDER, type Category } from './benefits'
-import { daysLeft, fmtMoney, periodFor } from './periods'
+import { daysLeft, fmtMoney, periodFor, shortDate } from './periods'
 import {
   amountForPeriod, annualValue, useTracker, yearTotals, type AppState, type Claim, type LiveBenefit,
 } from './store'
@@ -88,10 +88,6 @@ function focusSoon(selector: string) {
   window.setTimeout(() => {
     document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true })
   }, 320)
-}
-
-function shortDate(d: Date): string {
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
 function syncedAgo(iso: string | null, now: Date): string {

@@ -1,6 +1,6 @@
 import { cn, Surface } from '@/design-system'
 import {
-  CADENCE_LABEL, fmtMoney, periodsInYear, type Cadence, type PeriodRef,
+  CADENCE_LABEL, fmtMoney, shortDate, periodsInYear, type Cadence, type PeriodRef,
 } from '../periods'
 import { amountForPeriod, annualValue, periodWasAvailable, type Claim, type LiveBenefit } from '../store'
 
@@ -20,7 +20,7 @@ function columnLabel(cadence: Cadence, index: number): string {
 
 /** The date by which the credit has to be used. */
 function deadline(period: PeriodRef): string {
-  return period.end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return shortDate(period.end)
 }
 
 type PipState = 'open' | 'used' | 'partial' | 'missed' | 'skipped' | 'na' | 'future'
@@ -30,16 +30,26 @@ function pipClass(state: PipState, opts: { current?: boolean; small?: boolean } 
   return cn(
     'flex w-full items-center justify-center rounded-sm p-0 text-body leading-none transition-[background-color,transform] duration-100',
     opts.small ? 'size-5 rounded-xs text-[11px]' : 'h-10',
-    opts.current && 'outline-2 outline-offset-2 outline-brand',
+    // Today's period gets a bar underneath, so it can't be mistaken for the keyboard focus ring.
+    'relative',
+    opts.current && "before:absolute before:inset-x-1.5 before:-bottom-1.5 before:h-[3px] before:rounded-full before:bg-brand before:content-['']",
     state === 'open' && 'cursor-pointer bg-surface-low text-text-secondary shadow-[inset_0_0_0_1.5px_var(--ds-color-outline)] hover:bg-primary-container hover:text-on-primary-container hover:shadow-[inset_0_0_0_1.5px_var(--ds-color-primary)] active:scale-95',
     state === 'used' && 'cursor-pointer bg-success-fill font-bold text-surface-lowest active:scale-95',
-    state === 'partial' && 'cursor-pointer bg-success-container font-semibold text-success shadow-[inset_0_0_0_1.5px_var(--ds-color-success-fill)] active:scale-95',
+    // The fill rises with the share used, so 20% and 80% don't look the same.
+    state === 'partial' && 'cursor-pointer overflow-hidden bg-surface-low shadow-[inset_0_0_0_1.5px_var(--ds-color-success-fill)] active:scale-95',
     state === 'missed' && 'cursor-pointer bg-error-container font-bold text-error active:scale-95',
-    state === 'skipped' && 'bg-transparent shadow-[inset_0_0_0_1.5px_var(--ds-color-outline-variant)]',
+    // A slash, so a skipped square never reads as an available one.
+    state === 'skipped' && 'bg-transparent bg-[linear-gradient(to_top_right,transparent_calc(50%-0.75px),var(--ds-color-outline)_calc(50%-0.75px),var(--ds-color-outline)_calc(50%+0.75px),transparent_calc(50%+0.75px))] shadow-[inset_0_0_0_1.5px_var(--ds-color-outline-variant)]',
     state === 'na' && "bg-transparent after:block after:size-1 after:rounded-full after:bg-outline after:content-['']",
     state === 'future' && 'border-[1.5px] border-dashed border-outline-variant bg-transparent',
     !opts.small && 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
   )
+}
+
+/** The used share of a partly used square, filled from the bottom. */
+function PartialFill({ share }: { share: number }) {
+  return <span aria-hidden className="absolute inset-x-0 bottom-0 bg-success-container"
+    style={{ height: `${Math.round(Math.min(Math.max(share, 0.1), 0.9) * 100)}%` }} />
 }
 
 interface Props {
@@ -100,7 +110,7 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
 
               const cells = periods.map((period, i) => {
                 const amount = amountForPeriod(b, period)
-                const current = i === currentIndex && periods.length > 1
+                const current = i === currentIndex
 
                 if (!periodWasAvailable(period, cardOpened)) {
                   const label = `${period.label}: before you opened the card`
@@ -121,10 +131,10 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
 
                 const state: PipState = future ? 'future'
                   : used >= amount ? 'used' : used > 0 ? 'partial' : closed ? 'missed' : 'open'
-                const glyph = used >= amount ? '✓' : used > 0 ? '½' : closed ? '✕' : ''
+                const glyph = used >= amount ? '✓' : closed && used === 0 ? '✕' : ''
 
                 const title = `${period.label}: ${fmtMoney(used)} of ${fmtMoney(amount)} used`
-                  + (future ? `, opens ${period.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+                  + (future ? `, opens ${shortDate(period.start)}`
                     : closed && used < amount ? ', missed'
                     : `, use by ${deadline(period)}`)
 
@@ -138,6 +148,7 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
                     disabled={future}
                     onClick={() => setUsed(b.id, period.key, used >= amount ? 0 : amount, period.label)}
                   >
+                    {state === 'partial' && <PartialFill share={used / amount} />}
                     {glyph}
                   </button>
                 )
@@ -171,7 +182,7 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-body-sm text-text-secondary">
           {([
             ['used', '✓', 'Used'],
-            ['partial', '½', 'Partly used'],
+            ['partial', '', 'Partly used'],
             ['missed', '✕', 'Missed'],
             ['open', '', 'Available'],
             ['skipped', '', 'Skipped'],
@@ -179,14 +190,17 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
             ['future', '', 'Opens later'],
           ] as const).map(([state, glyph, label]) => (
             <span key={label} className="inline-flex items-center gap-2">
-              <span className={cn(pipClass(state, { small: true }), 'w-5 cursor-default')} aria-hidden>{glyph}</span>
+              <span className={cn(pipClass(state, { small: true }), 'w-5 cursor-default')} aria-hidden>
+                {state === 'partial' && <PartialFill share={0.5} />}
+                {glyph}
+              </span>
               {label}
             </span>
           ))}
         </div>
         <p className="m-0 mt-3 text-body-sm text-text-secondary">
-          Tap a square to log that period&rsquo;s full credit, and tap it again to clear it. The ringed
-          square is today&rsquo;s period. Unused credit doesn&rsquo;t roll over, so an available square
+          Tap a square to log that period&rsquo;s full credit, and tap it again to clear it. The square
+          with a blue bar under it is today&rsquo;s period. Unused credit doesn&rsquo;t roll over, so an available square
           is money you lose when the period ends.
         </p>
       </Surface>

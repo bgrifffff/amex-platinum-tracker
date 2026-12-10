@@ -88,11 +88,13 @@ ask the user to act. The hero, the banner and every other container are neutral.
 | A secondary action on a tonal or colored surface | `Button variant="outlined"` | Tonal (it vanishes) |
 | Three or more card actions | One filled button plus a `DropdownMenu` (⋯) | A row of five text buttons |
 | A status label | `Chip` with a meaningful `tone` | A colored `<span>` |
+| Used, part-used, waiting, skipped or untouched, in a list | The `leading` icon column: a filled check, a check, a dot, a clock, a minus, an empty circle | Nothing, which leaves the list unreadable |
 | A count on a tab | `Count` | A `Chip` |
 | Progress toward a goal | `Meter` | A styled `<div>` bar |
 | A headline number with a label | `StatTile` in `StatTiles` | Free-floating big text |
 | Any list of the same kind of thing: credits, settings, sync rows | `List` + `ListRow` inside one `Surface` | A card per item, each carrying its own buttons |
 | An amount or other read-only value at the end of a tappable row | `ListRow meta` | `trailing`, which is for controls and is dropped on tappable rows |
+| The state of every item in a list, at a glance | `ListRow leading`, a 20px icon every row carries | A chip per row, which makes a wall of colored pills |
 | Editing one thing, or any action on a list item | `Sheet`, opened from a tappable `ListRow` | Inline fields or buttons in a long list |
 | Something that blocks a payout | `Banner` | A red or amber Callout |
 | Confirming a change | `Snackbar` with Undo | A confirm dialog before the change |
