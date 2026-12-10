@@ -1,0 +1,153 @@
+{
+  "$description": "Raw values. Components never use these directly; they use the semantic tokens in light.tokens.json and dark.tokens.json, which point here. Tone numbers run from 0 (black) to 100 (white), as in Material 3.",
+  "palette": {
+    "$type": "color",
+    "blue": {
+      "10": { "$value": "#0a1f33" },
+      "20": { "$value": "#003258" },
+      "30": { "$value": "#00497f" },
+      "33": { "$value": "#005595" },
+      "36": { "$value": "#005fae" },
+      "38": { "$value": "#0062ab" },
+      "40": { "$value": "#0066c0" },
+      "45": { "$value": "#0074d9", "$description": "Darkest blue that still reads as Venmo blue. Carries white text at 4.67:1." },
+      "55": { "$value": "#008cff", "$description": "Venmo blue. White text on it is only 3.39:1, so use it for fills, never behind text." },
+      "80": { "$value": "#9acbff" },
+      "84": { "$value": "#b0d6ff" },
+      "85": { "$value": "#b5d8ff" },
+      "88": { "$value": "#c4e0ff" },
+      "92": { "$value": "#d6eaff" }
+    },
+    "neutral": {
+      "4": { "$value": "#0d0f11" },
+      "6": { "$value": "#121417" },
+      "10": { "$value": "#1a1d21" },
+      "11": { "$value": "#1a1c1e" },
+      "12": { "$value": "#1e2226" },
+      "16": { "$value": "#282c31" },
+      "19": { "$value": "#2f3236" },
+      "21": { "$value": "#31363c" },
+      "25": { "$value": "#3a4047" },
+      "42": { "$value": "#5b6570" },
+      "50": { "$value": "#737c86" },
+      "60": { "$value": "#8b949e" },
+      "70": { "$value": "#a9b1ba" },
+      "86": { "$value": "#d5dbe2" },
+      "90": { "$value": "#e3e6ea" },
+      "91": { "$value": "#e3e8ee" },
+      "93": { "$value": "#ebeff4" },
+      "95": { "$value": "#f1f3f4" },
+      "96": { "$value": "#f1f4f8" },
+      "98": { "$value": "#f7f9fc" },
+      "100": { "$value": "#ffffff" }
+    },
+    "red": {
+      "10": { "$value": "#3a1a18" },
+      "40": { "$value": "#b3261e" },
+      "80": { "$value": "#ffb4ab" },
+      "95": { "$value": "#fdecea" }
+    },
+    "amber": {
+      "15": { "$value": "#3a2a10" },
+      "40": { "$value": "#9a5b00" },
+      "75": { "$value": "#ffb95c" },
+      "95": { "$value": "#fff1dc" }
+    },
+    "green": {
+      "15": { "$value": "#173322" },
+      "30": { "$value": "#186b3a" },
+      "40": { "$value": "#1e7d45" },
+      "80": { "$value": "#7dd89a" },
+      "95": { "$value": "#e3f4e8" }
+    },
+    "overlay": {
+      "white-8": { "$value": "rgba(255, 255, 255, 0.08)" },
+      "black-6": { "$value": "rgba(0, 0, 0, 0.06)" }
+    }
+  },
+
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "sans": {
+        "$value": ["Google Sans Flex", "Google Sans", "Roboto", "system-ui", "-apple-system", "Segoe UI", "sans-serif"]
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": { "$value": 400 },
+      "medium": { "$value": 500 },
+      "semibold": { "$value": 600 },
+      "bold": { "$value": 700 }
+    }
+  },
+
+  "type": {
+    "$description": "Type scale, named as in Material 3. Each role has a size and a line height; weight is regular unless the role says otherwise.",
+    "$type": "dimension",
+    "display": {
+      "size": { "$value": "44px", "$description": "The one headline number on a screen." },
+      "line-height": { "$value": "52px" }
+    },
+    "title-large": {
+      "size": { "$value": "22px", "$description": "App title, sheet title, stat values. Medium weight." },
+      "line-height": { "$value": "28px" }
+    },
+    "title-medium": {
+      "size": { "$value": "16px", "$description": "Section titles and card names. Medium weight." },
+      "line-height": { "$value": "24px" }
+    },
+    "body-medium": {
+      "size": { "$value": "14px", "$description": "Default body text and button labels." },
+      "line-height": { "$value": "20px" }
+    },
+    "body-small": {
+      "size": { "$value": "13px", "$description": "Secondary lines under a title: card meta, row subtitles, tile labels." },
+      "line-height": { "$value": "18px" }
+    },
+    "label-medium": {
+      "size": { "$value": "12px", "$description": "Chips and counts. Medium weight." },
+      "line-height": { "$value": "16px" }
+    },
+    "label-small": {
+      "size": { "$value": "11px", "$description": "Grid column headers only." },
+      "line-height": { "$value": "14px" }
+    }
+  },
+
+  "space": {
+    "$description": "4px grid. Use these for padding, gaps and margins.",
+    "$type": "dimension",
+    "1": { "$value": "4px" },
+    "2": { "$value": "8px" },
+    "3": { "$value": "12px" },
+    "4": { "$value": "16px" },
+    "5": { "$value": "20px" },
+    "6": { "$value": "24px" },
+    "8": { "$value": "32px" },
+    "10": { "$value": "40px" }
+  },
+
+  "radius": {
+    "$type": "dimension",
+    "xs": { "$value": "6px", "$description": "Legend swatches." },
+    "sm": { "$value": "8px", "$description": "Grid cells." },
+    "md": { "$value": "12px", "$description": "Inputs, list rows, notes inside a card, snackbar." },
+    "lg": { "$value": "16px", "$description": "Cards, tiles, banners." },
+    "xl": { "$value": "28px", "$description": "The hero panel and sheets." },
+    "full": { "$value": "999px", "$description": "Buttons, chips, tabs, counts." }
+  },
+
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "short": { "$value": "120ms", "$description": "Hover and press feedback." },
+      "medium": { "$value": "200ms", "$description": "Snackbars, sheets, nav indicators." },
+      "long": { "$value": "300ms", "$description": "Progress fills and view transitions." }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": { "$value": [0.2, 0, 0, 1] }
+    }
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "color": {
+    "$type": "color",
+    "brand": {
+      "$value": "{palette.blue.55}",
+      "$description": "Venmo blue. Fills only: progress bars, focus rings, the current-period ring. Never behind text."
+    },
+    "primary": {
+      "$value": "{palette.blue.45}",
+      "$description": "Filled buttons and the selected state. Text on it uses on-primary."
+    },
+    "primary-hover": {
+      "$value": "{palette.blue.40}",
+      "$description": "Filled button hover."
+    },
+    "primary-text": {
+      "$value": "{palette.blue.36}",
+      "$description": "Blue text and text buttons on a surface."
+    },
+    "on-primary": {
+      "$value": "{palette.neutral.100}",
+      "$description": "Text and icons on primary."
+    },
+    "primary-container": {
+      "$value": "{palette.blue.92}",
+      "$description": "Tonal fills: the hero, the active tab, tonal buttons, the primary chip."
+    },
+    "primary-container-hover": {
+      "$value": "{palette.blue.88}",
+      "$description": "Tonal button hover."
+    },
+    "primary-container-pressed": {
+      "$value": "{palette.blue.84}",
+      "$description": "Tonal button press."
+    },
+    "on-primary-container": {
+      "$value": "{palette.blue.10}",
+      "$description": "Text on primary-container."
+    },
+    "surface": {
+      "$value": "{palette.neutral.98}",
+      "$description": "The page background."
+    },
+    "surface-lowest": {
+      "$value": "{palette.neutral.100}",
+      "$description": "Cards in light mode."
+    },
+    "surface-low": {
+      "$value": "{palette.neutral.96}",
+      "$description": "Tiles, list rows and quiet panels in light mode."
+    },
+    "surface-mid": {
+      "$value": "{palette.neutral.93}",
+      "$description": "Cards and tiles in dark mode, and the phone nav bar."
+    },
+    "surface-high": {
+      "$value": "{palette.neutral.91}",
+      "$description": "Neutral chips, empty grid cells, list rows in dark mode, meter tracks."
+    },
+    "surface-hover": {
+      "$value": "{palette.neutral.91}",
+      "$description": "Hover on a tappable list row."
+    },
+    "outline": {
+      "$value": "{palette.neutral.50}",
+      "$description": "Input borders and unchecked switches. Meets 3:1 against surfaces."
+    },
+    "outline-variant": {
+      "$value": "{palette.neutral.86}",
+      "$description": "Dividers and card edges in light mode. Decorative only."
+    },
+    "text": {
+      "$value": "{palette.neutral.11}",
+      "$description": "Primary text."
+    },
+    "text-secondary": {
+      "$value": "{palette.neutral.42}",
+      "$description": "Secondary text. Still meets 4.5:1 on every surface."
+    },
+    "error": {
+      "$value": "{palette.red.40}",
+      "$description": "Urgent: a credit closes within 7 days, or money already expired."
+    },
+    "error-container": {
+      "$value": "{palette.red.95}",
+      "$description": "Background for error chips and missed grid cells."
+    },
+    "warning": {
+      "$value": "{palette.amber.40}",
+      "$description": "Only for “Not enrolled” and setup that blocks a payout."
+    },
+    "warning-container": {
+      "$value": "{palette.amber.95}",
+      "$description": "Background for the enrollment banner and warning chips."
+    },
+    "success": {
+      "$value": "{palette.green.30}",
+      "$description": "Used, covered, or confirmed by a posted credit. Text color."
+    },
+    "success-container": {
+      "$value": "{palette.green.95}",
+      "$description": "Background for success chips."
+    },
+    "success-fill": {
+      "$value": "{palette.green.40}",
+      "$description": "Solid success fills: used grid cells, a covered progress bar."
+    },
+    "inverse-surface": {
+      "$value": "{palette.neutral.19}",
+      "$description": "Snackbar background."
+    },
+    "inverse-on-surface": {
+      "$value": "{palette.neutral.95}",
+      "$description": "Snackbar text."
+    },
+    "inverse-primary": {
+      "$value": "{palette.blue.80}",
+      "$description": "The snackbar's action button."
+    },
+    "inverse-hover": {
+      "$value": "{palette.overlay.white-8}",
+      "$description": "Hover layer on the snackbar action."
+    }
+  },
+  "elevation": {
+    "$type": "shadow",
+    "1": {
+      "$value": [
+        {
+          "color": "rgba(16, 24, 40, 0.08)",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        },
+        {
+          "color": "rgba(16, 24, 40, 0.06)",
+          "offsetX": "0px",
+          "offsetY": "2px",
+          "blur": "6px",
+          "spread": "2px"
+        }
+      ],
+      "$description": "Card hover. Cards are flat at rest."
+    },
+    "3": {
+      "$value": [
+        {
+          "color": "rgba(0, 0, 0, 0.15)",
+          "offsetX": "0px",
+          "offsetY": "4px",
+          "blur": "8px",
+          "spread": "3px"
+        },
+        {
+          "color": "rgba(0, 0, 0, 0.3)",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "3px",
+          "spread": "0px"
+        }
+      ],
+      "$description": "Snackbar."
+    }
+  },
+  "$description": "Semantic tokens for light mode. Components use only these. Every name has a twin in the other mode."
+}

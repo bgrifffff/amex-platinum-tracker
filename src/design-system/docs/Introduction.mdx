@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Introduction" />
+
+# Platinum Benefits design system
+
+The components, tokens and rules behind the Platinum Benefits tracker. It's built on
+[Radix Themes](https://www.radix-ui.com/themes) with Venmo blue as the brand color and a
+Material 3 feel: tonal surfaces instead of borders, pill-shaped controls, and one clear
+main action per container.
+
+## Where things live
+
+- **Tokens:** `src/design-system/tokens/*.tokens.json`, in the W3C design tokens format.
+  `npm run tokens` turns them into `tokens.css`. Never edit `tokens.css` by hand.
+- **Components:** `src/design-system/components/`. Import them from `src/design-system`.
+- **Rules:** `DESIGN.md` at the repo root says which component and which color to use when.
+  AI assistants read that file; this site shows what it describes.
+
+## Principles
+
+1. **Color means something.** Red is urgent (7 days or fewer, or money already lost).
+   Amber is reserved for something that blocks a payout. Green means used or confirmed.
+   Blue is the brand and the selected state. Nothing gets a color for decoration.
+2. **One main action.** Each card, sheet or dialog has at most one filled button.
+3. **Undo over confirm.** Every change gets a snackbar with Undo. Confirmation dialogs are
+   only for replacing or clearing a batch of data.
+4. **Tone, not lines.** Surfaces separate content by background step. Borders appear only
+   on light-mode cards, at the faintest outline.
+5. **Say the number.** Copy names amounts and dates ("$300 closes Dec 31"), not vague states.

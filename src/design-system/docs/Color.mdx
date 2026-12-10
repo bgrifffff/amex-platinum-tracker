@@ -1,0 +1,23 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { ColorTokens } from './Foundations'
+
+<Meta title="Foundations/Color" />
+
+# Color
+
+Venmo blue (`#008CFF`) is the brand hue. White text on it is only 3.4:1, which fails WCAG AA,
+so text-bearing blue uses a darker step (`#0074D9`, 4.7:1). Venmo blue itself is kept for
+fills: progress bars, focus rings and the current-period ring.
+
+Use the semantic names below in code, never the palette steps. Each one has a twin in dark
+mode, so a component written once works in both.
+
+**Status colors, and only these:**
+
+- `error`: urgent, or money already lost. A credit that closes in 7 days or fewer.
+- `warning`: something blocks a payout. Only "Not enrolled" and "Verify".
+- `success`: used, covered, or confirmed by a posted credit.
+- `primary`: worth a look. A credit that closes in 8 to 30 days, or an edited amount.
+- Neutral: a plain fact. A credit that closes in more than 30 days.
+
+<ColorTokens />
