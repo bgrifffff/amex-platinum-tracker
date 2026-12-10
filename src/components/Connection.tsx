@@ -238,38 +238,95 @@ export function Connection({
  * Credits Amex posted that the matcher couldn't place. Settings shows this first, because
  * the gear's dot and the main page's prompt both lead here.
  */
-export function CreditsToSort({ match, benefits, teach }: {
+export function CreditsToSort({ match, benefits, teach, dismiss, undismiss, dismissed }: {
   match: MatchResult
   benefits: LiveBenefit[]
   teach: (pattern: string, benefitId: string) => void
+  /** Marks a transaction as not a benefit credit, so it leaves the queue. */
+  dismiss: (id: string) => void
+  undismiss: (id: string) => void
+  /** Ids the user dismissed by hand, as opposed to ones read as refunds. */
+  dismissed: readonly string[]
 }) {
-  if (match.unclaimed.length === 0) return null
+  const [showRefunds, setShowRefunds] = useState(false)
   const enabled = benefits.filter((b) => b.enabled)
+  if (match.unclaimed.length === 0 && match.refunds.length === 0) return null
+
+  const picker = (t: { id: string; name: string }, canDismiss: boolean) => (
+    <div className="flex items-center gap-1">
+      <Select onValueChange={(v) => teach(t.name, v)}>
+        <SelectTrigger className="w-[190px]" aria-label={`Assign ${t.name} to a benefit`}>
+          <SelectValue placeholder="Pick a benefit" />
+        </SelectTrigger>
+        <SelectContent>
+          {enabled.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
+        </SelectContent>
+      </Select>
+      {canDismiss && (
+        <Button variant="text" tone="neutral" size="small" onClick={() => dismiss(t.id)}
+          aria-label={`${t.name} is not a benefit credit`}>
+          Not a credit
+        </Button>
+      )}
+    </div>
+  )
+
   return (
     <Surface>
-      <p className="m-0 mb-3 text-body text-text-secondary">
-        These credits posted to your card, but the app couldn&rsquo;t tell which benefit
-        they&rsquo;re for. Pick one, and the app will recognize the same wording next time.
-      </p>
-      <List>
-        {match.unclaimed.slice(0, 12).map((t) => (
-          <ListRow
-            key={t.id}
-            title={t.name}
-            subtitle={<>{shortIsoDate(t.date)} &middot; {fmtMoney(Math.abs(t.amount))} credited</>}
-            trailing={
-              <Select onValueChange={(v) => teach(t.name, v)}>
-                <SelectTrigger className="w-[200px]" aria-label={`Assign ${t.name} to a benefit`}>
-                  <SelectValue placeholder="Pick a benefit" />
-                </SelectTrigger>
-                <SelectContent>
-                  {enabled.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            }
-          />
-        ))}
-      </List>
+      {match.unclaimed.length > 0 ? (
+        <>
+          <p className="m-0 mb-3 text-body text-text-secondary">
+            These credits posted to your card, but the app couldn&rsquo;t tell which benefit
+            they&rsquo;re for. Pick one and the app will recognize the same wording next time,
+            or say it isn&rsquo;t a benefit credit at all.
+          </p>
+          <List>
+            {match.unclaimed.slice(0, 12).map((t) => (
+              <ListRow
+                key={t.id}
+                title={t.name}
+                subtitle={<>{shortIsoDate(t.date)} &middot; {fmtMoney(Math.abs(t.amount))} credited</>}
+                trailing={picker(t, true)}
+              />
+            ))}
+          </List>
+        </>
+      ) : null}
+
+      {match.refunds.length > 0 && (
+        <div className={match.unclaimed.length > 0 ? 'mt-4 border-t border-outline-variant pt-3' : 'mt-3'}>
+          <Button variant="text" tone="neutral" size="small" className="-ml-3"
+            onClick={() => setShowRefunds((v) => !v)} aria-expanded={showRefunds}>
+            {showRefunds ? 'Hide' : 'Show'} {match.refunds.length}{' '}
+            {match.refunds.length === 1 ? 'refund' : 'refunds'} left out
+          </Button>
+          {showRefunds && (
+            <>
+              <p className="m-0 mt-1 mb-2 text-body-sm text-text-secondary">
+                Money back that reads as a merchant refund rather than a benefit credit, so it
+                isn&rsquo;t counted. Assign one if the app read it wrong.
+              </p>
+              <List>
+                {match.refunds.slice(0, 20).map((t) => (
+                  <ListRow
+                    key={t.id}
+                    title={t.name}
+                    subtitle={<>{shortIsoDate(t.date)} &middot; {fmtMoney(Math.abs(t.amount))} refunded</>}
+                    trailing={picker(t, false)}
+                    meta={dismissed.includes(t.id) ? (
+                      <Button variant="text" tone="neutral" size="small"
+                        onClick={() => undismiss(t.id)}
+                        aria-label={`Put ${t.name} back in the sort queue`}>
+                        Undo
+                      </Button>
+                    ) : undefined}
+                  />
+                ))}
+              </List>
+            </>
+          )}
+        </div>
+      )}
     </Surface>
   )
 }

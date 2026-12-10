@@ -70,7 +70,7 @@ describe('real Amex statement descriptors', () => {
     ], benefits)
 
     expect(r.credits).toHaveLength(0)
-    expect(r.unclaimed).toHaveLength(2)
+    expect(r.refunds).toHaveLength(2)
   })
 
   it('still ignores the card payment', () => {
@@ -90,5 +90,52 @@ describe('real Amex statement descriptors', () => {
     const r = matchTransactions([booking], benefits)
 
     expect(r.pending[0]).toMatchObject({ benefitId: 'hotel' })
+  })
+})
+
+/**
+ * A refund is money in that the app must not claim as a benefit credit, and must not
+ * park in the sort queue forever either: the queue has to be able to reach zero.
+ */
+describe('refunds and dismissals', () => {
+  it('keeps merchant refunds out of the sort queue', () => {
+    const r = matchTransactions([
+      credit('LULULEMON ATHLETICA', 150, '2026-11-15'),
+      credit('Walmart', 180, '2026-12-01'),
+    ], benefits)
+
+    expect(r.unclaimed).toHaveLength(0)
+    expect(r.refunds.map((t) => t.name)).toEqual(['LULULEMON ATHLETICA', 'Walmart'])
+  })
+
+  it('still queues anything worded like a benefit credit', () => {
+    const r = matchTransactions([credit('Platinum Mystery Credit', 50, '2026-11-15')], benefits)
+
+    expect(r.unclaimed).toHaveLength(1)
+    expect(r.refunds).toHaveLength(0)
+  })
+
+  it('moves a dismissed credit out of the queue', () => {
+    const t = credit('Platinum Mystery Credit', 50, '2026-11-15')
+    const before = matchTransactions([t], benefits)
+    const after = matchTransactions([t], benefits, [], [t.id])
+
+    expect(before.unclaimed).toHaveLength(1)
+    expect(after.unclaimed).toHaveLength(0)
+    expect(after.refunds).toHaveLength(1)
+  })
+
+  it('never counts a dismissed line toward a benefit', () => {
+    const t = credit('Platinum Mystery Credit', 50, '2026-11-15')
+    expect(matchTransactions([t], benefits, [], [t.id]).credits).toHaveLength(0)
+  })
+
+  it('still matches a real credit that was never dismissed', () => {
+    const real = credit('Platinum Lodging Credit', 300, '2026-11-15', 'TRAVEL')
+    const other = credit('Platinum Mystery Credit', 50, '2026-11-15')
+    const r = matchTransactions([real, other], benefits, [], [other.id])
+
+    expect(r.credits[0]).toMatchObject({ benefitId: 'hotel', amount: 300 })
+    expect(r.unclaimed).toHaveLength(0)
   })
 })

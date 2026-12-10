@@ -11,6 +11,7 @@ export interface BridgeStatus {
 }
 
 const LEARNED_KEY = 'amex-platinum-tracker.learned'
+const DISMISSED_KEY = 'amex-platinum-tracker.dismissed'
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
@@ -39,6 +40,29 @@ export function useBridge() {
       return []
     }
   })
+
+  /** Transaction ids the user has said are not benefit credits. */
+  const [dismissed, setDismissed] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(DISMISSED_KEY) ?? '[]') as string[]
+    } catch {
+      return []
+    }
+  })
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(DISMISSED_KEY, JSON.stringify(dismissed))
+    } catch { /* storage blocked */ }
+  }, [dismissed])
+
+  const dismiss = useCallback((id: string) => {
+    setDismissed((prev) => (prev.includes(id) ? prev : [...prev, id]))
+  }, [])
+
+  const undismiss = useCallback((id: string) => {
+    setDismissed((prev) => prev.filter((x) => x !== id))
+  }, [])
 
   useEffect(() => {
     try {
@@ -100,7 +124,10 @@ export function useBridge() {
     setLearned((prev) => prev.filter((l) => l.pattern !== pattern))
   }, [])
 
-  return { status, txns, error, busy, online, learned, refresh, sync, unlink, teach, forget, setError }
+  return {
+    status, txns, error, busy, online, learned, dismissed,
+    refresh, sync, unlink, teach, forget, dismiss, undismiss, setError,
+  }
 }
 
 export async function createLinkToken(): Promise<string> {

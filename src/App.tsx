@@ -175,8 +175,8 @@ export default function App() {
   }, [snack])
 
   const match = useMemo(
-    () => matchTransactions(bridge.txns, t.benefits, bridge.learned),
-    [bridge.txns, t.benefits, bridge.learned],
+    () => matchTransactions(bridge.txns, t.benefits, bridge.learned, bridge.dismissed),
+    [bridge.txns, t.benefits, bridge.learned, bridge.dismissed],
   )
   const autoTotals = useMemo(() => creditTotals(match.credits), [match.credits])
   const awaiting = useMemo(() => awaitingCredit(match), [match])
@@ -585,10 +585,22 @@ export default function App() {
 
           {tab === 'settings' && (
             <div className="flex flex-col gap-8">
-              {match.unclaimed.length > 0 && (
+              {/* Also shown when the queue is empty but refunds were set aside, so
+                  nothing the sync classified is hidden from view. */}
+              {(match.unclaimed.length > 0 || match.refunds.length > 0) && (
                 <section aria-labelledby="sec-sort">
-                  <SectionHeader title="Credits to sort" id="sec-sort" />
-                  <CreditsToSort match={match} benefits={t.benefits} teach={bridge.teach} />
+                  <SectionHeader
+                    title={match.unclaimed.length > 0 ? 'Credits to sort' : 'Money back'}
+                    id="sec-sort"
+                  />
+                  <CreditsToSort
+                    match={match}
+                    benefits={t.benefits}
+                    teach={bridge.teach}
+                    dismiss={bridge.dismiss}
+                    undismiss={bridge.undismiss}
+                    dismissed={bridge.dismissed}
+                  />
                 </section>
               )}
               <Settings

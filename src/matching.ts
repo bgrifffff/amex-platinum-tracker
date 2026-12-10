@@ -39,6 +39,12 @@ export interface MatchResult {
   pending: PendingSpend[]
   /** Money-in lines that look like benefit credits but matched no rule. */
   unclaimed: Txn[]
+  /**
+   * Money-in that reads as an ordinary refund rather than a benefit credit, plus
+   * anything the user has dismissed. Kept out of the sort queue but still listed, so
+   * a credit misread as a refund is never invisible.
+   */
+  refunds: Txn[]
 }
 
 export interface LearnedRule {
@@ -132,6 +138,17 @@ export const UNDETECTABLE: Record<string, string> = {
 }
 
 /**
+ * Amex writes benefit credits as "Platinum <thing> Credit", so the word "credit" or a
+ * leading "Platinum" marks one. A bare merchant name is a refund. Without this the sort
+ * queue fills with returns that can never be assigned to any benefit.
+ */
+function looksLikeBenefitCredit(t: Txn): boolean {
+  const text = [t.name, t.merchant].filter(Boolean).join(' ')
+  return /\bcredits?\b/i.test(text) || /^\s*platinum\b/i.test(text)
+    || /\brebate\b/i.test(text) || /\bbenefit\b/i.test(text) || /\bstatement\b/i.test(text)
+}
+
+/**
  * Card payments are also money-in. They are not benefit credits.
  *
  * Deliberately not TRANSFER_IN: Plaid files some benefit credits under it, and a real
@@ -156,11 +173,15 @@ export function matchTransactions(
   txns: Txn[],
   benefits: LiveBenefit[],
   learned: LearnedRule[] = [],
+  /** Transaction ids the user has marked as not a benefit credit. */
+  dismissed: readonly string[] = [],
 ): MatchResult {
   const byId = new Map(benefits.map((b) => [b.id, b]))
   const credits: DetectedCredit[] = []
   const pending: PendingSpend[] = []
   const unclaimed: Txn[] = []
+  const refunds: Txn[] = []
+  const ignored = new Set(dismissed)
 
   for (const t of txns) {
     if (t.pending) continue
@@ -179,7 +200,7 @@ export function matchTransactions(
 
       const benefit = rule ? byId.get(rule.benefitId) : undefined
       if (!rule || !benefit || !benefit.enabled) {
-        unclaimed.push(t)
+        ;(ignored.has(t.id) || !looksLikeBenefitCredit(t) ? refunds : unclaimed).push(t)
         continue
       }
 
@@ -187,7 +208,7 @@ export function matchTransactions(
       // An exact amount match is strong evidence; a descriptor match alone is weaker.
       const exact = Math.abs(dollars - benefit.amount) < 0.01
       if (dollars > benefit.amount * 1.05 && !taught) {
-        unclaimed.push(t)
+        ;(ignored.has(t.id) || !looksLikeBenefitCredit(t) ? refunds : unclaimed).push(t)
         continue
       }
       credits.push({
@@ -216,7 +237,7 @@ export function matchTransactions(
     }
   }
 
-  return { credits, pending, unclaimed }
+  return { credits, pending, unclaimed, refunds }
 }
 
 /** Total credited per benefit per period, capped by the benefit amount. */
