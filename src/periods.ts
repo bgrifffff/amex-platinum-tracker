@@ -61,7 +61,7 @@ export function periodLabel(cadence: Cadence, year: number, index: number): stri
 export const CADENCE_LABEL: Record<Cadence, string> = {
   monthly: 'Monthly',
   quarterly: 'Quarterly',
-  semiannual: 'Semi-annual',
+  semiannual: 'Every six months',
   annual: 'Annual',
 }
 

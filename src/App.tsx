@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { CalendarDays, Clock, Moon, RefreshCw, SlidersHorizontal, Sun } from 'lucide-react'
+import { ArrowLeft, Moon, RefreshCw, Settings as SettingsIcon, Sun } from 'lucide-react'
 import {
-  Banner, BannerRow, Button, Chip, Count, Meter, NavList, NavTrigger, SectionHeader, SegmentedButton,
+  Banner, BannerRow, Button, Chip, Meter, SectionHeader, SegmentedButton,
   SegmentedButtonItem, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Snackbar, StatTile,
-  StatTiles, Surface, Tabs, TabsContent, ThemeProvider,
+  StatTiles, Surface, ThemeProvider,
 } from '@/design-system'
 import { DateField } from './components/DateField'
-import { BenefitCard, daysPhrase, deadlineTone } from './components/BenefitCard'
+import { BenefitCard, CADENCE_NOUN, daysPhrase, deadlineTone } from './components/BenefitCard'
 import { YearGrid } from './components/YearGrid'
 import { Settings } from './components/Settings'
 import { Connection } from './components/Connection'
@@ -98,16 +98,22 @@ function syncedAgo(iso: string | null, now: Date): string {
   if (!iso) return 'Not synced yet'
   const mins = Math.round((now.getTime() - new Date(iso).getTime()) / 60000)
   if (mins < 1) return 'Synced just now'
-  if (mins < 60) return `Synced ${mins} min ago`
+  if (mins < 60) return `Synced ${mins} ${mins === 1 ? 'minute' : 'minutes'} ago`
   const hours = Math.round(mins / 60)
-  if (hours < 24) return `Synced ${hours} h ago`
+  if (hours < 24) return `Synced ${hours} ${hours === 1 ? 'hour' : 'hours'} ago`
   return `Synced ${shortDate(new Date(iso))}`
 }
 
 export default function App() {
   const t = useTracker()
   const { appearance, toggle } = useAppearance()
-  const [tab, setTab] = useState<Tab>('now')
+  const [tab, setTabState] = useState<Tab>('now')
+  const lastView = useRef<'now' | 'year'>('now')
+  const setTab = (next: Tab) => {
+    if (next !== 'settings') lastView.current = next
+    setTabState(next)
+    window.scrollTo({ top: 0 })
+  }
   const [grouping, setGrouping] = useState<Grouping>('deadline')
   const [showEnroll, setShowEnroll] = useState(false)
   // A countdown app must not freeze its clock at mount: a tab left open overnight
@@ -214,6 +220,11 @@ export default function App() {
     [t.benefits, claimFor, year, now, t.state.cardOpened, t.isSkipped],
   )
 
+  // The day after the earliest current period ends is when the next credit becomes available.
+  const nextOpens = rows.reduce<Date | null>((min, r) => {
+    const d = new Date(r.period.end.getFullYear(), r.period.end.getMonth(), r.period.end.getDate() + 1)
+    return !min || d < min ? d : min
+  }, null) ?? now
   const isSkippedRow = (r: Row) => t.isSkipped(r.benefit.id, r.period.key)
   const skippedRows = rows.filter(isSkippedRow)
   const openRows = rows.filter((r) => r.used < r.amount && !isSkippedRow(r))
@@ -295,7 +306,7 @@ export default function App() {
         )}
         skipped={t.isSkipped(b.id, r.period.key)}
         onSetSkipped={(v) => act(
-          v ? `Set aside ${b.name} for this period` : `${b.name} is back on your list`,
+          v ? `Skipped ${b.name} for this ${CADENCE_NOUN[b.cadence] ?? 'period'}` : `Stopped skipping ${b.name}`,
           () => t.setSkipped(b.id, r.period.key, v),
           `[data-card="${b.id}"]`,
         )}
@@ -310,7 +321,7 @@ export default function App() {
 
   return (
     <ThemeProvider appearance={appearance}>
-      <main className="mx-auto max-w-[840px] px-4 pt-4 pb-24 min-[640px]:px-6 min-[640px]:pt-6 max-[600px]:pb-32">
+      <main className="mx-auto max-w-[840px] px-4 pt-4 pb-24 min-[640px]:px-6 min-[640px]:pt-6">
         <header className="mb-5 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="m-0 text-title-lg font-medium tracking-[-0.01em]">Platinum Benefits</h1>
@@ -330,38 +341,57 @@ export default function App() {
               aria-label={appearance === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
               {appearance === 'dark' ? <Sun /> : <Moon />}
             </Button>
+            {tab !== 'settings' && (
+              <Button variant="text" tone="neutral" size="icon" className="relative"
+                onClick={() => setTab('settings')}
+                aria-label={match.unclaimed.length > 0
+                  ? `Settings, ${match.unclaimed.length} ${match.unclaimed.length === 1 ? 'credit' : 'credits'} to sort`
+                  : 'Settings'}>
+                <SettingsIcon />
+                {match.unclaimed.length > 0 && (
+                  <span aria-hidden className="absolute top-2 right-2 size-2 rounded-full bg-error" />
+                )}
+              </Button>
+            )}
           </div>
         </header>
 
-        <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
-          <NavList aria-label="Sections">
-            <NavTrigger value="now" icon={<Clock className="size-6" />} label="Now"
-              badge={<Count value={openRows.length} label={`${openRows.length} open`} />} />
-            <NavTrigger value="year" icon={<CalendarDays className="size-6" />} label="Year" />
-            <NavTrigger value="settings" icon={<SlidersHorizontal className="size-6" />} label="Settings"
-              badge={<Count value={match.unclaimed.length} label={`${match.unclaimed.length} to review`} />} />
-          </NavList>
+        {tab === 'settings' ? (
+          <div className="mb-6 flex items-center gap-2">
+            <Button variant="text" tone="neutral" size="icon" onClick={() => setTab(lastView.current)}
+              aria-label="Back to your credits">
+              <ArrowLeft />
+            </Button>
+            <h2 className="m-0 text-title-lg font-medium">Settings</h2>
+          </div>
+        ) : (
+          <SegmentedButton value={tab} onValueChange={(v) => setTab(v as Tab)} aria-label="View"
+            className="mb-6 flex w-full">
+            <SegmentedButtonItem value="now" className="flex-1 justify-center">Current credits</SegmentedButtonItem>
+            <SegmentedButtonItem value="year" className="flex-1 justify-center">Calendar</SegmentedButtonItem>
+          </SegmentedButton>
+        )}
 
-          <TabsContent value="now">
+          {tab === 'now' && (
             <div className="flex flex-col gap-8">
               <Surface variant="hero" as="section" aria-label="Summary">
                 <div className="text-body font-medium">Left to use right now</div>
                 <div className="num mt-1 mb-0.5 text-display font-medium tracking-[-0.02em]">{fmtMoney(openNow)}</div>
                 <div className="text-body opacity-85">
                   {sortedOpen.length === 0
-                    ? 'Every open credit is logged.'
-                    : `${sortedOpen.length} ${sortedOpen.length === 1 ? 'credit is' : 'credits are'} open, and the first closes ${shortDate(sortedOpen[0].period.end)}.`}
+                    ? 'Every credit is used or skipped.'
+                    : `${sortedOpen.length} ${sortedOpen.length === 1 ? 'credit is' : 'credits are'} available, and the first closes ${shortDate(sortedOpen[0].period.end)}.`}
                 </div>
 
                 <div className="mt-5 border-t border-on-primary-container/15 pt-4">
                   <div className="mb-2.5 flex items-baseline justify-between gap-3 text-body">
-                    <span className="num">{fmtMoney(nowTotals.used)} of your {fmtMoney(fee)} fee logged</span>
+                    <span className="num">{fmtMoney(nowTotals.used)} of your {fmtMoney(fee)} fee earned back</span>
                     <span className="num font-medium whitespace-nowrap">
-                      {covered ? `Covered, ${fmtMoney(nowTotals.used - fee)} over` : `${fmtMoney(fee - nowTotals.used)} to go`}
+                      {covered ? `Fee covered with ${fmtMoney(nowTotals.used - fee)} to spare` : `${fmtMoney(fee - nowTotals.used)} to go`}
                     </span>
                   </div>
                   <Meter value={nowTotals.used} max={fee} onHero
-                    label={`${Math.round(feePct)} percent of the annual fee logged`} />
+                    label={`${Math.round(feePct)} percent of the annual fee earned back`} />
                   {nowTotals.used > 0 && (
                     <div className="mt-2 text-body-sm opacity-85">
                       {confirmed >= nowTotals.used
@@ -396,9 +426,9 @@ export default function App() {
               {unenrolled.length > 0 && (
                 <div id="enroll-banner" tabIndex={-1} className="rounded-lg outline-none">
                   <Banner
-                    label="Enrollment"
-                    title={`Enroll in ${unenrolled.length} ${unenrolled.length === 1 ? 'credit' : 'credits'} before you spend`}
-                    body="Amex pays these only after you enroll in the Amex app. Mark each one here once you have."
+                    label="Before you spend"
+                    title={`Enroll in ${unenrolled.length} ${unenrolled.length === 1 ? 'credit' : 'credits'} in the Amex app`}
+                    body="Amex won’t pay a credit until you enroll. Mark each one as enrolled once you have."
                   >
                     {showEnroll || unenrolled.length <= 2 ? (
                       <>
@@ -418,28 +448,43 @@ export default function App() {
                         {unenrolled.length > 2 && (
                           <Button variant="text" className="mt-2 -ml-3" aria-expanded
                             aria-controls="enroll-banner" onClick={() => setShowEnroll(false)}>
-                            Hide the list
+                            Hide list
                           </Button>
                         )}
                       </>
                     ) : (
                       <Button variant="text" className="-ml-3" aria-expanded={false}
                         aria-controls="enroll-banner" onClick={() => setShowEnroll(true)}>
-                        Show the {unenrolled.length} credits
+                        Show all {unenrolled.length}
                       </Button>
                     )}
                   </Banner>
                 </div>
               )}
 
+              {match.unclaimed.length > 0 && (
+                <Surface variant="tonal" compact className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-body">
+                    {match.unclaimed.length} {match.unclaimed.length === 1 ? 'credit' : 'credits'} from your last sync {match.unclaimed.length === 1 ? 'needs' : 'need'} sorting.
+                  </span>
+                  <Button variant="outlined" size="small" onClick={() => {
+                    setTab('settings')
+                    requestAnimationFrame(() => document.getElementById('sec-connection')?.scrollIntoView())
+                  }}>Sort credits</Button>
+                </Surface>
+              )}
+
               <div>
                 <SectionHeader
                   title={<span id="credits-title" tabIndex={-1} className="outline-none">Your credits</span>}
                   action={
-                    <SegmentedButton value={grouping} onValueChange={(v) => setGrouping(v as Grouping)} aria-label="Group credits">
-                      <SegmentedButtonItem value="deadline">By deadline</SegmentedButtonItem>
-                      <SegmentedButtonItem value="category">By category</SegmentedButtonItem>
-                    </SegmentedButton>
+                    <Select value={grouping} onValueChange={(v) => setGrouping(v as Grouping)}>
+                      <SelectTrigger variant="tonal" aria-label="Sort credits"><SelectValue /></SelectTrigger>
+                      <SelectContent align="end">
+                        <SelectItem value="deadline">Sort by deadline</SelectItem>
+                        <SelectItem value="category">Sort by category</SelectItem>
+                      </SelectContent>
+                    </Select>
                   }
                 />
 
@@ -449,7 +494,7 @@ export default function App() {
                       <Surface className="px-8 py-8 text-center">
                         <h3 className="m-0 text-title-md font-medium">You&rsquo;re all caught up</h3>
                         <div className="mt-1 text-body text-text-secondary">
-                          Nothing is sitting unused in the current periods. New credits open on the 1st.
+                          Every credit is used or skipped. The next one opens {shortDate(nextOpens)}.
                         </div>
                       </Surface>
                     )}
@@ -459,7 +504,7 @@ export default function App() {
                           <h3 className={groupTitle}>Closes {shortDate(g.end)}</h3>
                           <span className="flex items-center gap-2">
                             <span className="num text-body-sm text-text-secondary">
-                              {fmtMoney(g.rows.reduce((s, r) => s + r.amount - r.used, 0))} open
+                              {fmtMoney(g.rows.reduce((s, r) => s + r.amount - r.used, 0))} available
                             </span>
                             <Chip tone={deadlineTone(g.left)}>{daysPhrase(g.left)}</Chip>
                           </span>
@@ -475,7 +520,7 @@ export default function App() {
                     )}
                     {skippedRows.length > 0 && (
                       <section>
-                        <div className={groupHead}><h3 className={groupTitle}>Not using this period</h3></div>
+                        <div className={groupHead}><h3 className={groupTitle}>Skipped</h3></div>
                         <div className="flex flex-col gap-3">{skippedRows.map((r) => card(r))}</div>
                       </section>
                     )}
@@ -497,16 +542,16 @@ export default function App() {
                 )}
               </div>
             </div>
-          </TabsContent>
+          )}
 
-          <TabsContent value="year">
+          {tab === 'year' && (
             <div className="flex flex-col gap-8">
               <div>
                 <SectionHeader
-                  title={`Your ${year}`}
+                  title="Totals"
                   action={
                     <Select value={String(year)} onValueChange={(v) => setYear(Number(v))}>
-                      <SelectTrigger variant="tonal" aria-label="Year"><SelectValue /></SelectTrigger>
+                      <SelectTrigger variant="tonal" aria-label="Show year"><SelectValue /></SelectTrigger>
                       <SelectContent align="end">
                         {[thisYear - 1, thisYear, thisYear + 1].map((y) => (
                           <SelectItem key={y} value={String(y)}>{y}</SelectItem>
@@ -516,10 +561,10 @@ export default function App() {
                   }
                 />
                 <StatTiles>
-                  <StatTile label="Logged" value={fmtMoney(totals.used)} sub={`of ${fmtMoney(fee)} fee`} />
-                  <StatTile label="Expired" value={fmtMoney(totals.forfeited)} sub="never used"
+                  <StatTile label="Used" value={fmtMoney(totals.used)} sub={`of ${fmtMoney(fee)} fee`} />
+                  <StatTile label="Missed" value={fmtMoney(totals.forfeited)} sub="never used"
                     tone={totals.forfeited > 0 ? 'error' : 'default'} />
-                  <StatTile label="Total value" value={fmtMoney(totals.available)} sub={`offered ${availableLabel}`} />
+                  <StatTile label="Available" value={fmtMoney(totals.available)} sub={`offered ${availableLabel}`} />
                 </StatTiles>
               </div>
 
@@ -538,9 +583,9 @@ export default function App() {
                 isSkipped={t.isSkipped}
               />
             </div>
-          </TabsContent>
+          )}
 
-          <TabsContent value="settings">
+          {tab === 'settings' && (
             <div className="flex flex-col gap-8">
               <Settings
                 state={t.state}
@@ -577,8 +622,7 @@ export default function App() {
                 />
               </section>
             </div>
-          </TabsContent>
-        </Tabs>
+          )}
 
         <details className="group mt-10 rounded-lg bg-surface-low px-5 py-1 text-body text-text-secondary dark:bg-surface-mid">
           <summary className="flex cursor-pointer list-none justify-between py-3 font-medium text-text [&::-webkit-details-marker]:hidden">
@@ -595,7 +639,7 @@ export default function App() {
             </p>
             <p>
               Amounts come from public 2026 write-ups rather than from American Express, and some sources
-              disagreed. Anything marked &ldquo;Verify&rdquo; in Settings is a best guess until you check
+              disagreed. Anything marked &ldquo;Check amount&rdquo; in Settings is a best guess until you check
               your own statement. Enrollment is the one thing only you can confirm, so mark each credit
               once you&rsquo;ve enrolled in the Amex app.
             </p>

@@ -63,7 +63,7 @@ export const Selects: Story = {
         <Select defaultValue="monthly">
           <SelectTrigger id="s-cad" className="w-[180px]"><SelectValue /></SelectTrigger>
           <SelectContent>
-            {['Monthly', 'Quarterly', 'Semi-annual', 'Annual'].map((c) => <SelectItem key={c} value={c.toLowerCase()}>{c}</SelectItem>)}
+            {['Monthly', 'Quarterly', 'Every six months', 'Annual'].map((c) => <SelectItem key={c} value={c.toLowerCase()}>{c}</SelectItem>)}
           </SelectContent>
         </Select>
       </Field>

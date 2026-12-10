@@ -33,7 +33,7 @@ export function Snackbar({
       role={announce ? 'status' : undefined}
       className={cn(
         'flex min-w-[min(344px,calc(100vw-32px))] max-w-[calc(100vw-32px)] items-center gap-4 rounded-md bg-inverse-surface py-1.5 pr-2 pl-4 text-body text-inverse-on-surface shadow-elevation-3',
-        !inline && 'fixed bottom-6 left-1/2 z-50 -translate-x-1/2 animate-snack-in max-[600px]:bottom-[calc(96px+env(safe-area-inset-bottom))]',
+        !inline && 'fixed bottom-6 left-1/2 z-50 -translate-x-1/2 animate-snack-in max-[600px]:bottom-[calc(24px+env(safe-area-inset-bottom))]',
         className,
       )}
       {...rest}

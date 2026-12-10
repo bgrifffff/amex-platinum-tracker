@@ -13,10 +13,18 @@ Use the semantic names below in code, never the palette steps. Each is a Tailwin
 without the `--ds-color-` prefix, so `--ds-color-error-container` is `bg-error-container`. Each one has a twin in dark
 mode, so a component written once works in both.
 
+## Color is an accent, not a background
+
+Containers are `surface-card` with a hairline. Color lives in the small things inside them:
+text, an 18px icon, a progress fill. Only `error` and `warning` fill a chip, because only they
+ask the person to act now. A full-width tinted panel competes with the hero, and two stacked
+read as decoration rather than as meaning.
+
+
 **Status colors, and only these:**
 
 - `error`: urgent, or money already lost. A credit that closes in 7 days or fewer.
-- `warning`: something blocks a payout. Only "Not enrolled" and "Verify".
+- `warning`: something blocks a payout. Only "Not enrolled" and "Check amount".
 - `success`: used, covered, or confirmed by a posted credit.
 - `primary`: worth a look. A credit that closes in 8 to 30 days, or an edited amount.
 - Neutral: a plain fact. A credit that closes in more than 30 days.

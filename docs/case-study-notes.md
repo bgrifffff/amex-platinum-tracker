@@ -49,3 +49,11 @@ Running notes for the write-up. Screenshots are in `docs/case-study/screenshots/
 - Snag worth mentioning: shadcn's current files assume React 19, and this app runs React 18,
   so buttons used as menu triggers broke until they forwarded refs. The browser console
   caught it on the first load.
+
+## Stage 5: Content design audit and navigation
+
+- Problem I flagged: the top nav gave Settings the same weight as the two views, and "Now" and "Year" named time spans, not what's in them.
+- I had a content design agent audit the app. It found skipping named six ways, "open" used for both a state and a verb, "logged" applied to the fee, and Plaid jargon in errors.
+- Settings moved to a gear in the header and opens as its own page with a back arrow. The views became a full-width segmented button: "Current credits" and "Calendar."
+- Its "to review" badge became a dot on the gear plus a "credits need sorting" prompt in Current credits, so the queue doesn't get buried.
+- Standardized terms: credit, log (action) and used (state), missed, skipped, available.

@@ -109,7 +109,7 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
 
                 if (isSkipped(b.id, period.key)) {
                   skippedAny = true
-                  const label = `${period.label}: you marked this one unusable`
+                  const label = `${period.label}: skipped`
                   return <span key={period.key} className={pipClass('skipped', { current })} role="img" title={label} aria-label={label} />
                 }
 
@@ -125,7 +125,7 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
 
                 const title = `${period.label}: ${fmtMoney(used)} of ${fmtMoney(amount)} used`
                   + (future ? `, opens ${period.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
-                    : closed && used < amount ? ', closed unused'
+                    : closed && used < amount ? ', missed'
                     : `, use by ${deadline(period)}`)
 
                 return (
@@ -151,7 +151,7 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
                       <div className="text-label text-text-secondary">{fmtMoney(annualValue(b))} a year</div>
                     </div>
                     <div className="num text-body whitespace-nowrap">
-                      {reachable === 0 ? <span className="text-text-secondary">{skippedAny ? 'Skipped' : 'Not yours yet'}</span> : (
+                      {reachable === 0 ? <span className="text-text-secondary">{skippedAny ? 'Skipped' : 'Before you opened the card'}</span> : (
                         <>
                           <span className="font-medium">{fmtMoney(usedTotal)}</span>
                           <span className="text-text-secondary"> of {fmtMoney(reachable)}</span>
@@ -167,16 +167,16 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
         )
       })}
 
-      <Surface variant="tonal" compact role="note" aria-label="How to read the year view">
+      <Surface variant="tonal" compact role="note" aria-label="How to read the calendar">
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-body-sm text-text-secondary">
           {([
             ['used', '✓', 'Used'],
             ['partial', '½', 'Partly used'],
-            ['missed', '✕', 'Expired unused'],
-            ['open', '', 'Open'],
-            ['skipped', '', 'Not usable'],
-            ['na', '', 'Before your card'],
-            ['future', '', 'Not open yet'],
+            ['missed', '✕', 'Missed'],
+            ['open', '', 'Available'],
+            ['skipped', '', 'Skipped'],
+            ['na', '', 'Before you opened the card'],
+            ['future', '', 'Opens later'],
           ] as const).map(([state, glyph, label]) => (
             <span key={label} className="inline-flex items-center gap-2">
               <span className={cn(pipClass(state, { small: true }), 'w-5 cursor-default')} aria-hidden>{glyph}</span>
@@ -185,9 +185,9 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
           ))}
         </div>
         <p className="m-0 mt-3 text-body-sm text-text-secondary">
-          Tap a square to log that period&rsquo;s full credit, and tap again to clear it. The ringed
-          square is the period you&rsquo;re in. No credit rolls over, so an open square is money that
-          disappears when its period ends.
+          Tap a square to log that period&rsquo;s full credit, and tap it again to clear it. The ringed
+          square is today&rsquo;s period. Unused credit doesn&rsquo;t roll over, so an available square
+          is money you lose when the period ends.
         </p>
       </Surface>
     </div>

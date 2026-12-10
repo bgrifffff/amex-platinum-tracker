@@ -209,7 +209,7 @@ export function Settings({
       </Section>
 
       <Section
-        title="Benefits and amounts"
+        title="Credits and amounts"
         intro="Amounts come from public 2026 write-ups, and a few disagreed. Your statement is the authority, so tap a credit to correct its amount or turn it off."
       >
         <List className="mt-3">
@@ -223,7 +223,7 @@ export function Settings({
               subtitle={<>
                 <span>{fmtMoney(b.amount)} {PER[b.cadence]}</span>
                 {!b.enabled && <Chip>Off</Chip>}
-                {b.confidence === 'check' && b.enabled && <Chip tone="warning">Verify</Chip>}
+                {b.confidence === 'check' && b.enabled && <Chip tone="warning">Check amount</Chip>}
                 {b.edited && <Chip tone="primary">Edited</Chip>}
               </>}
             />
@@ -233,7 +233,7 @@ export function Settings({
 
       <Section
         title="Multi-year credits"
-        intro="These don't reset every year, so they stay out of the fee math. Tap one to record the year you last claimed it."
+        intro="These don't reset every year, so they don't count toward the annual fee. Tap one to record the year you last used it."
       >
         <List className="mt-3">
           {oneOffs.map((o) => {
@@ -249,7 +249,7 @@ export function Settings({
                 subtitle={<>
                   <span>
                     {fmtMoney(o.amount)} every {o.everyYears} years
-                    {usedYear === null ? ', never claimed' : `, claimed ${usedYear}`}
+                    {usedYear === null ? ', never used' : `, last used ${usedYear}`}
                   </span>
                   {eligible ? <Chip tone="success">Available now</Chip> : <Chip>Next in {nextYear}</Chip>}
                 </>}
@@ -264,8 +264,8 @@ export function Settings({
         intro="Everything is stored in this browser and never leaves your machine. Clearing site data erases it, so export a backup if you want to keep your history."
       >
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button variant="tonal" onClick={exportJson}>Export a backup</Button>
-          <Button variant="tonal" onClick={() => fileRef.current?.click()}>Restore a backup</Button>
+          <Button variant="outlined" onClick={exportJson}>Export a backup</Button>
+          <Button variant="outlined" onClick={() => fileRef.current?.click()}>Restore a backup</Button>
           <input
             ref={fileRef}
             type="file"
@@ -369,18 +369,18 @@ export function Settings({
         returnFocusTo={opener.current}
         description={editingOneOffItem && <>
           {fmtMoney(editingOneOffItem.amount)} every {editingOneOffItem.everyYears} years. Enter the
-          year you last claimed it, or leave it blank if you never have.
+          year you last used it, or leave it blank if you never have.
         </>}
         secondaryAction={yearDraft !== '' && (
           <Button variant="text" size="large" className="-ml-3" onClick={() => setYearDraft('')}>
-            Never claimed
+            Never used
           </Button>
         )}
         primaryAction={<Button size="large" onClick={() => {
           if (editingOneOffItem) { commitYear(); closeSheet(editingOneOffItem.name) }
         }}>Done</Button>}
       >
-        <Field label="Year last claimed" htmlFor="oneoff-year">
+        <Field label="Year last used" htmlFor="oneoff-year">
           <Input
             id="oneoff-year"
             type="number"

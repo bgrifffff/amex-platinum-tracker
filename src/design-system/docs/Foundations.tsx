@@ -50,7 +50,7 @@ const ROLE_SAMPLE: Record<string, string> = {
   'title-large': 'Platinum Benefits',
   'title-medium': 'Hotel credit',
   'body-medium': 'Amex pays these only after you enroll in the Amex app.',
-  'body-small': 'Semi-annual, Jul to Dec 2026',
+  'body-small': 'Every six months, Jul to Dec 2026',
   'label-medium': '21 days left',
   'label-small': 'Q4',
 }

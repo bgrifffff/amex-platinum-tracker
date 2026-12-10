@@ -6,11 +6,11 @@
       "$description": "The brand blue. Fills only: progress bars, focus rings, the current-period ring. Never behind text."
     },
     "primary": {
-      "$value": "{palette.blue.80}",
+      "$value": "{palette.blue.45}",
       "$description": "Filled buttons and the selected state. Text on it uses on-primary."
     },
     "primary-hover": {
-      "$value": "{palette.blue.85}",
+      "$value": "{palette.blue.40}",
       "$description": "Filled button hover."
     },
     "primary-text": {
@@ -18,7 +18,7 @@
       "$description": "Blue text and text buttons on a surface."
     },
     "on-primary": {
-      "$value": "{palette.blue.20}",
+      "$value": "{palette.neutral.100}",
       "$description": "Text and icons on primary."
     },
     "primary-container": {

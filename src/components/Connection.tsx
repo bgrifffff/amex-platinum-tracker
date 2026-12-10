@@ -20,7 +20,7 @@ function LinkButton({ onLinked, onError, label }: {
     token,
     onSuccess: async (publicToken, metadata) => {
       if (!publicToken) {
-        onError('Plaid returned no public token, so nothing was linked.')
+        onError('The card didn\u2019t connect. Try again.')
         return
       }
       try {
@@ -28,13 +28,14 @@ function LinkButton({ onLinked, onError, label }: {
         setToken(null)
         onLinked()
       } catch (e) {
-        onError(e instanceof Error ? e.message : String(e))
+        console.error(e)
+        onError('The card didn\u2019t connect. Try again.')
       }
     },
     onExit: (err) => {
       setToken(null)
       setStarting(false)
-      if (err) onError(err.display_message || err.error_message || 'Link cancelled')
+      if (err) onError(err.display_message || err.error_message || 'Connection canceled.')
     },
   })
 
@@ -115,7 +116,7 @@ export function Connection({
               Syncing needs the local Plaid server, which isn&rsquo;t running. Start it with{' '}
               <Code>npm run server</Code>. SETUP.md covers the keys it needs.
             </p>
-            <Button variant="tonal" onClick={onRefresh}>Check again</Button>
+            <Button variant="outlined" onClick={onRefresh}>Check again</Button>
           </>
         ) : !status ? (
           <p className={P}>Checking&hellip;</p>
@@ -141,7 +142,7 @@ export function Connection({
             </p>
             <div className="flex flex-wrap gap-2">
               <Button onClick={onSync} loading={busy}>Sync now</Button>
-              <Button variant="text" tone="danger" onClick={onUnlink} disabled={busy}>Disconnect</Button>
+              <Button variant="text" tone="neutral" onClick={onUnlink} disabled={busy}>Disconnect</Button>
             </div>
           </>
         )}
@@ -149,13 +150,13 @@ export function Connection({
 
       {status?.linked && (
         <Surface>
-          <h3 className={H3}>What the sync found</h3>
+          <h3 className={H3}>Last sync</h3>
           <p className={P}>
-            {match.credits.length} statement {match.credits.length === 1 ? 'credit' : 'credits'} matched
-            to a benefit, {match.pending.length} qualifying{' '}
-            {match.pending.length === 1 ? 'purchase' : 'purchases'} still waiting on a credit,{' '}
-            {match.unclaimed.length} unrecognized{' '}
-            {match.unclaimed.length === 1 ? 'credit' : 'credits'} out of {txns.length} transactions.
+            Of {txns.length} transactions, {match.credits.length}{' '}
+            {match.credits.length === 1 ? 'is a credit' : 'are credits'} matched to a benefit,{' '}
+            {match.pending.length} {match.pending.length === 1 ? 'is a purchase' : 'are purchases'} waiting
+            on a credit, and {match.unclaimed.length}{' '}
+            {match.unclaimed.length === 1 ? 'is a credit' : 'are credits'} to sort.
           </p>
           {match.credits.length > 0 && (
             <div className="mt-3 flex flex-col gap-1">
@@ -174,11 +175,10 @@ export function Connection({
 
       {match.unclaimed.length > 0 && (
         <Surface>
-          <h3 className={H3}>Credits the matcher didn&rsquo;t recognize</h3>
+          <h3 className={H3}>Credits to sort</h3>
           <p className={`${P} mb-3`}>
-            Amex does not publish the wording it uses on benefit credits, so some will not match the
-            built-in rules. Tell the app which benefit each one belongs to and it will recognize that
-            wording from now on.
+            These credits posted to your card, but the app couldn&rsquo;t tell which benefit
+            they&rsquo;re for. Pick one, and the app will recognize the same wording next time.
           </p>
           <List>
             {match.unclaimed.slice(0, 12).map((t) => (
@@ -204,7 +204,7 @@ export function Connection({
 
       {learned.length > 0 && (
         <Surface>
-          <h3 className={`${H3} mb-3`}>Wording you&rsquo;ve taught the matcher</h3>
+          <h3 className={`${H3} mb-3`}>Saved matches</h3>
           <List>
             {learned.map((l) => {
               const b = benefits.find((x) => x.id === l.benefitId)
@@ -212,8 +212,9 @@ export function Connection({
                 <ListRow
                   key={l.pattern}
                   title={l.pattern}
-                  subtitle={`counts as ${b?.name ?? l.benefitId}`}
-                  trailing={<Button variant="text" onClick={() => forget(l.pattern)}>Forget</Button>}
+                  subtitle={`Counts toward ${b?.name ?? l.benefitId}`}
+                  trailing={<Button variant="text" onClick={() => forget(l.pattern)}
+                    aria-label={`Remove the saved match for ${l.pattern}`}>Remove</Button>}
                 />
               )
             })}

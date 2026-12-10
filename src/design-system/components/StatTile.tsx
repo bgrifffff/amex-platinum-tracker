@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { cn } from '../lib/utils'
 
 export interface StatTileProps {
-  /** One or two words: "Logged", "Expired", "Available". */
+  /** One or two words: "Used", "Missed", "Available". */
   label: string
   /** The number, already formatted. */
   value: string

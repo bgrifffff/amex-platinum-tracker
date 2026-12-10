@@ -133,7 +133,7 @@ export function BenefitCard({
       <div className="mt-2.5 flex flex-wrap gap-1.5 empty:hidden">
         {/* One chip for state, so "used" and "awaiting" can never contradict each other. */}
         {skipped ? (
-          showDeadline ? <Chip>Not using this {noun}</Chip> : null
+          showDeadline ? <Chip>Skipped this {noun}</Chip> : null
         ) : confirmed ? (
           <Chip tone="success" icon={<Check />}>Credit posted</Chip>
         ) : done ? (
@@ -150,9 +150,9 @@ export function BenefitCard({
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {skipped ? (
-          <Button variant="tonal" onClick={() => onSetSkipped(false)}
-            aria-label={`I can use ${benefit.name} after all`}>
-            I can use it after all
+          <Button variant="outlined" onClick={() => onSetSkipped(false)}
+            aria-label={`Stop skipping ${benefit.name}`}>
+            Stop skipping
           </Button>
         ) : done ? (
           confirmed ? null : (
@@ -161,13 +161,13 @@ export function BenefitCard({
           )
         ) : (
           <>
-            <Button variant={emphasis ? 'filled' : 'tonal'} onClick={() => onSetUsed(amount)}
+            <Button variant={emphasis ? 'filled' : 'outlined'} onClick={() => onSetUsed(amount)}
               aria-label={`Log ${fmtMoney(remaining)} spent on ${benefit.name}`}>
               Log {fmtMoney(remaining)} spent
             </Button>
             <Button variant="text" ref={partButton} onClick={() => setAdding(true)}
-              aria-label={`Log part of ${benefit.name}`}>
-              Log part of it
+              aria-label={`Log a partial amount for ${benefit.name}`}>
+              Log a partial amount
             </Button>
           </>
         )}
@@ -191,7 +191,7 @@ export function BenefitCard({
             )}
             {!skipped && !done && (
               <DropdownMenuItem onSelect={() => onSetSkipped(true)}>
-                I can&rsquo;t use it this {noun}
+                Skip this {noun}
               </DropdownMenuItem>
             )}
             {used > 0 && !confirmed && (
@@ -241,7 +241,7 @@ export function BenefitCard({
             </p>
             <DialogFooter>
               <DialogClose asChild><Button type="button" variant="text" size="large">Cancel</Button></DialogClose>
-              <Button type="submit" size="large" disabled={!partialIsValid}>Log it</Button>
+              <Button type="submit" size="large" disabled={!partialIsValid}>Log amount</Button>
             </DialogFooter>
           </form>
         </DialogContent>

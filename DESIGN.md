@@ -53,10 +53,16 @@ Every token is a Tailwind class named after it, without the `--ds-color-` prefix
 
 Pick a color by meaning, never for looks. At most two status colors on one card.
 
+**Color is an accent, never a background.** Panels are `surface-card` with a hairline, and
+the color lives in the small things inside: text, an icon, a progress fill. A full-width
+tinted panel competes with everything around it, and two of them stacked read as decoration
+rather than as meaning. Only `error` and `warning` keep a tinted chip, because only they
+ask the user to act. The hero, the banner and every other container are neutral.
+
 | Meaning | Token family | Used for |
 | --- | --- | --- |
 | Urgent, or money lost | `error` | Closes in 7 days or fewer; expired unused; missed grid cell |
-| Blocks a payout | `warning` | "Not enrolled", "Verify", the enrollment banner. Nothing else |
+| Blocks a payout | `warning` | "Not enrolled", "Check amount", the enrollment banner. Nothing else |
 | Used or confirmed | `success` | "Credit posted", "Logged by you", used grid cells, fee covered |
 | Worth a look | `primary` | Closes in 8 to 30 days; "Edited"; selected tab; tonal buttons |
 | A plain fact | neutral (`surface-high`, `text-secondary`) | Closes in more than 30 days; "Off" |
@@ -71,12 +77,13 @@ Pick a color by meaning, never for looks. At most two status colors on one card.
 
 | Need | Use | Not |
 | --- | --- | --- |
-| The one summary at the top of a screen | `Surface variant="hero"` | A second hero, or a card with big text |
+| The one summary at the top of a screen | `Surface variant="hero"` | A second hero, a card with big text, or a tinted panel |
 | A section's container | `Surface variant="card"` | A card inside a card |
 | A quiet grouping, explainer or note | `Surface variant="tonal"` | A bordered box |
 | A title above a group | `SectionHeader` | A bold `<div>` or uppercase label |
 | The main action | `Button variant="filled"` | More than one filled button per card, sheet or dialog |
-| A secondary action with weight | `Button variant="tonal"` | Filled |
+| An action repeated down a list, like one per credit card | `Button variant="outlined"` | Tonal, which stacks into a column of colored pills |
+| A secondary action with weight, used once on a screen | `Button variant="tonal"` | Filled |
 | Cancel, low-emphasis actions | `Button variant="text"` | Tonal |
 | A secondary action on a tonal or colored surface | `Button variant="outlined"` | Tonal (it vanishes) |
 | Three or more card actions | One filled button plus a `DropdownMenu` (⋯) | A row of five text buttons |
@@ -94,7 +101,8 @@ Pick a color by meaning, never for looks. At most two status colors on one card.
 | Switching views of the same content | `SegmentedButton` | Tabs, or two toggling buttons |
 | A setting that applies at once | `Switch` in a `ListRow` with `asLabel` | A checkbox |
 | Secondary actions on a card | `DropdownMenu` behind a ⋮ `Button size="icon"` | A row of text buttons |
-| Top-level sections | `Tabs` with `NavList` and `NavTrigger` | Links styled as tabs |
+| Switching between the two credit views | Full-width `SegmentedButton` | Tabs that mix views with Settings |
+| Settings | A gear `Button size="icon"` in the header that opens its own page with a back arrow | A tab beside the views |
 | An icon | `lucide-react`, sized by the component it sits in | Inline SVG |
 
 ## Layout

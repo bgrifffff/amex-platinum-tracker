@@ -18,7 +18,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Filled: Story = {}
-export const Tonal: Story = { args: { variant: 'tonal', children: 'Log part of it' } }
+export const Tonal: Story = { args: { variant: 'tonal', children: 'Log a partial amount' } }
 export const Text: Story = { args: { variant: 'text', children: 'Cancel' } }
 export const Outlined: Story = { args: { variant: 'outlined', children: 'I’ve enrolled' } }
 export const Loading: Story = { args: { loading: true, children: 'Sync now' } }
@@ -39,7 +39,7 @@ export const InACard: Story = {
   render: () => (
     <div className="flex items-center gap-2">
       <Button>Log $300 spent</Button>
-      <Button variant="tonal">Log part of it</Button>
+      <Button variant="tonal">Log a partial amount</Button>
     </div>
   ),
 }

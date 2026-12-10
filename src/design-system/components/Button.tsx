@@ -1,7 +1,7 @@
 /**
  * Pill button. Pick the variant by emphasis, not by looks:
  * - `filled`: the one main action in a card, sheet or dialog.
- * - `tonal`: a secondary action that still deserves weight, like "Log part of it".
+ * - `tonal`: a secondary action that still deserves weight, like "Log a partial amount".
  * - `outlined`: a secondary action on a tonal or colored surface, where tonal would vanish.
  * - `text`: Cancel and other low-emphasis actions.
  *
