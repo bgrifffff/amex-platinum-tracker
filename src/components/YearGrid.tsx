@@ -27,7 +27,8 @@ interface Props {
   year: number
   now: Date
   claimFor: (benefitId: string, periodKey: string) => Claim | undefined
-  setUsed: (benefitId: string, periodKey: string, used: number) => void
+  /** `label` names the period, e.g. "December 2026", for the snackbar. */
+  setUsed: (benefitId: string, periodKey: string, used: number, label: string) => void
   cardOpened: string | null
   isSkipped: (benefitId: string, periodKey: string) => boolean
 }
@@ -42,13 +43,18 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
         if (rows.length === 0) return null
 
         const periods = periodsInYear(cadence, year)
-        const cols = { gridTemplateColumns: `repeat(${periods.length}, minmax(0, 1fr))` }
+        // One or two periods would stretch into wide bars that read as empty inputs, so
+        // those keep a square's proportions instead of filling the row.
+        const cols = { gridTemplateColumns: periods.length <= 2
+          ? `repeat(${periods.length}, 72px)`
+          : `repeat(${periods.length}, minmax(0, 1fr))` }
         const isOpen = (p: PeriodRef) => p.start.getTime() <= now.getTime() && p.end.getTime() >= now.getTime()
         const currentIndex = periods.findIndex(isOpen)
         const openPeriod = periods[currentIndex]
 
         return (
           <section className="surface" key={cadence} aria-labelledby={`cad-${cadence}`}>
+
             <div className="section-head" style={{ margin: '0 0 12px' }}>
               <h3 className="section-title" id={`cad-${cadence}`}>{CADENCE_LABEL[cadence]}</h3>
               {openPeriod && (
@@ -60,7 +66,7 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
               )}
             </div>
 
-            {periods.length > 1 && (
+            {periods.length > 0 && (
               <div className="ycols" style={cols} aria-hidden>
                 {periods.map((p, i) => (
                   <span key={p.key} className={i === currentIndex ? 'current' : undefined}>{columnLabel(cadence, i)}</span>
@@ -71,6 +77,7 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
             {rows.map((b) => {
               let usedTotal = 0
               let reachable = 0
+              let skippedAny = false
 
               const cells = periods.map((period, i) => {
                 const amount = amountForPeriod(b, period)
@@ -82,6 +89,7 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
                 }
 
                 if (isSkipped(b.id, period.key)) {
+                  skippedAny = true
                   const label = `${period.label}: you marked this one unusable`
                   return <span key={period.key} className={`pip skipped${current}`} role="img" title={label} aria-label={label} />
                 }
@@ -103,12 +111,13 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
                 return (
                   <button
                     key={period.key}
-                    className={`pip ${cls}${current}`}
+                    className={`pip ${cls}${current}${future ? ' future' : ''}`}
                     title={title}
                     aria-label={title}
                     aria-current={current ? 'date' : undefined}
                     disabled={future}
-                    onClick={() => setUsed(b.id, period.key, used >= amount ? 0 : amount)}
+                    data-future={future || undefined}
+                    onClick={() => setUsed(b.id, period.key, used >= amount ? 0 : amount, period.label)}
                   >
                     {glyph}
                   </button>
@@ -123,7 +132,7 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
                       <div className="muted" style={{ fontSize: 12 }}>{fmtMoney(annualValue(b))} a year</div>
                     </div>
                     <div className="num" style={{ fontSize: 14, whiteSpace: 'nowrap' }}>
-                      {reachable === 0 ? <span className="muted">Not yours yet</span> : (
+                      {reachable === 0 ? <span className="muted">{skippedAny ? 'Skipped' : 'Not yours yet'}</span> : (
                         <>
                           <span style={{ fontWeight: 500 }}>{fmtMoney(usedTotal)}</span>
                           <span className="muted"> of {fmtMoney(reachable)}</span>
@@ -139,7 +148,7 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
         )
       })}
 
-      <div className="surface-low">
+      <div className="surface-low" role="note" aria-label="How to read the year view">
         <div className="legend">
           {[
             { cls: 'used', glyph: '✓', label: 'Used' },
@@ -152,7 +161,7 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
             // The legend keys are real pips, so they cannot drift from the grid.
             <span key={l.label}><span className={`pip ${l.cls}`} aria-hidden>{l.glyph}</span>{l.label}</span>
           ))}
-          <span><span className="pip" style={{ opacity: .4 }} aria-hidden />Not open yet</span>
+          <span><span className="pip future" aria-hidden />Not open yet</span>
         </div>
         <p className="muted" style={{ fontSize: 13, lineHeight: '18px', margin: '12px 0 0' }}>
           Tap a square to log that period&rsquo;s full credit, and tap again to clear it. The ringed

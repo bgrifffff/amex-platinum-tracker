@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Button, Dialog, DropdownMenu, IconButton, TextField } from '@radix-ui/themes'
 import { CADENCE_LABEL, fmtMoney, type PeriodRef } from '../periods'
 import type { LiveBenefit } from '../store'
@@ -64,12 +64,16 @@ interface Props {
   onSetSkipped: (skipped: boolean) => void
   /** Show the deadline on the card itself, for views not already grouped by deadline. */
   showDeadline?: boolean
+  /** The one card whose log action is filled, so a list of eight doesn't shout eight times. */
+  emphasis?: boolean
 }
 
 export function BenefitCard({
   benefit, period, amount, used, daysLeft, onSetUsed, onSetEnrolled, skipped, onSetSkipped,
-  auto, awaiting, manualOnly, showDeadline,
+  auto, awaiting, manualOnly, showDeadline, emphasis,
 }: Props) {
+  const partButton = useRef<HTMLButtonElement>(null)
+  const nameId = `card-name-${benefit.id}`
   const [showNote, setShowNote] = useState(false)
   const [adding, setAdding] = useState(false)
   const [partial, setPartial] = useState('')
@@ -94,10 +98,16 @@ export function BenefitCard({
   const deadline = period.end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 
   return (
-    <div className={`bcard${skipped ? ' quiet' : ''}`} style={{ viewTransitionName: `card-${benefit.id}` } as React.CSSProperties}>
+    <article
+      className={`bcard${skipped ? ' quiet' : done ? ' done' : ''}`}
+      data-card={benefit.id}
+      tabIndex={-1}
+      aria-labelledby={nameId}
+      style={{ viewTransitionName: `card-${benefit.id}` } as React.CSSProperties}
+    >
       <div className="bcard-top">
         <div style={{ minWidth: 0 }}>
-          <div className="bcard-name">{benefit.name}</div>
+          <h4 className="bcard-name" id={nameId}>{benefit.name}</h4>
           <div className="bcard-meta">
             {CADENCE_LABEL[benefit.cadence]}, {period.label}
             {showDeadline && !done && !skipped && `, use by ${deadline}`}
@@ -113,7 +123,7 @@ export function BenefitCard({
       <div className="bcard-chips">
         {/* One chip for state, so "used" and "awaiting" can never contradict each other. */}
         {skipped ? (
-          <span className="chip">Not using this {noun}</span>
+          showDeadline ? <span className="chip">Not using this {noun}</span> : null
         ) : confirmed ? (
           <span className="chip success"><CheckIcon size={14} />Credit posted</span>
         ) : done ? (
@@ -132,19 +142,23 @@ export function BenefitCard({
 
       <div className="bcard-actions">
         {skipped ? (
-          <Button size="2" variant="soft" onClick={() => onSetSkipped(false)}>
+          <Button size="2" variant="soft" onClick={() => onSetSkipped(false)}
+            aria-label={`I can use ${benefit.name} after all`}>
             I can use it after all
           </Button>
         ) : done ? (
           confirmed ? null : (
-            <Button size="2" variant="ghost" onClick={() => onSetUsed(0)}>Clear</Button>
+            <Button size="2" variant="ghost" className="flush" onClick={() => onSetUsed(0)}
+              aria-label={`Clear what you logged for ${benefit.name}`}>Clear</Button>
           )
         ) : (
           <>
-            <Button size="2" onClick={() => onSetUsed(amount)}>
+            <Button size="2" variant={emphasis ? 'solid' : 'soft'} onClick={() => onSetUsed(amount)}
+              aria-label={`Log ${fmtMoney(remaining)} spent on ${benefit.name}`}>
               Log {fmtMoney(remaining)} spent
             </Button>
-            <Button size="2" variant="ghost" onClick={() => setAdding(true)} style={{ marginLeft: 4 }}>
+            <Button size="2" variant="ghost" className="flush" ref={partButton} onClick={() => setAdding(true)}
+              aria-label={`Log part of ${benefit.name}`}>
               Log part of it
             </Button>
           </>
@@ -185,7 +199,13 @@ export function BenefitCard({
       </div>
 
       <Dialog.Root open={adding} onOpenChange={(o) => { setAdding(o); if (!o) setPartial('') }}>
-        <Dialog.Content className="sheet" maxWidth="420px" aria-describedby={undefined}>
+        <Dialog.Content className="sheet" maxWidth="420px" aria-describedby={undefined}
+          onCloseAutoFocus={(e) => {
+            // The card may have moved to "Used this period", where it re-mounts and the
+            // App focuses it. Otherwise send focus back to the button that opened the sheet.
+            e.preventDefault()
+            partButton.current?.focus()
+          }}>
           <Dialog.Title className="sheet-title">How much did you spend?</Dialog.Title>
           <p className="sheet-sub num">
             {used > 0
@@ -208,10 +228,12 @@ export function BenefitCard({
               <TextField.Slot>$</TextField.Slot>
             </TextField.Root>
             <p className="muted num" style={{ fontSize: 13, margin: '8px 0 0', minHeight: 18 }}>
-              {partialIsValid && `That brings it to ${fmtMoney(Math.min(amount, used + partialValue))} of ${fmtMoney(amount)}.`}
+              {partialIsValid && (used + partialValue > amount
+                ? `Only ${fmtMoney(remaining)} more counts toward this credit, so it will be logged as fully used.`
+                : `That brings it to ${fmtMoney(used + partialValue)} of ${fmtMoney(amount)}.`)}
             </p>
             <div className="sheet-actions">
-              <Dialog.Close><Button type="button" variant="ghost" size="3">Cancel</Button></Dialog.Close>
+              <Dialog.Close><Button type="button" variant="ghost" size="3" className="flush">Cancel</Button></Dialog.Close>
               <Button type="submit" size="3" disabled={!partialIsValid}>Log it</Button>
             </div>
           </form>
@@ -231,6 +253,6 @@ export function BenefitCard({
           {confirmed && <p>Amex posted this credit, so it can&rsquo;t be cleared by hand.</p>}
         </div>
       )}
-    </div>
+    </article>
   )
 }

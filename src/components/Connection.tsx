@@ -227,6 +227,7 @@ export function Connection({
         </div>
       )}
 
+      {status?.linked && (
       <div className="surface">
         <h3 className="section-title" style={{ marginBottom: 8 }}>What syncing cannot tell you</h3>
         {Object.entries(UNDETECTABLE).map(([id, why]) => (
@@ -238,6 +239,7 @@ export function Connection({
           don&rsquo;t spend against that credit twice.
         </Text>
       </div>
+      )}
     </Flex>
   )
 }
