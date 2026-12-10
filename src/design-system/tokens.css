@@ -11,8 +11,8 @@
   --ds-palette-blue-36: #005fae;
   --ds-palette-blue-38: #0062ab;
   --ds-palette-blue-40: #0066c0;
-  --ds-palette-blue-45: #0074d9; /** Darkest blue that still reads as Venmo blue. Carries white text at 4.67:1. */
-  --ds-palette-blue-55: #008cff; /** Venmo blue. White text on it is only 3.39:1, so use it for fills, never behind text. */
+  --ds-palette-blue-45: #0074d9; /** Darkest blue that still reads as the brand blue. Carries white text at 4.67:1. */
+  --ds-palette-blue-55: #008cff; /** The brand blue. White text on it is only 3.39:1, so use it for fills, never behind text. */
   --ds-palette-blue-80: #9acbff;
   --ds-palette-blue-84: #b0d6ff;
   --ds-palette-blue-85: #b5d8ff;
@@ -96,7 +96,7 @@
 :root, .radix-themes.light, .radix-themes.light-theme {
   --ds-elevation-1: 0px 1px 2px 0px rgba(16, 24, 40, 0.08), 0px 2px 6px 2px rgba(16, 24, 40, 0.06); /** Card hover. Cards are flat at rest. */
   --ds-elevation-3: 0px 4px 8px 3px rgba(0, 0, 0, 0.15), 0px 1px 3px 0px rgba(0, 0, 0, 0.3); /** Snackbar. */
-  --ds-color-brand: var(--ds-palette-blue-55); /** Venmo blue. Fills only: progress bars, focus rings, the current-period ring. Never behind text. */
+  --ds-color-brand: var(--ds-palette-blue-55); /** The brand blue. Fills only: progress bars, focus rings, the current-period ring. Never behind text. */
   --ds-color-primary: var(--ds-palette-blue-45); /** Filled buttons and the selected state. Text on it uses on-primary. */
   --ds-color-primary-hover: var(--ds-palette-blue-40); /** Filled button hover. */
   --ds-color-primary-text: var(--ds-palette-blue-36); /** Blue text and text buttons on a surface. */
@@ -131,7 +131,7 @@
 .radix-themes.dark, .radix-themes.dark-theme {
   --ds-elevation-1: 0px 1px 2px 0px rgba(0, 0, 0, 0.3), 0px 2px 6px 2px rgba(0, 0, 0, 0.15); /** Card hover. Cards are flat at rest. */
   --ds-elevation-3: 0px 4px 8px 3px rgba(0, 0, 0, 0.15), 0px 1px 3px 0px rgba(0, 0, 0, 0.3); /** Snackbar. */
-  --ds-color-brand: var(--ds-palette-blue-55); /** Venmo blue. Fills only: progress bars, focus rings, the current-period ring. Never behind text. */
+  --ds-color-brand: var(--ds-palette-blue-55); /** The brand blue. Fills only: progress bars, focus rings, the current-period ring. Never behind text. */
   --ds-color-primary: var(--ds-palette-blue-80); /** Filled buttons and the selected state. Text on it uses on-primary. */
   --ds-color-primary-hover: var(--ds-palette-blue-85); /** Filled button hover. */
   --ds-color-primary-text: var(--ds-palette-blue-80); /** Blue text and text buttons on a surface. */

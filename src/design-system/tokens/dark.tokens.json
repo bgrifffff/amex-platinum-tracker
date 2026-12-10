@@ -3,7 +3,7 @@
     "$type": "color",
     "brand": {
       "$value": "{palette.blue.55}",
-      "$description": "Venmo blue. Fills only: progress bars, focus rings, the current-period ring. Never behind text."
+      "$description": "The brand blue. Fills only: progress bars, focus rings, the current-period ring. Never behind text."
     },
     "primary": {
       "$value": "{palette.blue.80}",

@@ -39,7 +39,7 @@ Pick a color by meaning, never for looks. At most two status colors on one card.
 | Worth a look | `primary` | Closes in 8 to 30 days; "Edited"; selected tab; tonal buttons |
 | A plain fact | neutral (`surface-high`, `text-secondary`) | Closes in more than 30 days; "Off" |
 
-- **Venmo blue** (`--ds-color-brand`, `#008CFF`) is for fills only: progress bars, focus rings,
+- **Brand blue** (`--ds-color-brand`, `#008CFF`) is for fills only: progress bars, focus rings,
   the current-period ring. White text on it fails contrast. Blue that carries text is
   `--ds-color-primary`.
 - **Text** is `--ds-color-text` or `--ds-color-text-secondary`. Both pass 4.5:1 on every surface.

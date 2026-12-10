@@ -1,6 +1,6 @@
 /*
  * Points Radix Themes at our tokens, so Radix Button, Select, Switch, Dialog and the rest
- * pick up Venmo blue and our surfaces without any per-component overrides.
+ * pick up the brand blue and our surfaces without any per-component overrides.
  * Selectors carry two classes to outrank Radix's own [data-accent-color] rules.
  */
 

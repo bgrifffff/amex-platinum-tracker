@@ -10,7 +10,7 @@ export interface MeterProps {
 }
 
 /**
- * Progress toward a goal. Fills in Venmo blue and turns green once the goal is met.
+ * Progress toward a goal. Fills in the brand blue and turns green once the goal is met.
  * Decorative copies (where the number is already in text) should pass `label=""`.
  */
 export function Meter({ value, max, label, size = 'medium', onHero }: MeterProps) {
