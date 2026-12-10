@@ -25,6 +25,11 @@ export interface ListRowProps {
   subtitle?: ReactNode
   /** Right-hand content: a Switch, a Select, a Button. Ignored when `onClick` is set. */
   trailing?: ReactNode
+  /**
+   * Non-interactive right-hand content, such as an amount. Unlike `trailing` this is
+   * allowed on a tappable row, because reading it is not a second action.
+   */
+  meta?: ReactNode
   /** Makes the whole row a button with a chevron, for rows that open a Sheet. */
   onClick?: (el: HTMLButtonElement) => void
   /** Accessible name when the row is a button, e.g. "Edit Uber Cash". */
@@ -41,7 +46,7 @@ const ROW = 'flex w-full items-center gap-3 rounded-sm bg-transparent px-2 py-3 
  * One settings or sync row. Tappable rows open a Sheet; never put a second action
  * inside a tappable row.
  */
-export function ListRow({ title, subtitle, trailing, onClick, actionLabel, muted, asLabel }: ListRowProps) {
+export function ListRow({ title, subtitle, trailing, meta, onClick, actionLabel, muted, asLabel }: ListRowProps) {
   const body = (
     <div className={cn('min-w-0 flex-1', muted && 'opacity-60')}>
       <div className="text-body font-medium">{title}</div>
@@ -55,6 +60,7 @@ export function ListRow({ title, subtitle, trailing, onClick, actionLabel, muted
       <button type="button" role="listitem" aria-label={actionLabel} onClick={(e) => onClick(e.currentTarget)}
         className={cn(ROW, 'transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand')}>
         {body}
+        {meta && <div className="shrink-0 text-right">{meta}</div>}
         <ChevronRight className="size-5 shrink-0 text-text-secondary" aria-hidden />
       </button>
     )
@@ -63,6 +69,7 @@ export function ListRow({ title, subtitle, trailing, onClick, actionLabel, muted
   return (
     <Tag role="listitem" className={cn(ROW, asLabel && 'cursor-pointer')}>
       {body}
+      {meta && <div className="shrink-0 text-right">{meta}</div>}
       {trailing && <div className="flex shrink-0 items-center gap-2">{trailing}</div>}
     </Tag>
   )

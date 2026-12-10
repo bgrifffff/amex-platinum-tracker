@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { ArrowLeft, Moon, RefreshCw, Settings as SettingsIcon, Sun } from 'lucide-react'
 import {
-  Banner, BannerRow, Button, Chip, Meter, SectionHeader, SegmentedButton,
-  SegmentedButtonItem, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Snackbar, StatTile,
+  Banner, BannerRow, Button, Chip, List, Meter, SectionHeader,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Snackbar, StatTile,
   StatTiles, Surface, ThemeProvider,
 } from '@/design-system'
 import { DateField } from './components/DateField'
-import { BenefitCard, CADENCE_NOUN, daysPhrase, deadlineTone } from './components/BenefitCard'
+import { CADENCE_NOUN, CreditRow, daysPhrase, deadlineTone } from './components/BenefitCard'
 import { YearGrid } from './components/YearGrid'
 import { Settings } from './components/Settings'
 import { Connection } from './components/Connection'
@@ -281,12 +281,11 @@ export default function App() {
     act(message, () => t.setUsed(b.id, periodKey, used), `[data-card="${b.id}"]`)
   }, [act, t.setUsed])
 
-  const firstOpen = sortedOpen[0]?.benefit.id
   const card = (r: Row, showDeadline = false) => {
     const key = r.benefit.id + '|' + r.period.key
     const b = r.benefit
     return (
-      <BenefitCard
+      <CreditRow
         key={b.id}
         benefit={b}
         period={r.period}
@@ -294,7 +293,6 @@ export default function App() {
         used={r.used}
         daysLeft={r.left}
         showDeadline={showDeadline}
-        emphasis={!showDeadline && b.id === firstOpen}
         auto={(autoTotals.get(key) ?? 0) > 0}
         awaiting={awaiting.has(key)}
         manualOnly={UNDETECTABLE[b.id]}
@@ -356,20 +354,15 @@ export default function App() {
           </div>
         </header>
 
-        {tab === 'settings' ? (
+        {tab !== 'now' && (
           <div className="mb-6 flex items-center gap-2">
-            <Button variant="text" tone="neutral" size="icon" onClick={() => setTab(lastView.current)}
-              aria-label="Back to your credits">
+            <Button variant="text" tone="neutral" size="icon"
+              onClick={() => setTab(tab === 'settings' ? lastView.current : 'now')}
+              aria-label={tab === 'settings' && lastView.current === 'year' ? 'Back to the full year' : 'Back to your credits'}>
               <ArrowLeft />
             </Button>
-            <h2 className="m-0 text-title-lg font-medium">Settings</h2>
+            <h2 className="m-0 text-title-lg font-medium">{tab === 'settings' ? 'Settings' : 'Full year'}</h2>
           </div>
-        ) : (
-          <SegmentedButton value={tab} onValueChange={(v) => setTab(v as Tab)} aria-label="View"
-            className="mb-6 flex w-full">
-            <SegmentedButtonItem value="now" className="flex-1 justify-center">Current credits</SegmentedButtonItem>
-            <SegmentedButtonItem value="year" className="flex-1 justify-center">Calendar</SegmentedButtonItem>
-          </SegmentedButton>
         )}
 
           {tab === 'now' && (
@@ -402,6 +395,9 @@ export default function App() {
                     </div>
                   )}
                 </div>
+                <Button variant="text" className="mt-3 -ml-3" onClick={() => setTab('year')}>
+                  See the full year
+                </Button>
               </Surface>
 
               {!t.state.cardOpened && (
@@ -479,7 +475,7 @@ export default function App() {
                   title={<span id="credits-title" tabIndex={-1} className="outline-none">Your credits</span>}
                   action={
                     <Select value={grouping} onValueChange={(v) => setGrouping(v as Grouping)}>
-                      <SelectTrigger variant="tonal" aria-label="Sort credits"><SelectValue /></SelectTrigger>
+                      <SelectTrigger variant="tonal" aria-label="Sort order"><SelectValue /></SelectTrigger>
                       <SelectContent align="end">
                         <SelectItem value="deadline">Sort by deadline</SelectItem>
                         <SelectItem value="category">Sort by category</SelectItem>
@@ -509,19 +505,19 @@ export default function App() {
                             <Chip tone={deadlineTone(g.left)}>{daysPhrase(g.left)}</Chip>
                           </span>
                         </div>
-                        <div className="flex flex-col gap-3">{g.rows.map((r) => card(r))}</div>
+                        <Surface compact><List>{g.rows.map((r) => card(r))}</List></Surface>
                       </section>
                     ))}
                     {doneRows.length > 0 && (
                       <section>
                         <div className={groupHead}><h3 className={groupTitle}>Used this period</h3></div>
-                        <div className="flex flex-col gap-3">{doneRows.map((r) => card(r))}</div>
+                        <Surface compact><List>{doneRows.map((r) => card(r))}</List></Surface>
                       </section>
                     )}
                     {skippedRows.length > 0 && (
                       <section>
                         <div className={groupHead}><h3 className={groupTitle}>Skipped</h3></div>
-                        <div className="flex flex-col gap-3">{skippedRows.map((r) => card(r))}</div>
+                        <Surface compact><List>{skippedRows.map((r) => card(r))}</List></Surface>
                       </section>
                     )}
                   </div>
@@ -535,7 +531,7 @@ export default function App() {
                             {fmtMoney((byCategory.get(category) ?? []).reduce((s, r) => s + annualValue(r.benefit), 0))} a year
                           </span>
                         </div>
-                        <div className="flex flex-col gap-3">{(byCategory.get(category) ?? []).map((r) => card(r, true))}</div>
+                        <Surface compact><List>{(byCategory.get(category) ?? []).map((r) => card(r, true))}</List></Surface>
                       </section>
                     ))}
                   </div>

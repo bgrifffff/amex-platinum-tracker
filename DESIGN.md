@@ -91,8 +91,9 @@ ask the user to act. The hero, the banner and every other container are neutral.
 | A count on a tab | `Count` | A `Chip` |
 | Progress toward a goal | `Meter` | A styled `<div>` bar |
 | A headline number with a label | `StatTile` in `StatTiles` | Free-floating big text |
-| Settings or sync rows | `List` + `ListRow` | Hand-drawn dividers between divs |
-| Editing one thing | `Sheet`, opened from a tappable `ListRow` | Inline fields in a long list |
+| Any list of the same kind of thing: credits, settings, sync rows | `List` + `ListRow` inside one `Surface` | A card per item, each carrying its own buttons |
+| An amount or other read-only value at the end of a tappable row | `ListRow meta` | `trailing`, which is for controls and is dropped on tappable rows |
+| Editing one thing, or any action on a list item | `Sheet`, opened from a tappable `ListRow` | Inline fields or buttons in a long list |
 | Something that blocks a payout | `Banner` | A red or amber Callout |
 | Confirming a change | `Snackbar` with Undo | A confirm dialog before the change |
 | Replacing or clearing a batch of data | `AlertDialog` | `window.confirm` |
@@ -101,8 +102,7 @@ ask the user to act. The hero, the banner and every other container are neutral.
 | Switching views of the same content | `SegmentedButton` | Tabs, or two toggling buttons |
 | A setting that applies at once | `Switch` in a `ListRow` with `asLabel` | A checkbox |
 | Secondary actions on a card | `DropdownMenu` behind a ⋮ `Button size="icon"` | A row of text buttons |
-| Switching between the two credit views | Full-width `SegmentedButton` | Tabs that mix views with Settings |
-| Settings | A gear `Button size="icon"` in the header that opens its own page with a back arrow | A tab beside the views |
+| Navigation | One main page (your credits). Settings is a gear in the header; the full year is a "See the full year" link in the hero. Each opens its own page with a back arrow | Tabs or a view switcher |
 | An icon | `lucide-react`, sized by the component it sits in | Inline SVG |
 
 ## Layout
@@ -113,6 +113,9 @@ ask the user to act. The hero, the banner and every other container are neutral.
   full pills for buttons, chips and tabs.
 - Flat at rest. Cards lift on hover (`shadow-elevation-1`); menus, dialogs and the snackbar
   float (`shadow-elevation-3`).
+- **One container per group, not one per item.** Seven credits as seven bordered cards put
+  seven borders, seven shadows and twenty-one buttons on a screen. The same seven as hairline
+  rows in one Surface carry no buttons at all: the row opens a Sheet that holds every action.
 - Touch targets are at least 40px tall on touch screens. Navigation moves to a bottom bar under
   600px wide.
 

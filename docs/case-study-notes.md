@@ -54,6 +54,10 @@ Running notes for the write-up. Screenshots are in `docs/case-study/screenshots/
 
 - Problem I flagged: the top nav gave Settings the same weight as the two views, and "Now" and "Year" named time spans, not what's in them.
 - I had a content design agent audit the app. It found skipping named six ways, "open" used for both a state and a verb, "logged" applied to the fee, and Plaid jargon in errors.
-- Settings moved to a gear in the header and opens as its own page with a back arrow. The views became a full-width segmented button: "Current credits" and "Calendar."
+- Settings moved to a gear in the header and opens as its own page with a back arrow.
+- First try at the two views: a segmented button labeled "Current credits" and "Calendar." I rejected it as still confusing. The labels weren't parallel: one named a set of credits, the other a format, and both views show the same credits.
+- I checked how comparable apps handle it. Rocket Money puts a calendar and an upcoming list on one Recurring page. The Amex app and AwardWallet show each credit's progress for the month or the year. None splits them behind a two-way switch.
+- So I dropped the switch. The credits list is the only main page, and the year grid is a "See the full year" link in the hero, next to the fee progress it explains. No tab label needed.
 - Its "to review" badge became a dot on the gear plus a "credits need sorting" prompt in Current credits, so the queue doesn't get buried.
 - Standardized terms: credit, log (action) and used (state), missed, skipped, available.
+- Bug worth telling: I asked for white text on the filled button, and the token change didn't show up. The cause was tailwind-merge, which shadcn's `cn()` uses. It didn't know the custom type scale, read `text-body` as a color and silently dropped `text-on-primary`. The fix taught it the scale, and a test now guards it. The token was right all along; the class never reached the page.
