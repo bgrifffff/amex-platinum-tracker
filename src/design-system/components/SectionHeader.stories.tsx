@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { SegmentedControl } from '@radix-ui/themes'
+import { SegmentedButton, SegmentedButtonItem } from '../ui/segmented'
 import { SectionHeader } from './SectionHeader'
 
 const meta = {
@@ -12,13 +13,14 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const TitleOnly: Story = {}
-export const WithAction: Story = {
-  args: {
-    action: (
-      <SegmentedControl.Root defaultValue="deadline" size="1">
-        <SegmentedControl.Item value="deadline">By deadline</SegmentedControl.Item>
-        <SegmentedControl.Item value="category">By category</SegmentedControl.Item>
-      </SegmentedControl.Root>
-    ),
-  },
+function Grouping() {
+  const [value, setValue] = useState('deadline')
+  return (
+    <SegmentedButton value={value} onValueChange={setValue} aria-label="Group credits">
+      <SegmentedButtonItem value="deadline">By deadline</SegmentedButtonItem>
+      <SegmentedButtonItem value="category">By category</SegmentedButtonItem>
+    </SegmentedButton>
+  )
 }
+
+export const WithAction: Story = { args: { action: <Grouping /> } }

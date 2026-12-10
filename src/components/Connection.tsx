@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { usePlaidLink } from 'react-plaid-link'
 import {
-  Box, Button, Callout, Code, Flex, Select, Separator, Text,
-} from '@radix-ui/themes'
+  Banner, Button, Chip, List, ListRow, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Surface,
+} from '@/design-system'
 import { createLinkToken, exchangePublicToken, type BridgeStatus } from '../plaid'
 import { UNDETECTABLE, type LearnedRule, type MatchResult, type Txn } from '../matching'
 import { fmtMoney } from '../periods'
@@ -85,161 +85,155 @@ export function Connection({
 }: Props) {
   const enabled = benefits.filter((b) => b.enabled)
 
+  const P = 'm-0 text-body text-text-secondary'
+  const H3 = 'm-0 mb-1 text-title-md font-medium'
+  const Code = ({ children }: { children: string }) => (
+    <code className="rounded-xs bg-surface-high px-1 py-0.5 font-mono text-[0.9em] text-text">{children}</code>
+  )
+
   return (
-    <Flex direction="column" gap="4">
+    <div className="flex flex-col gap-3">
       {/*
         Sandbox transactions are invented by Plaid. They match, earn green "Credit posted"
         badges and inflate the headline, with nothing otherwise saying the money is fictional.
       */}
       {status?.linked && status.env === 'sandbox' && (
-        <Callout.Root color="amber" role="status">
-          <Callout.Text>
-            Plaid sandbox: every transaction below is invented test data, so any
-            &ldquo;Credit posted&rdquo; badge and the totals on every other tab are fake. Set{' '}
-            <Code>PLAID_ENV=production</Code> before trusting these numbers, and disconnect to
-            clear the test data.
-          </Callout.Text>
-        </Callout.Root>
+        <Banner label="Test data" title="These numbers are test data"
+          body={<>Plaid&rsquo;s sandbox invents every transaction, so any &ldquo;Credit posted&rdquo; and the
+            totals on every other tab are fake. Set <Code>PLAID_ENV=production</Code> before trusting
+            them, and disconnect to clear the test data.</>} />
       )}
 
       {error && online !== false && (
-        <Callout.Root color="red" role="alert">
-          <Callout.Text>{error}</Callout.Text>
-        </Callout.Root>
+        <div role="alert" className="rounded-lg bg-error-container px-5 py-4 text-body text-error">{error}</div>
       )}
 
-      <div className="surface">
+      <Surface>
         {online === false ? (
           <>
-            <Text as="p" size="2" color="gray" mb="3">
+            <p className={`${P} mb-3`}>
               Syncing needs the local Plaid server, which isn&rsquo;t running. Start it with{' '}
               <Code>npm run server</Code>. SETUP.md covers the keys it needs.
-            </Text>
-            <Button variant="soft" onClick={onRefresh}>Check again</Button>
+            </p>
+            <Button variant="tonal" onClick={onRefresh}>Check again</Button>
           </>
         ) : !status ? (
-          <Text as="p" size="2" color="gray">Checking&hellip;</Text>
+          <p className={P}>Checking&hellip;</p>
         ) : !status.linked ? (
           <>
-            <Text as="p" size="2" color="gray" mb="3">
+            <p className={`${P} mb-3`}>
               Connect the card and the app reads your statement credits directly. You sign in on
               American Express&rsquo;s own page through Plaid, so no password reaches this app, and the
               access token it stores never leaves your machine. Running against Plaid{' '}
-              <span className="chip warning">{status.env}</span>.
-            </Text>
+              <Chip tone="warning">{status.env}</Chip>.
+            </p>
             <LinkButton label="Connect American Express" onLinked={onRefresh} onError={onError} />
           </>
         ) : (
           <>
-            <Text as="p" size="2" color="gray" mb="3">
-              Connected to <Text weight="medium">{status.institutionName ?? 'your card'}</Text>{' '}
+            <p className={`${P} mb-3`}>
+              Connected to <span className="font-medium text-text">{status.institutionName ?? 'your card'}</span>{' '}
               &middot; {status.transactionCount} transactions &middot;{' '}
               {status.lastSyncedAt
                 ? `last synced ${new Date(status.lastSyncedAt).toLocaleString('en-US')}`
                 : 'never synced'}{' '}
               &middot; Plaid {status.env}
-            </Text>
-            <Flex gap="2" wrap="wrap">
+            </p>
+            <div className="flex flex-wrap gap-2">
               <Button onClick={onSync} loading={busy}>Sync now</Button>
-              <Button variant="ghost" color="red" onClick={onUnlink} disabled={busy}>Disconnect</Button>
-            </Flex>
+              <Button variant="text" tone="danger" onClick={onUnlink} disabled={busy}>Disconnect</Button>
+            </div>
           </>
         )}
-      </div>
+      </Surface>
 
       {status?.linked && (
-        <div className="surface">
-          <h3 className="section-title" style={{ marginBottom: 4 }}>What the sync found</h3>
-          <Text as="p" size="2" color="gray">
+        <Surface>
+          <h3 className={H3}>What the sync found</h3>
+          <p className={P}>
             {match.credits.length} statement {match.credits.length === 1 ? 'credit' : 'credits'} matched
             to a benefit, {match.pending.length} qualifying{' '}
             {match.pending.length === 1 ? 'purchase' : 'purchases'} still waiting on a credit,{' '}
             {match.unclaimed.length} unrecognized{' '}
             {match.unclaimed.length === 1 ? 'credit' : 'credits'} out of {txns.length} transactions.
-          </Text>
+          </p>
           {match.credits.length > 0 && (
-            <Flex direction="column" gap="1" mt="3">
+            <div className="mt-3 flex flex-col gap-1">
               {match.credits.slice(0, 8).map((c) => (
-                <Flex key={c.transactionId} gap="2" align="center" wrap="wrap">
-                  <Text size="2" color="gray">{c.date}</Text>
-                  <Text size="2" weight="medium">{fmtMoney(c.amount)}</Text>
-                  <Text size="2" color="gray">{c.name}</Text>
-                  {c.confidence === 'medium' && (
-                    <span className="chip warning">Amount differs</span>
-                  )}
-                </Flex>
+                <div key={c.transactionId} className="flex flex-wrap items-center gap-2 text-body">
+                  <span className="text-text-secondary">{c.date}</span>
+                  <span className="num font-medium">{fmtMoney(c.amount)}</span>
+                  <span className="text-text-secondary">{c.name}</span>
+                  {c.confidence === 'medium' && <Chip tone="warning">Amount differs</Chip>}
+                </div>
               ))}
-            </Flex>
+            </div>
           )}
-        </div>
+        </Surface>
       )}
 
       {match.unclaimed.length > 0 && (
-        <div className="surface">
-          <h3 className="section-title" style={{ marginBottom: 4 }}>Credits the matcher didn’t recognize</h3>
-          <Text as="p" size="2" color="gray" mb="3">
+        <Surface>
+          <h3 className={H3}>Credits the matcher didn&rsquo;t recognize</h3>
+          <p className={`${P} mb-3`}>
             Amex does not publish the wording it uses on benefit credits, so some will not match the
             built-in rules. Tell the app which benefit each one belongs to and it will recognize that
             wording from now on.
-          </Text>
-          {match.unclaimed.slice(0, 12).map((t, i) => (
-            <Box key={t.id}>
-              {i > 0 && <Separator size="4" my="3" />}
-              <Flex align="center" gap="3" wrap="wrap">
-                <Box style={{ flex: '1 1 220px' }}>
-                  <Text as="div" size="2" weight="medium">{t.name}</Text>
-                  <Text as="div" size="1" color="gray">
-                    {t.date} &middot; {fmtMoney(Math.abs(t.amount))} credited
-                  </Text>
-                </Box>
-                <Select.Root onValueChange={(v) => teach(t.name, v)}>
-                  <Select.Trigger placeholder="Pick a benefit" aria-label={`Assign ${t.name} to a benefit`} />
-                  <Select.Content>
-                    {enabled.map((b) => <Select.Item key={b.id} value={b.id}>{b.name}</Select.Item>)}
-                  </Select.Content>
-                </Select.Root>
-              </Flex>
-            </Box>
-          ))}
-        </div>
+          </p>
+          <List>
+            {match.unclaimed.slice(0, 12).map((t) => (
+              <ListRow
+                key={t.id}
+                title={t.name}
+                subtitle={<>{t.date} &middot; {fmtMoney(Math.abs(t.amount))} credited</>}
+                trailing={
+                  <Select onValueChange={(v) => teach(t.name, v)}>
+                    <SelectTrigger className="w-[200px]" aria-label={`Assign ${t.name} to a benefit`}>
+                      <SelectValue placeholder="Pick a benefit" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {enabled.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                }
+              />
+            ))}
+          </List>
+        </Surface>
       )}
 
       {learned.length > 0 && (
-        <div className="surface">
-          <h3 className="section-title" style={{ marginBottom: 12 }}>Wording you’ve taught the matcher</h3>
-          {learned.map((l, i) => {
-            const b = benefits.find((x) => x.id === l.benefitId)
-            return (
-              <Box key={l.pattern}>
-                {i > 0 && <Separator size="4" my="3" />}
-                <Flex align="center" gap="3" wrap="wrap">
-                  <Box style={{ flex: '1 1 220px' }}>
-                    <Text as="div" size="2" weight="medium">{l.pattern}</Text>
-                    <Text as="div" size="1" color="gray">counts as {b?.name ?? l.benefitId}</Text>
-                  </Box>
-                  <Button size="2" variant="ghost" onClick={() => forget(l.pattern)}>
-                    Forget
-                  </Button>
-                </Flex>
-              </Box>
-            )
-          })}
-        </div>
+        <Surface>
+          <h3 className={`${H3} mb-3`}>Wording you&rsquo;ve taught the matcher</h3>
+          <List>
+            {learned.map((l) => {
+              const b = benefits.find((x) => x.id === l.benefitId)
+              return (
+                <ListRow
+                  key={l.pattern}
+                  title={l.pattern}
+                  subtitle={`counts as ${b?.name ?? l.benefitId}`}
+                  trailing={<Button variant="text" onClick={() => forget(l.pattern)}>Forget</Button>}
+                />
+              )
+            })}
+          </List>
+        </Surface>
       )}
 
       {status?.linked && (
-      <div className="surface">
-        <h3 className="section-title" style={{ marginBottom: 8 }}>What syncing cannot tell you</h3>
-        {Object.entries(UNDETECTABLE).map(([id, why]) => (
-          <Text as="p" size="2" color="gray" key={id} mb="2">{why}</Text>
-        ))}
-        <Text as="p" size="2" color="gray">
-          Credits also post days to weeks after the purchase. A benefit marked &ldquo;Spent, waiting
-          for the credit&rdquo; means the purchase landed but Amex hasn&rsquo;t paid it back yet, so
-          don&rsquo;t spend against that credit twice.
-        </Text>
-      </div>
+        <Surface variant="tonal">
+          <h3 className={`${H3} mb-2`}>What syncing cannot tell you</h3>
+          <div className="space-y-2">
+            {Object.entries(UNDETECTABLE).map(([id, why]) => <p className={P} key={id}>{why}</p>)}
+            <p className={P}>
+              Credits also post days to weeks after the purchase. A benefit marked &ldquo;Spent, waiting
+              for the credit&rdquo; means the purchase landed but Amex hasn&rsquo;t paid it back yet, so
+              don&rsquo;t spend against that credit twice.
+            </p>
+          </div>
+        </Surface>
       )}
-    </Flex>
+    </div>
   )
 }

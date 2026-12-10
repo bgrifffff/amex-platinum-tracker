@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Button, IconButton, SegmentedControl, Select, Tabs, Theme } from '@radix-ui/themes'
+import { CalendarDays, Clock, Moon, RefreshCw, SlidersHorizontal, Sun } from 'lucide-react'
+import {
+  Banner, BannerRow, Button, Chip, Count, Meter, NavList, NavTrigger, SectionHeader, SegmentedButton,
+  SegmentedButtonItem, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Snackbar, StatTile,
+  StatTiles, Surface, Tabs, TabsContent, ThemeProvider,
+} from '@/design-system'
 import { DateField } from './components/DateField'
 import { BenefitCard, daysPhrase, deadlineTone } from './components/BenefitCard'
 import { YearGrid } from './components/YearGrid'
 import { Settings } from './components/Settings'
 import { Connection } from './components/Connection'
-import { MoonIcon, NowIcon, SettingsIcon, SunIcon, SyncIcon, YearIcon } from './components/icons'
 import { CATEGORY_ORDER, type Category } from './benefits'
 import { daysLeft, fmtMoney, periodFor } from './periods'
 import {
@@ -45,8 +49,11 @@ function useAppearance() {
     try {
       localStorage.setItem('amex-platinum-tracker.theme', appearance)
     } catch { /* storage blocked */ }
-    document.querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', appearance === 'dark' ? '#121417' : '#F7F9FC')
+    // Match the browser chrome to the page. Read after the mode class lands on <html>.
+    requestAnimationFrame(() => {
+      const surface = getComputedStyle(document.documentElement).getPropertyValue('--ds-color-surface').trim()
+      if (surface) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', surface)
+    })
   }, [appearance])
 
   return { appearance, toggle: () => setAppearance((a) => (a === 'dark' ? 'light' : 'dark')) }
@@ -298,83 +305,65 @@ export default function App() {
 
   const linked = Boolean(bridge.status?.linked)
 
+  const groupHead = 'mx-1 mb-2.5 flex flex-wrap items-center justify-between gap-3'
+  const groupTitle = 'm-0 text-body font-medium'
+
   return (
-    <Theme appearance={appearance} accentColor="blue" grayColor="slate" radius="full" panelBackground="solid">
-      <main className="page">
-        <header className="topbar">
-          <div style={{ minWidth: 0 }}>
-            <h1 className="app-title">Platinum Benefits</h1>
-            <div className="app-sub">
+    <ThemeProvider appearance={appearance}>
+      <main className="mx-auto max-w-[840px] px-4 pt-4 pb-24 min-[640px]:px-6 min-[640px]:pt-6 max-[600px]:pb-32">
+        <header className="mb-5 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="m-0 text-title-lg font-medium tracking-[-0.01em]">Platinum Benefits</h1>
+            <div className="text-body text-text-secondary">
               {now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
             </div>
           </div>
-          <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+          <div className="flex items-center gap-1">
             {linked && (
-              <Button variant="ghost" color="gray" size="2" onClick={bridge.sync} loading={bridge.busy}
+              <Button variant="text" tone="neutral" onClick={bridge.sync} loading={bridge.busy}
                 aria-label="Sync with Amex now">
-                <SyncIcon size={18} />
-                <span className="sync-label">{syncedAgo(bridge.status?.lastSyncedAt ?? null, now)}</span>
+                <RefreshCw />
+                <span className="max-[600px]:hidden">{syncedAgo(bridge.status?.lastSyncedAt ?? null, now)}</span>
               </Button>
             )}
-            <IconButton variant="ghost" color="gray" size="3" onClick={toggle}
+            <Button variant="text" tone="neutral" size="icon" onClick={toggle}
               aria-label={appearance === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
-              {appearance === 'dark' ? <SunIcon /> : <MoonIcon />}
-            </IconButton>
+              {appearance === 'dark' ? <Sun /> : <Moon />}
+            </Button>
           </div>
         </header>
 
-        <Tabs.Root value={tab} onValueChange={(v) => setTab(v as Tab)}>
-          <Tabs.List className="nav">
-            <Tabs.Trigger value="now">
-              <span className="nav-icon"><NowIcon /></span>
-              <span>Now</span>
-              {openRows.length > 0 && <span className="count" aria-label={`${openRows.length} open`}>{openRows.length}</span>}
-            </Tabs.Trigger>
-            <Tabs.Trigger value="year">
-              <span className="nav-icon"><YearIcon /></span>
-              <span>Year</span>
-            </Tabs.Trigger>
-            <Tabs.Trigger value="settings">
-              <span className="nav-icon"><SettingsIcon /></span>
-              <span>Settings</span>
-              {match.unclaimed.length > 0 && (
-                <span className="count" aria-label={`${match.unclaimed.length} to review`}>{match.unclaimed.length}</span>
-              )}
-            </Tabs.Trigger>
-          </Tabs.List>
+        <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
+          <NavList aria-label="Sections">
+            <NavTrigger value="now" icon={<Clock className="size-6" />} label="Now"
+              badge={<Count value={openRows.length} label={`${openRows.length} open`} />} />
+            <NavTrigger value="year" icon={<CalendarDays className="size-6" />} label="Year" />
+            <NavTrigger value="settings" icon={<SlidersHorizontal className="size-6" />} label="Settings"
+              badge={<Count value={match.unclaimed.length} label={`${match.unclaimed.length} to review`} />} />
+          </NavList>
 
-          <Tabs.Content value="now">
-            <div className="stack-lg">
-              <section className="hero" aria-label="Summary">
-                <div className="hero-label">Left to use right now</div>
-                <div className="hero-amount num">{fmtMoney(openNow)}</div>
-                <div className="hero-sub">
+          <TabsContent value="now">
+            <div className="flex flex-col gap-8">
+              <Surface variant="hero" as="section" aria-label="Summary">
+                <div className="text-body font-medium">Left to use right now</div>
+                <div className="num mt-1 mb-0.5 text-display font-medium tracking-[-0.02em]">{fmtMoney(openNow)}</div>
+                <div className="text-body opacity-85">
                   {sortedOpen.length === 0
                     ? 'Every open credit is logged.'
                     : `${sortedOpen.length} ${sortedOpen.length === 1 ? 'credit is' : 'credits are'} open, and the first closes ${shortDate(sortedOpen[0].period.end)}.`}
                 </div>
 
-                <div className="hero-fee">
-                  <div className="fee-row">
-                    <span className="num">
-                      {fmtMoney(nowTotals.used)} of your {fmtMoney(fee)} fee logged
-                    </span>
-                    <span className="num" style={{ fontWeight: 500 }}>
+                <div className="mt-5 border-t border-on-primary-container/15 pt-4">
+                  <div className="mb-2.5 flex items-baseline justify-between gap-3 text-body">
+                    <span className="num">{fmtMoney(nowTotals.used)} of your {fmtMoney(fee)} fee logged</span>
+                    <span className="num font-medium whitespace-nowrap">
                       {covered ? `Covered, ${fmtMoney(nowTotals.used - fee)} over` : `${fmtMoney(fee - nowTotals.used)} to go`}
                     </span>
                   </div>
-                  <div
-                    className={`meter${covered ? ' done' : ''}${nowTotals.used === 0 ? ' empty' : ''}`}
-                    role="progressbar"
-                    aria-valuenow={Math.round(feePct)}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label={`${Math.round(feePct)} percent of the annual fee logged`}
-                  >
-                    <span style={{ width: `${feePct}%` }} />
-                  </div>
+                  <Meter value={nowTotals.used} max={fee} onHero
+                    label={`${Math.round(feePct)} percent of the annual fee logged`} />
                   {nowTotals.used > 0 && (
-                    <div className="hero-sub" style={{ marginTop: 8, fontSize: 13 }}>
+                    <div className="mt-2 text-body-sm opacity-85">
                       {confirmed >= nowTotals.used
                         ? 'All of it is confirmed by a posted credit.'
                         : confirmed > 0
@@ -383,12 +372,12 @@ export default function App() {
                     </div>
                   )}
                 </div>
-              </section>
+              </Surface>
 
               {!t.state.cardOpened && (
-                <section className="surface" aria-labelledby="setup-title">
-                  <h2 className="section-title" id="setup-title">When did you open the card?</h2>
-                  <p className="muted" style={{ fontSize: 14, lineHeight: '20px', margin: '4px 0 16px' }}>
+                <Surface as="section" aria-labelledby="setup-title">
+                  <h2 className="m-0 text-title-md font-medium" id="setup-title">When did you open the card?</h2>
+                  <p className="m-0 mt-1 mb-4 text-body text-text-secondary">
                     Credits that closed before then were never yours, so they won&rsquo;t count as missed.
                     It saves when you press Enter or leave the field.
                   </p>
@@ -401,144 +390,137 @@ export default function App() {
                       if (v) act('Saved your card\u2019s opening date', () => t.setCardOpened(v), '#credits-title')
                     }}
                   />
-                </section>
+                </Surface>
               )}
 
               {unenrolled.length > 0 && (
-                <section className="banner" id="enroll-banner" tabIndex={-1} aria-labelledby="enroll-title">
-                  <h2 className="banner-title" id="enroll-title">
-                    Enroll in {unenrolled.length} {unenrolled.length === 1 ? 'credit' : 'credits'} before you spend
-                  </h2>
-                  <div className="banner-body">
-                    Amex pays these only after you enroll in the Amex app. Mark each one here once you have.
-                  </div>
-                  {showEnroll || unenrolled.length <= 2 ? (
-                    <>
-                      <ul className="banner-list">
-                        {unenrolled.map((b) => (
-                          <li className="banner-row" key={b.id}>
-                            <span>{b.name}</span>
-                            <Button size="2" variant="soft" color="gray" aria-label={`I\u2019ve enrolled in ${b.name}`}
-                              onClick={() => act(`Marked ${b.name} as enrolled`, () => t.setEnrolled(b.id, true),
-                                '#enroll-banner, #credits-title')}>
-                              I&rsquo;ve enrolled
-                            </Button>
-                          </li>
-                        ))}
-                      </ul>
-                      {unenrolled.length > 2 && (
-                        <Button size="2" variant="ghost" className="flush" mt="2" aria-expanded
-                          aria-controls="enroll-banner" onClick={() => setShowEnroll(false)}>
-                          Hide the list
-                        </Button>
-                      )}
-                    </>
-                  ) : (
-                    <Button size="2" variant="ghost" className="flush" mt="3" aria-expanded={false}
-                      aria-controls="enroll-banner" onClick={() => setShowEnroll(true)}>
-                      Show the {unenrolled.length} credits
-                    </Button>
-                  )}
-                </section>
+                <div id="enroll-banner" tabIndex={-1} className="rounded-lg outline-none">
+                  <Banner
+                    label="Enrollment"
+                    title={`Enroll in ${unenrolled.length} ${unenrolled.length === 1 ? 'credit' : 'credits'} before you spend`}
+                    body="Amex pays these only after you enroll in the Amex app. Mark each one here once you have."
+                  >
+                    {showEnroll || unenrolled.length <= 2 ? (
+                      <>
+                        <div role="list">
+                          {unenrolled.map((b) => (
+                            <div role="listitem" key={b.id}>
+                              <BannerRow action={
+                                <Button size="small" variant="outlined" tone="neutral" aria-label={`I\u2019ve enrolled in ${b.name}`}
+                                  onClick={() => act(`Marked ${b.name} as enrolled`, () => t.setEnrolled(b.id, true),
+                                    '#enroll-banner, #credits-title')}>
+                                  I&rsquo;ve enrolled
+                                </Button>
+                              }>{b.name}</BannerRow>
+                            </div>
+                          ))}
+                        </div>
+                        {unenrolled.length > 2 && (
+                          <Button variant="text" className="mt-2 -ml-3" aria-expanded
+                            aria-controls="enroll-banner" onClick={() => setShowEnroll(false)}>
+                            Hide the list
+                          </Button>
+                        )}
+                      </>
+                    ) : (
+                      <Button variant="text" className="-ml-3" aria-expanded={false}
+                        aria-controls="enroll-banner" onClick={() => setShowEnroll(true)}>
+                        Show the {unenrolled.length} credits
+                      </Button>
+                    )}
+                  </Banner>
+                </div>
               )}
 
               <div>
-                <div className="section-head with-control" style={{ alignItems: 'center' }}>
-                  <h2 className="section-title" id="credits-title" tabIndex={-1}>Your credits</h2>
-                  <SegmentedControl.Root value={grouping} onValueChange={(v) => setGrouping(v as Grouping)} size="2"
-                    aria-label="Group credits">
-                    <SegmentedControl.Item value="deadline">By deadline</SegmentedControl.Item>
-                    <SegmentedControl.Item value="category">By category</SegmentedControl.Item>
-                  </SegmentedControl.Root>
-                </div>
+                <SectionHeader
+                  title={<span id="credits-title" tabIndex={-1} className="outline-none">Your credits</span>}
+                  action={
+                    <SegmentedButton value={grouping} onValueChange={(v) => setGrouping(v as Grouping)} aria-label="Group credits">
+                      <SegmentedButtonItem value="deadline">By deadline</SegmentedButtonItem>
+                      <SegmentedButtonItem value="category">By category</SegmentedButtonItem>
+                    </SegmentedButton>
+                  }
+                />
 
                 {grouping === 'deadline' ? (
-                  <div className="stack-lg" style={{ gap: 24 }}>
+                  <div className="flex flex-col gap-6">
                     {sortedOpen.length === 0 && (
-                      <div className="surface" style={{ textAlign: 'center', padding: 32 }}>
-                        <h3 className="section-title">You&rsquo;re all caught up</h3>
-                        <div className="muted" style={{ marginTop: 4, fontSize: 14 }}>
+                      <Surface className="px-8 py-8 text-center">
+                        <h3 className="m-0 text-title-md font-medium">You&rsquo;re all caught up</h3>
+                        <div className="mt-1 text-body text-text-secondary">
                           Nothing is sitting unused in the current periods. New credits open on the 1st.
                         </div>
-                      </div>
+                      </Surface>
                     )}
                     {byDeadline.map((g) => (
                       <section key={g.end.getTime()}>
-                        <div className="group-head">
-                          <h3 className="group-title">Closes {shortDate(g.end)}</h3>
-                          <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                            <span className="muted num" style={{ fontSize: 13 }}>
+                        <div className={groupHead}>
+                          <h3 className={groupTitle}>Closes {shortDate(g.end)}</h3>
+                          <span className="flex items-center gap-2">
+                            <span className="num text-body-sm text-text-secondary">
                               {fmtMoney(g.rows.reduce((s, r) => s + r.amount - r.used, 0))} open
                             </span>
-                            <span className={`chip ${deadlineTone(g.left)}`}>{daysPhrase(g.left)}</span>
+                            <Chip tone={deadlineTone(g.left)}>{daysPhrase(g.left)}</Chip>
                           </span>
                         </div>
-                        <div className="stack">{g.rows.map((r) => card(r))}</div>
+                        <div className="flex flex-col gap-3">{g.rows.map((r) => card(r))}</div>
                       </section>
                     ))}
                     {doneRows.length > 0 && (
                       <section>
-                        <div className="group-head"><h3 className="group-title">Used this period</h3></div>
-                        <div className="stack">{doneRows.map((r) => card(r))}</div>
+                        <div className={groupHead}><h3 className={groupTitle}>Used this period</h3></div>
+                        <div className="flex flex-col gap-3">{doneRows.map((r) => card(r))}</div>
                       </section>
                     )}
                     {skippedRows.length > 0 && (
                       <section>
-                        <div className="group-head"><h3 className="group-title">Not using this period</h3></div>
-                        <div className="stack">{skippedRows.map((r) => card(r))}</div>
+                        <div className={groupHead}><h3 className={groupTitle}>Not using this period</h3></div>
+                        <div className="flex flex-col gap-3">{skippedRows.map((r) => card(r))}</div>
                       </section>
                     )}
                   </div>
                 ) : (
-                  <div className="stack-lg" style={{ gap: 24 }}>
+                  <div className="flex flex-col gap-6">
                     {CATEGORY_ORDER.filter((c) => byCategory.has(c)).map((category) => (
                       <section key={category}>
-                        <div className="group-head">
-                          <h3 className="group-title">{category}</h3>
-                          <span className="muted num" style={{ fontSize: 13 }}>
+                        <div className={groupHead}>
+                          <h3 className={groupTitle}>{category}</h3>
+                          <span className="num text-body-sm text-text-secondary">
                             {fmtMoney((byCategory.get(category) ?? []).reduce((s, r) => s + annualValue(r.benefit), 0))} a year
                           </span>
                         </div>
-                        <div className="stack">{(byCategory.get(category) ?? []).map((r) => card(r, true))}</div>
+                        <div className="flex flex-col gap-3">{(byCategory.get(category) ?? []).map((r) => card(r, true))}</div>
                       </section>
                     ))}
                   </div>
                 )}
               </div>
             </div>
-          </Tabs.Content>
+          </TabsContent>
 
-          <Tabs.Content value="year">
-            <div className="stack-lg">
+          <TabsContent value="year">
+            <div className="flex flex-col gap-8">
               <div>
-                <div className="section-head" style={{ alignItems: 'center' }}>
-                  <h2 className="section-title">Your {year}</h2>
-                  <Select.Root value={String(year)} onValueChange={(v) => setYear(Number(v))}>
-                    <Select.Trigger aria-label="Year" variant="soft" color="gray" />
-                    <Select.Content>
-                      {[thisYear - 1, thisYear, thisYear + 1].map((y) => (
-                        <Select.Item key={y} value={String(y)}>{y}</Select.Item>
-                      ))}
-                    </Select.Content>
-                  </Select.Root>
-                </div>
-                <div className="tiles">
-                  <div className="tile">
-                    <div className="tile-label">Logged</div>
-                    <div className="tile-value num">{fmtMoney(totals.used)}</div>
-                    <div className="tile-sub num">of {fmtMoney(fee)} fee</div>
-                  </div>
-                  <div className="tile">
-                    <div className="tile-label">Expired</div>
-                    <div className={`tile-value num${totals.forfeited > 0 ? ' error' : ''}`}>{fmtMoney(totals.forfeited)}</div>
-                    <div className="tile-sub">never used</div>
-                  </div>
-                  <div className="tile">
-                    <div className="tile-label">Total value</div>
-                    <div className="tile-value num">{fmtMoney(totals.available)}</div>
-                    <div className="tile-sub">offered {availableLabel}</div>
-                  </div>
-                </div>
+                <SectionHeader
+                  title={`Your ${year}`}
+                  action={
+                    <Select value={String(year)} onValueChange={(v) => setYear(Number(v))}>
+                      <SelectTrigger variant="tonal" aria-label="Year"><SelectValue /></SelectTrigger>
+                      <SelectContent align="end">
+                        {[thisYear - 1, thisYear, thisYear + 1].map((y) => (
+                          <SelectItem key={y} value={String(y)}>{y}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  }
+                />
+                <StatTiles>
+                  <StatTile label="Logged" value={fmtMoney(totals.used)} sub={`of ${fmtMoney(fee)} fee`} />
+                  <StatTile label="Expired" value={fmtMoney(totals.forfeited)} sub="never used"
+                    tone={totals.forfeited > 0 ? 'error' : 'default'} />
+                  <StatTile label="Total value" value={fmtMoney(totals.available)} sub={`offered ${availableLabel}`} />
+                </StatTiles>
               </div>
 
               <YearGrid
@@ -556,10 +538,10 @@ export default function App() {
                 isSkipped={t.isSkipped}
               />
             </div>
-          </Tabs.Content>
+          </TabsContent>
 
-          <Tabs.Content value="settings">
-            <div className="stack-lg">
+          <TabsContent value="settings">
+            <div className="flex flex-col gap-8">
               <Settings
                 state={t.state}
                 benefits={t.benefits}
@@ -576,7 +558,7 @@ export default function App() {
                 onEdited={(message, before) => notify(message, undoWith(message, before))}
               />
               <section aria-labelledby="sec-connection">
-                <div className="section-head"><h2 className="section-title" id="sec-connection">Amex connection</h2></div>
+                <SectionHeader title="Amex connection" id="sec-connection" />
                 <Connection
                   status={bridge.status}
                   online={bridge.online}
@@ -595,23 +577,29 @@ export default function App() {
                 />
               </section>
             </div>
-          </Tabs.Content>
-        </Tabs.Root>
+          </TabsContent>
+        </Tabs>
 
-        <details className="explainer">
-          <summary>How this app decides a credit is used</summary>
-          <p>
-            A credit counts as used in one of two ways. When you log it yourself, that only records
-            that you spent the money. When it says &ldquo;Credit posted,&rdquo; Plaid found the credit
-            on your statement, which means Amex actually paid you back. If both exist, the larger
-            amount wins, so treat anything without &ldquo;Credit posted&rdquo; as unconfirmed.
-          </p>
-          <p>
-            Amounts come from public 2026 write-ups rather than from American Express, and some sources
-            disagreed. Anything marked &ldquo;Verify&rdquo; in Settings is a best guess until you check
-            your own statement. Enrollment is the one thing only you can confirm, so mark each credit
-            once you&rsquo;ve enrolled in the Amex app.
-          </p>
+        <details className="group mt-10 rounded-lg bg-surface-low px-5 py-1 text-body text-text-secondary dark:bg-surface-mid">
+          <summary className="flex cursor-pointer list-none justify-between py-3 font-medium text-text [&::-webkit-details-marker]:hidden">
+            How this app decides a credit is used
+            <span aria-hidden className="text-[18px] leading-5 group-open:hidden">+</span>
+            <span aria-hidden className="hidden text-[18px] leading-5 group-open:inline">&minus;</span>
+          </summary>
+          <div className="space-y-3 pb-3 [&_p]:m-0">
+            <p>
+              A credit counts as used in one of two ways. When you log it yourself, that only records
+              that you spent the money. When it says &ldquo;Credit posted,&rdquo; Plaid found the credit
+              on your statement, which means Amex actually paid you back. If both exist, the larger
+              amount wins, so treat anything without &ldquo;Credit posted&rdquo; as unconfirmed.
+            </p>
+            <p>
+              Amounts come from public 2026 write-ups rather than from American Express, and some sources
+              disagreed. Anything marked &ldquo;Verify&rdquo; in Settings is a best guess until you check
+              your own statement. Enrollment is the one thing only you can confirm, so mark each credit
+              once you&rsquo;ve enrolled in the Amex app.
+            </p>
+          </div>
         </details>
       </main>
 
@@ -621,23 +609,20 @@ export default function App() {
         {snack ? `${snack.message}${snack.undo ? '. Undo is available, or press Control Z.' : ''}` : ''}
       </div>
       {snack && (
-        <div
-          className="snackbar"
+        <Snackbar
+          key={snack.id}
+          announce={false}
+          message={snack.message}
+          actionLabel={snack.undo ? 'Undo' : undefined}
+          actionAriaLabel={`Undo: ${snack.message}`}
+          actionKeyShortcuts="Control+Z Meta+Z"
+          onAction={() => { const u = snack.undo; snackHeld.current = false; setSnack(null); u?.() }}
           onMouseEnter={() => { snackHeld.current = true; window.clearTimeout(snackTimer.current) }}
           onMouseLeave={() => { snackHeld.current = false; armSnack() }}
           onFocus={() => { snackHeld.current = true; window.clearTimeout(snackTimer.current) }}
           onBlur={() => { snackHeld.current = false; armSnack() }}
-        >
-          <span aria-hidden>{snack.message}</span>
-          {snack.undo && (
-            <button type="button" aria-keyshortcuts="Control+Z Meta+Z"
-              aria-label={`Undo: ${snack.message}`}
-              onClick={() => { const u = snack.undo; snackHeld.current = false; setSnack(null); u?.() }}>
-              Undo
-            </button>
-          )}
-        </div>
+        />
       )}
-    </Theme>
+    </ThemeProvider>
   )
 }

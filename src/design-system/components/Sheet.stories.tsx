@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Switch, TextField } from '@radix-ui/themes'
+import { Switch } from '../ui/switch'
+import { InputWithPrefix } from '../ui/input'
 import { Sheet } from './Sheet'
 import { Button } from './Button'
 import { Field } from './Field'
@@ -29,11 +30,11 @@ function Demo() {
         primaryAction={<Button size="large" onClick={() => setOpen(false)}>Done</Button>}
       >
         <List>
-          <ListRow title="Track this credit" subtitle="Turned off, it’s hidden everywhere." trailing={<Switch defaultChecked />} />
+          <ListRow title="Track this credit" subtitle="Turned off, it’s hidden everywhere." trailing={<Switch defaultChecked />} asLabel />
         </List>
-        <div style={{ marginTop: 16 }}>
+        <div className="mt-4">
           <Field label="Amount" htmlFor="amt">
-            <TextField.Root id="amt" size="3" defaultValue="15"><TextField.Slot>$</TextField.Slot></TextField.Root>
+            <InputWithPrefix prefix="$" id="amt" defaultValue="15" />
           </Field>
         </div>
       </Sheet>

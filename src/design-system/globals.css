@@ -1,0 +1,126 @@
+/*
+ * Tailwind and shadcn, themed entirely from our tokens. No value here is new: each line
+ * points a Tailwind or shadcn name at a --ds-* token from tokens.css.
+ */
+@import 'tailwindcss';
+@import './tokens.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Fonts and type roles. Use as text-display, text-title-lg, text-body-sm and so on. */
+  --font-sans: var(--ds-font-family-sans);
+  --text-display: var(--ds-type-display-size);
+  --text-display--line-height: var(--ds-type-display-line-height);
+  --text-title-lg: var(--ds-type-title-large-size);
+  --text-title-lg--line-height: var(--ds-type-title-large-line-height);
+  --text-title-md: var(--ds-type-title-medium-size);
+  --text-title-md--line-height: var(--ds-type-title-medium-line-height);
+  --text-body: var(--ds-type-body-medium-size);
+  --text-body--line-height: var(--ds-type-body-medium-line-height);
+  --text-body-sm: var(--ds-type-body-small-size);
+  --text-body-sm--line-height: var(--ds-type-body-small-line-height);
+  --text-label: var(--ds-type-label-medium-size);
+  --text-label--line-height: var(--ds-type-label-medium-line-height);
+  --text-label-sm: var(--ds-type-label-small-size);
+  --text-label-sm--line-height: var(--ds-type-label-small-line-height);
+
+  /* Corner radii. rounded-full stays Tailwind's own pill. */
+  --radius-xs: var(--ds-radius-xs);
+  --radius-sm: var(--ds-radius-sm);
+  --radius-md: var(--ds-radius-md);
+  --radius-lg: var(--ds-radius-lg);
+  --radius-xl: var(--ds-radius-xl);
+
+  --shadow-elevation-1: var(--ds-elevation-1);
+  --shadow-elevation-3: var(--ds-elevation-3);
+  --ease-standard: var(--ds-motion-easing-standard);
+  --animate-fade-in: ds-fade-in 150ms ease-out;
+  --animate-menu-in: ds-menu-in 150ms var(--ds-motion-easing-standard);
+  --animate-dialog-in: ds-dialog-in 200ms var(--ds-motion-easing-standard);
+  --animate-sheet-up: ds-sheet-up 250ms var(--ds-motion-easing-standard);
+  --animate-snack-in: ds-snack-in 200ms var(--ds-motion-easing-standard);
+
+  @keyframes ds-fade-in { from { opacity: 0; } }
+  @keyframes ds-menu-in { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
+  @keyframes ds-dialog-in { from { opacity: 0; transform: scale(.96); } }
+  @keyframes ds-sheet-up { from { transform: translateY(100%); } }
+  @keyframes ds-snack-in { from { opacity: 0; transform: translateY(8px); } }
+
+  /* Material 3 roles, by their own names. Prefer these in our components. */
+  --color-brand: var(--ds-color-brand);
+  --color-primary-hover: var(--ds-color-primary-hover);
+  --color-primary-text: var(--ds-color-primary-text);
+  --color-on-primary: var(--ds-color-on-primary);
+  --color-primary-container: var(--ds-color-primary-container);
+  --color-primary-container-hover: var(--ds-color-primary-container-hover);
+  --color-primary-container-pressed: var(--ds-color-primary-container-pressed);
+  --color-on-primary-container: var(--ds-color-on-primary-container);
+  --color-surface: var(--ds-color-surface);
+  --color-surface-lowest: var(--ds-color-surface-lowest);
+  --color-surface-low: var(--ds-color-surface-low);
+  --color-surface-mid: var(--ds-color-surface-mid);
+  --color-surface-high: var(--ds-color-surface-high);
+  --color-surface-hover: var(--ds-color-surface-hover);
+  --color-surface-card: var(--ds-color-surface-card);
+  --color-surface-popover: var(--ds-color-surface-popover);
+  --color-outline: var(--ds-color-outline);
+  --color-outline-variant: var(--ds-color-outline-variant);
+  --color-text: var(--ds-color-text);
+  --color-text-secondary: var(--ds-color-text-secondary);
+  --color-error: var(--ds-color-error);
+  --color-error-container: var(--ds-color-error-container);
+  --color-warning: var(--ds-color-warning);
+  --color-warning-container: var(--ds-color-warning-container);
+  --color-success: var(--ds-color-success);
+  --color-success-container: var(--ds-color-success-container);
+  --color-success-fill: var(--ds-color-success-fill);
+  --color-inverse-surface: var(--ds-color-inverse-surface);
+  --color-inverse-on-surface: var(--ds-color-inverse-on-surface);
+  --color-inverse-primary: var(--ds-color-inverse-primary);
+  --color-inverse-hover: var(--ds-color-inverse-hover);
+
+  /* shadcn's names, so its components work unchanged where we haven't restyled them. */
+  --color-background: var(--ds-color-surface);
+  --color-foreground: var(--ds-color-text);
+  --color-card: var(--ds-color-surface-card);
+  --color-card-foreground: var(--ds-color-text);
+  --color-popover: var(--ds-color-surface-popover);
+  --color-popover-foreground: var(--ds-color-text);
+  --color-primary: var(--ds-color-primary);
+  --color-primary-foreground: var(--ds-color-on-primary);
+  --color-secondary: var(--ds-color-primary-container);
+  --color-secondary-foreground: var(--ds-color-on-primary-container);
+  --color-muted: var(--ds-color-surface-high);
+  --color-muted-foreground: var(--ds-color-text-secondary);
+  --color-accent: var(--ds-color-surface-high);
+  --color-accent-foreground: var(--ds-color-text);
+  --color-destructive: var(--ds-color-error);
+  --color-border: var(--ds-color-outline-variant);
+  --color-input: var(--ds-color-outline);
+  --color-ring: var(--ds-color-brand);
+}
+
+@layer base {
+  * { border-color: var(--ds-color-outline-variant); }
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  body {
+    margin: 0;
+    background: var(--ds-color-surface);
+    color: var(--ds-color-text);
+    font-family: var(--ds-font-family-sans);
+    font-size: var(--ds-type-body-medium-size);
+    line-height: var(--ds-type-body-medium-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled), [role='button']:not(:disabled) { cursor: pointer; }
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

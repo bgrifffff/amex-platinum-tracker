@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { cn } from '../lib/utils'
 
 export interface FieldProps {
   /** Sentence case, no colon: "Annual fee". */
@@ -8,17 +9,18 @@ export interface FieldProps {
   hint?: ReactNode
   /** Says how to fix it, not just that it failed. */
   error?: ReactNode
+  className?: string
   children: ReactNode
 }
 
 /** A label above an input, with an optional hint or error below. Labels always sit above. */
-export function Field({ label, htmlFor, hint, error, children }: FieldProps) {
+export function Field({ label, htmlFor, hint, error, className, children }: FieldProps) {
   return (
-    <div className="ds-field">
-      <label className="ds-field__label" htmlFor={htmlFor}>{label}</label>
+    <div className={cn('flex flex-col gap-1.5', className)}>
+      <label className="text-body-sm text-text-secondary" htmlFor={htmlFor}>{label}</label>
       {children}
-      {error ? <div className="ds-field__error" role="alert">{error}</div>
-        : hint ? <div className="ds-field__hint">{hint}</div> : null}
+      {error ? <div className="text-body-sm text-error" role="alert">{error}</div>
+        : hint ? <div className="text-body-sm text-text-secondary">{hint}</div> : null}
     </div>
   )
 }

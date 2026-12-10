@@ -57,6 +57,14 @@
       "$value": "{palette.neutral.16}",
       "$description": "Neutral chips, empty grid cells, list rows in dark mode, meter tracks."
     },
+    "surface-card": {
+      "$value": "{palette.neutral.12}",
+      "$description": "Cards, sections and the year grid's sticky column."
+    },
+    "surface-popover": {
+      "$value": "{palette.neutral.16}",
+      "$description": "Menus, dropdowns and dialogs."
+    },
     "surface-hover": {
       "$value": "{palette.neutral.21}",
       "$description": "Hover on a tappable list row."

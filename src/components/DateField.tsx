@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { TextField } from '@radix-ui/themes'
+import { Input } from '@/design-system'
 
 /** A card can't have been opened before Amex issued the Platinum, or after today. */
 const MIN_YEAR = 1984
@@ -37,23 +37,22 @@ export function DateField({ id, value, onCommit, label, today }: {
 
   return (
     <div>
-      <TextField.Root
+      <Input
         id={id}
         type="date"
-        size="3"
         aria-label={label}
         aria-invalid={error || undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         min={`${MIN_YEAR}-01-01`}
         max={today.toISOString().slice(0, 10)}
-        style={{ width: 200 }}
+        className="w-[200px]"
         value={draft}
         onChange={(e) => { setDraft(e.target.value); setError(false) }}
         onBlur={commit}
         onKeyDown={(e) => { if (e.key === 'Enter') commit() }}
       />
       {error && (
-        <p id={`${id}-error`} className="field-error" role="alert">
+        <p id={`${id}-error`} className="mt-1.5 text-body-sm text-error" role="alert">
           Enter a date between {MIN_YEAR} and today.
         </p>
       )}

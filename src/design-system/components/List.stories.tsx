@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Switch } from '@radix-ui/themes'
+import { Switch } from '../ui/switch'
 import { List, ListRow } from './List'
 import { Chip } from './Chip'
 
@@ -19,7 +19,7 @@ export const Tappable: Story = {
 }
 
 export const WithTrailingControl: Story = {
-  args: { title: 'Track this credit', subtitle: 'Turned off, it’s hidden everywhere and left out of the totals.', trailing: <Switch defaultChecked /> },
+  args: { title: 'Track this credit', subtitle: 'Turned off, it’s hidden everywhere and left out of the totals.', trailing: <Switch defaultChecked />, asLabel: true },
   render: (args) => <List><ListRow {...args} /></List>,
 }
 

@@ -1,22 +1,23 @@
 import type { ReactNode } from 'react'
+import { ChevronRight } from 'lucide-react'
+import { cn } from '../lib/utils'
 
 export interface ListProps {
   /** Accessible name for the list, when the heading above it does not already give one. */
   label?: string
+  className?: string
   children: ReactNode
 }
 
-/** A run of ListRows that reads as one rounded block. */
-export function List({ label, children }: ListProps) {
-  return <div className="ds-list" role="list" aria-label={label}>{children}</div>
+/** A run of ListRows divided by hairlines. Sits inside a Surface. */
+export function List({ label, className, children }: ListProps) {
+  return (
+    <div role="list" aria-label={label}
+      className={cn('-mx-2 flex flex-col [&>*+*]:border-t [&>*+*]:border-outline-variant', className)}>
+      {children}
+    </div>
+  )
 }
-
-const Chevron = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M9.5 6l6 6-6 6" />
-  </svg>
-)
 
 export interface ListRowProps {
   title: ReactNode
@@ -30,33 +31,39 @@ export interface ListRowProps {
   actionLabel?: string
   /** Dims the title, for items that are turned off. */
   muted?: boolean
+  /** Renders the row as a <label>, so tapping anywhere toggles the Switch in `trailing`. */
+  asLabel?: boolean
 }
+
+const ROW = 'flex w-full items-center gap-3 rounded-sm bg-transparent px-2 py-3 text-left text-text'
 
 /**
  * One settings or sync row. Tappable rows open a Sheet; never put a second action
  * inside a tappable row.
  */
-export function ListRow({ title, subtitle, trailing, onClick, actionLabel, muted }: ListRowProps) {
+export function ListRow({ title, subtitle, trailing, onClick, actionLabel, muted, asLabel }: ListRowProps) {
   const body = (
-    <div className="ds-row__main">
-      <div className="ds-row__title">{title}</div>
-      {subtitle && <div className="ds-row__sub">{subtitle}</div>}
+    <div className={cn('min-w-0 flex-1', muted && 'opacity-60')}>
+      <div className="text-body font-medium">{title}</div>
+      {subtitle && (
+        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-body-sm text-text-secondary">{subtitle}</div>
+      )}
     </div>
   )
-  const cls = muted ? 'ds-row ds-row--muted' : 'ds-row'
   if (onClick) {
     return (
-      <button type="button" role="listitem" className={cls} aria-label={actionLabel}
-        onClick={(e) => onClick(e.currentTarget)}>
+      <button type="button" role="listitem" aria-label={actionLabel} onClick={(e) => onClick(e.currentTarget)}
+        className={cn(ROW, 'transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand')}>
         {body}
-        <span className="ds-row__trailing"><Chevron /></span>
+        <ChevronRight className="size-5 shrink-0 text-text-secondary" aria-hidden />
       </button>
     )
   }
+  const Tag = asLabel ? 'label' : 'div'
   return (
-    <div role="listitem" className={cls}>
+    <Tag role="listitem" className={cn(ROW, asLabel && 'cursor-pointer')}>
       {body}
-      {trailing && <div className="ds-row__trailing">{trailing}</div>}
-    </div>
+      {trailing && <div className="flex shrink-0 items-center gap-2">{trailing}</div>}
+    </Tag>
   )
 }

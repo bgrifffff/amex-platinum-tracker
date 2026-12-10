@@ -9,7 +9,8 @@ The brand hue is a bright blue (`#008CFF`). White text on it is only 3.4:1, whic
 so text-bearing blue uses a darker step (`#0074D9`, 4.7:1). The brand blue itself is kept for
 fills: progress bars, focus rings and the current-period ring.
 
-Use the semantic names below in code, never the palette steps. Each one has a twin in dark
+Use the semantic names below in code, never the palette steps. Each is a Tailwind color
+without the `--ds-color-` prefix, so `--ds-color-error-container` is `bg-error-container`. Each one has a twin in dark
 mode, so a component written once works in both.
 
 **Status colors, and only these:**

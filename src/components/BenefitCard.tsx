@@ -1,8 +1,12 @@
 import { useRef, useState } from 'react'
-import { Button, Dialog, DropdownMenu, IconButton, TextField } from '@radix-ui/themes'
+import { Check, Clock, MoreVertical } from 'lucide-react'
+import {
+  Button, Chip, cn, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  Field, InputWithPrefix, type ChipTone,
+} from '@/design-system'
 import { CADENCE_LABEL, fmtMoney, type PeriodRef } from '../periods'
 import type { LiveBenefit } from '../store'
-import { CheckIcon, ClockIcon, MoreIcon } from './icons'
 
 /**
  * Urgency is absolute calendar distance, not a fraction of the period.
@@ -32,10 +36,10 @@ export function daysPhrase(daysLeft: number): string {
 }
 
 /** Chip tone for a deadline: neutral when distant, blue within a month, red within a week. */
-export function deadlineTone(daysLeft: number): '' | 'primary' | 'error' {
+export function deadlineTone(daysLeft: number): ChipTone {
   if (daysLeft <= CRITICAL_DAYS) return 'error'
   if (daysLeft <= URGENT_DAYS) return 'primary'
-  return ''
+  return 'neutral'
 }
 
 export const CADENCE_NOUN: Record<string, string> = {
@@ -99,149 +103,152 @@ export function BenefitCard({
 
   return (
     <article
-      className={`bcard${skipped ? ' quiet' : done ? ' done' : ''}`}
+      className={cn(
+        'rounded-lg pt-4 pr-4 pb-3 pl-5 outline-none transition-shadow duration-150',
+        skipped
+          ? 'bg-transparent shadow-[inset_0_0_0_1px_var(--ds-color-outline-variant)]'
+          : 'bg-surface-card shadow-[inset_0_0_0_1px_var(--ds-color-outline-variant)] hover:shadow-[inset_0_0_0_1px_var(--ds-color-outline-variant),var(--ds-elevation-1)] dark:shadow-none dark:hover:shadow-elevation-1',
+        'focus-visible:outline-2 focus-visible:outline-brand',
+      )}
       data-card={benefit.id}
       tabIndex={-1}
       aria-labelledby={nameId}
       style={{ viewTransitionName: `card-${benefit.id}` } as React.CSSProperties}
     >
-      <div className="bcard-top">
-        <div style={{ minWidth: 0 }}>
-          <h4 className="bcard-name" id={nameId}>{benefit.name}</h4>
-          <div className="bcard-meta">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h4 className="m-0 text-title-md font-medium" id={nameId}>{benefit.name}</h4>
+          <div className="mt-0.5 text-body-sm text-text-secondary">
             {CADENCE_LABEL[benefit.cadence]}, {period.label}
             {showDeadline && !done && !skipped && `, use by ${deadline}`}
           </div>
         </div>
-        <div className={`bcard-amount num${done ? ' success' : ''}`}>
+        <div className={cn('num text-right text-[20px] leading-[26px] font-medium whitespace-nowrap', done && 'text-success')}>
           {used > 0 && !done
-            ? <>{fmtMoney(used)} <span className="of">of {fmtMoney(amount)}</span></>
+            ? <>{fmtMoney(used)} <span className="text-body font-normal text-text-secondary">of {fmtMoney(amount)}</span></>
             : fmtMoney(amount)}
         </div>
       </div>
 
-      <div className="bcard-chips">
+      <div className="mt-2.5 flex flex-wrap gap-1.5 empty:hidden">
         {/* One chip for state, so "used" and "awaiting" can never contradict each other. */}
         {skipped ? (
-          showDeadline ? <span className="chip">Not using this {noun}</span> : null
+          showDeadline ? <Chip>Not using this {noun}</Chip> : null
         ) : confirmed ? (
-          <span className="chip success"><CheckIcon size={14} />Credit posted</span>
+          <Chip tone="success" icon={<Check />}>Credit posted</Chip>
         ) : done ? (
-          <span className="chip success">Logged by you</span>
+          <Chip tone="success">Logged by you</Chip>
         ) : awaiting ? (
-          <span className="chip primary">Spent, waiting for the credit</span>
+          <Chip tone="primary">Spent, waiting for the credit</Chip>
         ) : showDeadline ? (
-          <span className={`chip ${deadlineTone(daysLeft)}`}>
-            <ClockIcon size={14} />{daysPhrase(daysLeft)}
-          </span>
+          <Chip tone={deadlineTone(daysLeft)} icon={<Clock />}>{daysPhrase(daysLeft)}</Chip>
         ) : null}
         {/* Enrollment lives in one banner above the list. Repeating it on every card was noise,
             so the card only says so in views where that banner isn't beside it. */}
-        {!benefit.enrolled && !skipped && showDeadline && <span className="chip warning">Not enrolled</span>}
+        {!benefit.enrolled && !skipped && showDeadline && <Chip tone="warning">Not enrolled</Chip>}
       </div>
 
-      <div className="bcard-actions">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         {skipped ? (
-          <Button size="2" variant="soft" onClick={() => onSetSkipped(false)}
+          <Button variant="tonal" onClick={() => onSetSkipped(false)}
             aria-label={`I can use ${benefit.name} after all`}>
             I can use it after all
           </Button>
         ) : done ? (
           confirmed ? null : (
-            <Button size="2" variant="ghost" className="flush" onClick={() => onSetUsed(0)}
+            <Button variant="text" className="-ml-3" onClick={() => onSetUsed(0)}
               aria-label={`Clear what you logged for ${benefit.name}`}>Clear</Button>
           )
         ) : (
           <>
-            <Button size="2" variant={emphasis ? 'solid' : 'soft'} onClick={() => onSetUsed(amount)}
+            <Button variant={emphasis ? 'filled' : 'tonal'} onClick={() => onSetUsed(amount)}
               aria-label={`Log ${fmtMoney(remaining)} spent on ${benefit.name}`}>
               Log {fmtMoney(remaining)} spent
             </Button>
-            <Button size="2" variant="ghost" className="flush" ref={partButton} onClick={() => setAdding(true)}
+            <Button variant="text" ref={partButton} onClick={() => setAdding(true)}
               aria-label={`Log part of ${benefit.name}`}>
               Log part of it
             </Button>
           </>
         )}
 
-        <span className="spacer" />
+        <span className="flex-1" />
 
-        <DropdownMenu.Root>
-          <DropdownMenu.Trigger>
-            <IconButton size="2" variant="ghost" color="gray" aria-label={`More for ${benefit.name}`}>
-              <MoreIcon />
-            </IconButton>
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Content align="end">
-            <DropdownMenu.Item onSelect={() => setShowNote((v) => !v)}>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="text" tone="neutral" size="icon" aria-label={`More for ${benefit.name}`}>
+              <MoreVertical />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => setShowNote((v) => !v)}>
               {showNote ? 'Hide details' : 'Show details'}
-            </DropdownMenu.Item>
+            </DropdownMenuItem>
             {benefit.enroll && (
-              <DropdownMenu.Item onSelect={() => onSetEnrolled(!benefit.enrolled)}>
+              <DropdownMenuItem onSelect={() => onSetEnrolled(!benefit.enrolled)}>
                 {benefit.enrolled ? 'Mark as not enrolled' : 'I’ve enrolled'}
-              </DropdownMenu.Item>
+              </DropdownMenuItem>
             )}
             {!skipped && !done && (
-              <DropdownMenu.Item onSelect={() => onSetSkipped(true)}>
+              <DropdownMenuItem onSelect={() => onSetSkipped(true)}>
                 I can&rsquo;t use it this {noun}
-              </DropdownMenu.Item>
+              </DropdownMenuItem>
             )}
             {used > 0 && !confirmed && (
               <>
-                <DropdownMenu.Separator />
-                <DropdownMenu.Item color="red" onSelect={() => onSetUsed(0)}>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem tone="danger" onSelect={() => onSetUsed(0)}>
                   Clear the {fmtMoney(used)} I logged
-                </DropdownMenu.Item>
+                </DropdownMenuItem>
               </>
             )}
-          </DropdownMenu.Content>
-        </DropdownMenu.Root>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
-      <Dialog.Root open={adding} onOpenChange={(o) => { setAdding(o); if (!o) setPartial('') }}>
-        <Dialog.Content className="sheet" maxWidth="420px" aria-describedby={undefined}
+      <Dialog open={adding} onOpenChange={(o) => { setAdding(o); if (!o) setPartial('') }}>
+        <DialogContent
           onCloseAutoFocus={(e) => {
             // The card may have moved to "Used this period", where it re-mounts and the
             // App focuses it. Otherwise send focus back to the button that opened the sheet.
             e.preventDefault()
             partButton.current?.focus()
           }}>
-          <Dialog.Title className="sheet-title">How much did you spend?</Dialog.Title>
-          <p className="sheet-sub num">
+          <DialogTitle>How much did you spend?</DialogTitle>
+          <DialogDescription className="num">
             {used > 0
               ? `${benefit.name}: ${fmtMoney(used)} of ${fmtMoney(amount)} is logged so far.`
               : `${benefit.name}: up to ${fmtMoney(amount)} counts toward this credit.`}
-          </p>
+          </DialogDescription>
           <form onSubmit={(e) => { e.preventDefault(); applyPartial() }}>
-            <label className="field-label" htmlFor={`partial-${benefit.id}`}>Amount spent</label>
-            <TextField.Root
-              id={`partial-${benefit.id}`}
-              size="3"
-              type="number"
-              inputMode="decimal"
-              min="0"
-              step="0.01"
-              autoFocus
-              value={partial}
-              onChange={(e) => setPartial(e.target.value)}
-            >
-              <TextField.Slot>$</TextField.Slot>
-            </TextField.Root>
-            <p className="muted num" style={{ fontSize: 13, margin: '8px 0 0', minHeight: 18 }}>
+            <Field label="Amount spent" htmlFor={`partial-${benefit.id}`}>
+              <InputWithPrefix
+                prefix="$"
+                id={`partial-${benefit.id}`}
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="0.01"
+                autoFocus
+                value={partial}
+                onChange={(e) => setPartial(e.target.value)}
+              />
+            </Field>
+            <p className="num m-0 mt-2 min-h-[18px] text-body-sm text-text-secondary">
               {partialIsValid && (used + partialValue > amount
                 ? `Only ${fmtMoney(remaining)} more counts toward this credit, so it will be logged as fully used.`
                 : `That brings it to ${fmtMoney(used + partialValue)} of ${fmtMoney(amount)}.`)}
             </p>
-            <div className="sheet-actions">
-              <Dialog.Close><Button type="button" variant="ghost" size="3" className="flush">Cancel</Button></Dialog.Close>
-              <Button type="submit" size="3" disabled={!partialIsValid}>Log it</Button>
-            </div>
+            <DialogFooter>
+              <DialogClose asChild><Button type="button" variant="text" size="large">Cancel</Button></DialogClose>
+              <Button type="submit" size="large" disabled={!partialIsValid}>Log it</Button>
+            </DialogFooter>
           </form>
-        </Dialog.Content>
-      </Dialog.Root>
+        </DialogContent>
+      </Dialog>
 
       {showNote && (
-        <div className="bcard-note">
+        <div className="mt-3 space-y-2 rounded-md bg-surface-low px-3.5 py-3 text-body text-text-secondary dark:bg-surface-high [&_p]:m-0">
           <p>{benefit.note}</p>
           {benefit.confidence === 'check' && (
             <p>Sources disagreed on this amount, so check it against your statement and correct it in Settings if it&rsquo;s wrong.</p>

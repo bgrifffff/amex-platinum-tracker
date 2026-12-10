@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { TextField } from '@radix-ui/themes'
+import { InputWithPrefix } from '../ui/input'
 import { Field } from './Field'
 
 const meta = {
@@ -8,7 +8,7 @@ const meta = {
   args: {
     label: 'Annual fee',
     htmlFor: 'fee',
-    children: <TextField.Root id="fee" size="3" defaultValue="895" style={{ width: 150 }}><TextField.Slot>$</TextField.Slot></TextField.Root>,
+    children: <InputWithPrefix prefix="$" id="fee" defaultValue="895" className="w-[150px]" />,
   },
   parameters: { docs: { description: { component: 'Label above, input, then a hint or an error. Errors say how to fix the problem.' } } },
 } satisfies Meta<typeof Field>

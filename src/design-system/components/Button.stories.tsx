@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Flex } from '@radix-ui/themes'
 import { Button } from './Button'
 
 const meta = {
@@ -28,19 +27,19 @@ export const Disabled: Story = { args: { disabled: true, children: 'Add' } }
 /** The confirm button of a destructive dialog, next to its Cancel. */
 export const DangerConfirm: Story = {
   render: () => (
-    <Flex gap="2" justify="end">
+    <div className="flex justify-end gap-2">
       <Button variant="text" size="large">Cancel</Button>
       <Button tone="danger" size="large">Clear 2026</Button>
-    </Flex>
+    </div>
   ),
 }
 
 /** The hierarchy inside one benefit card: one filled, one tonal, the rest in a menu. */
 export const InACard: Story = {
   render: () => (
-    <Flex gap="2" align="center">
+    <div className="flex items-center gap-2">
       <Button>Log $300 spent</Button>
       <Button variant="tonal">Log part of it</Button>
-    </Flex>
+    </div>
   ),
 }

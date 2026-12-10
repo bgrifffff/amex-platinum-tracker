@@ -17,10 +17,20 @@ export interface BannerProps {
  */
 export function Banner({ title, body, children, label }: BannerProps) {
   return (
-    <section className="ds-banner" aria-label={label}>
-      <div className="ds-banner__title">{title}</div>
-      {body && <div className="ds-banner__body">{body}</div>}
-      {children && <div className="ds-banner__content">{children}</div>}
+    <section aria-label={label} className="rounded-lg bg-warning-container px-5 py-4">
+      <div className="text-title-md font-medium text-text">{title}</div>
+      {body && <div className="mt-0.5 text-body text-text-secondary">{body}</div>}
+      {children && <div className="mt-2">{children}</div>}
     </section>
+  )
+}
+
+/** One item inside a Banner: a name on the left, an action on the right. */
+export function BannerRow({ children, action }: { children: ReactNode; action: ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-3 border-warning/20 py-2 text-body [&+&]:border-t">
+      <span>{children}</span>
+      {action}
+    </div>
   )
 }

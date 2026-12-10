@@ -1,6 +1,15 @@
 import type { ReactNode } from 'react'
+import { cn } from '../lib/utils'
 
 export type ChipTone = 'neutral' | 'primary' | 'error' | 'warning' | 'success'
+
+const TONE: Record<ChipTone, string> = {
+  neutral: 'bg-surface-high text-text-secondary',
+  primary: 'bg-primary-container text-on-primary-container',
+  error: 'bg-error-container text-error',
+  warning: 'bg-warning-container text-warning',
+  success: 'bg-success-container text-success',
+}
 
 export interface ChipProps {
   /**
@@ -14,13 +23,17 @@ export interface ChipProps {
   tone?: ChipTone
   /** Optional 14px icon before the label. */
   icon?: ReactNode
+  className?: string
   children: ReactNode
 }
 
 /** A short status label. Never more than two chips of different colors on one card. */
-export function Chip({ tone = 'neutral', icon, children }: ChipProps) {
+export function Chip({ tone = 'neutral', icon, className, children }: ChipProps) {
   return (
-    <span className={tone === 'neutral' ? 'ds-chip' : `ds-chip ds-chip--${tone}`}>
+    <span className={cn(
+      'inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-label font-medium whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0',
+      TONE[tone], className,
+    )}>
       {icon}
       {children}
     </span>

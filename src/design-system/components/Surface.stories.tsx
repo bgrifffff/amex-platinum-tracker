@@ -24,8 +24,8 @@ export const Hero: Story = {
     variant: 'hero',
     children: (
       <>
-        <div className="ds-body-medium" style={{ fontWeight: 500 }}>Left to use right now</div>
-        <div className="ds-display ds-num">$880</div>
+        <div className="text-body font-medium">Left to use right now</div>
+        <div className="num text-display font-medium">$880</div>
       </>
     ),
   },

@@ -2,8 +2,8 @@
  * Builds src/design-system/tokens.css from the DTCG JSON in src/design-system/tokens/.
  *
  * primitives  -> :root                          (raw palette, type, space, radius, motion)
- * light       -> :root and Radix's light theme  (semantic colors, elevation)
- * dark        -> Radix's dark theme
+ * light       -> :root  (semantic colors, elevation)
+ * dark        -> .dark  (set on <html> by ThemeProvider)
  *
  * Run with `npm run tokens`. The output is committed so the app builds without this step.
  */
@@ -17,8 +17,8 @@ const dir = join(root, 'src/design-system/tokens')
 const out = join(root, 'src/design-system/tokens.css')
 const tmp = await mkdtemp(join(tmpdir(), 'tokens-'))
 
-const LIGHT = ':root, .radix-themes.light, .radix-themes.light-theme'
-const DARK = '.radix-themes.dark, .radix-themes.dark-theme'
+const LIGHT = ':root, .light'
+const DARK = '.dark'
 
 async function build(name, source, include, selector) {
   const sd = new StyleDictionary({

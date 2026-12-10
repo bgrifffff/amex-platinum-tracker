@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Banner } from './Banner'
 import { Button } from './Button'
+import { BannerRow } from './Banner'
 
 const meta = {
   title: 'Components/Banner',
@@ -22,10 +23,9 @@ export const WithRows: Story = {
     children: (
       <>
         {['Airline fee credit', 'Uber One membership'].map((name) => (
-          <div key={name} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0' }}>
-            <span className="ds-body-medium">{name}</span>
-            <Button variant="outlined" size="small" tone="neutral">I’ve enrolled</Button>
-          </div>
+          <BannerRow key={name} action={<Button variant="outlined" size="small" tone="neutral">I’ve enrolled</Button>}>
+            {name}
+          </BannerRow>
         ))}
       </>
     ),

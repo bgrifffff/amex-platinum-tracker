@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Flex } from '@radix-ui/themes'
 import { Chip } from './Chip'
 
 const meta = {
@@ -27,12 +26,12 @@ export const Success: Story = { args: { tone: 'success', children: 'Credit poste
 /** Every tone side by side, for checking contrast in both modes. */
 export const AllTones: Story = {
   render: () => (
-    <Flex gap="2" wrap="wrap">
+    <div className="flex flex-wrap gap-2">
       <Chip>45 days left</Chip>
       <Chip tone="primary">21 days left</Chip>
       <Chip tone="error">Ends today</Chip>
       <Chip tone="warning">Not enrolled</Chip>
       <Chip tone="success">Logged by you</Chip>
-    </Flex>
+    </div>
   ),
 }

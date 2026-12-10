@@ -1,5 +1,5 @@
 import type { Preview } from '@storybook/react-vite'
-import '@radix-ui/themes/styles.css'
+import '../src/design-system/globals.css'
 import { ThemeProvider } from '../src/design-system'
 
 const preview: Preview = {
@@ -21,7 +21,7 @@ const preview: Preview = {
   decorators: [
     (Story, context) => (
       <ThemeProvider appearance={context.globals.appearance === 'dark' ? 'dark' : 'light'}>
-        <div style={{ padding: 24 }}>
+        <div className="min-h-screen bg-surface p-6 text-text">
           <Story />
         </div>
       </ThemeProvider>

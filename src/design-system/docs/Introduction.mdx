@@ -5,15 +5,21 @@ import { Meta } from '@storybook/addon-docs/blocks'
 # Platinum Benefits design system
 
 The components, tokens and rules behind the Platinum Benefits tracker. It's built on
-[Radix Themes](https://www.radix-ui.com/themes) with a bright blue as the brand color and a
-Material 3 feel: tonal surfaces instead of borders, pill-shaped controls, and one clear
-main action per container.
+[shadcn/ui](https://ui.shadcn.com) and Tailwind CSS, restyled to look like Material 3:
+tonal surfaces instead of borders, pill-shaped controls, and one clear main action per
+container. The brand color is a bright blue.
 
 ## Where things live
 
 - **Tokens:** `src/design-system/tokens/*.tokens.json`, in the W3C design tokens format.
   `npm run tokens` turns them into `tokens.css`. Never edit `tokens.css` by hand.
-- **Components:** `src/design-system/components/`. Import them from `src/design-system`.
+- **Tailwind theme:** `globals.css` maps every token to a utility class, so
+  `--ds-color-primary-container` is `bg-primary-container` and `--ds-type-title-medium-size`
+  is `text-title-md`. Screens style with these classes and never with raw values.
+- **Primitives:** `src/design-system/ui/`. The shadcn/ui files, copied in and restyled.
+  They wrap Radix, which handles keyboard and screen reader behavior.
+- **Components:** `src/design-system/components/`. The app's own pieces, built from the
+  primitives. Import everything from `@/design-system`.
 - **Rules:** `DESIGN.md` at the repo root says which component and which color to use when.
   AI assistants read that file; this site shows what it describes.
 

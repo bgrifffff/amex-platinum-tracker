@@ -1,5 +1,5 @@
-import { Dialog } from '@radix-ui/themes'
 import type { ReactNode } from 'react'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '../ui/dialog'
 
 export interface SheetProps {
   open: boolean
@@ -25,26 +25,22 @@ export function Sheet({
   open, onOpenChange, title, description, children, primaryAction, secondaryAction, returnFocusTo,
 }: SheetProps) {
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Content
-        className="ds-sheet"
-        maxWidth="440px"
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
         // Radix warns about a missing description unless told there is none on purpose.
         {...(description ? {} : { 'aria-describedby': undefined })}
         onCloseAutoFocus={(e) => {
           if (returnFocusTo) { e.preventDefault(); returnFocusTo.focus() }
         }}
       >
-        <Dialog.Title className="ds-sheet__title">{title}</Dialog.Title>
-        {description
-          ? <Dialog.Description className="ds-sheet__description">{description}</Dialog.Description>
-          : null}
+        <DialogTitle>{title}</DialogTitle>
+        {description ? <DialogDescription>{description}</DialogDescription> : null}
         {children}
-        <div className="ds-sheet__actions">
-          {secondaryAction && <span className="ds-sheet__secondary">{secondaryAction}</span>}
+        <DialogFooter>
+          {secondaryAction && <span className="mr-auto">{secondaryAction}</span>}
           {primaryAction}
-        </div>
-      </Dialog.Content>
-    </Dialog.Root>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
