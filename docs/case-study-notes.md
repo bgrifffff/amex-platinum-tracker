@@ -61,3 +61,17 @@ Running notes for the write-up. Screenshots are in `docs/case-study/screenshots/
 - Its "to review" badge became a dot on the gear plus a "credits need sorting" prompt in Current credits, so the queue doesn't get buried.
 - Standardized terms: credit, log (action) and used (state), missed, skipped, available.
 - Bug worth telling: I asked for white text on the filled button, and the token change didn't show up. The cause was tailwind-merge, which shadcn's `cn()` uses. It didn't know the custom type scale, read `text-body` as a color and silently dropped `text-on-primary`. The fix taught it the scale, and a test now guards it. The token was right all along; the class never reached the page.
+
+## Stage 6: Reviews that check consistency, not just screens
+
+- What I caught: the "Log $X spent" button was filled on the first card and outlined on every other card. The same action looked like two different actions.
+- Where it came from: an earlier UX review recommended it, to keep a list of eight cards from showing eight loud buttons. It fixed too much emphasis by breaking consistency, and nobody checked the fix against the rest of the app.
+- Why reviews missed it: each one looked at a single screen. None compared repeated parts side by side, and the content audit was scoped to copy only.
+- What changed in the brief: the next review had explicit passes for consistency (every repeated element compared across instances), the rulebook (each use checked against DESIGN.md), hierarchy and interaction. It ran on the live app in light, dark and phone sizes, and every finding had to name the rule it broke.
+- What it found (15 issues), for example:
+  - One credit showed three statuses at once: green "Credit posted" on its card, "Partly used" in the year grid and amber "Amount differs" in Settings.
+  - The enrollment banner told me to enroll in credits Amex had already paid.
+  - Today's square in the year grid used the same ring as keyboard focus, and skipped squares looked exactly like available ones.
+  - Dates appeared in five formats.
+- Then a second review for action hierarchy, from my rule: primary actions get primary buttons, secondary get secondary. It found destructive actions styled four different ways, filters styled louder than the actions that matter, and a Disconnect that deleted synced data with no confirmation.
+- Process lesson: two Claude sessions editing one checkout collided. One committed with `git add -A` and swept the other's unfinished work into its commits. The fix was to say up front who owns which files and to commit only named files.
