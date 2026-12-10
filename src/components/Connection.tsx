@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { AlertCircle } from 'lucide-react'
 import { usePlaidLink } from 'react-plaid-link'
 import {
-  Button, Chip, List, ListRow, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Surface,
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogTitle, AlertDialogTrigger, Button, Chip, List, ListRow, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Surface,
 } from '@/design-system'
 import { createLinkToken, exchangePublicToken, type BridgeStatus } from '../plaid'
 import { UNDETECTABLE, type LearnedRule, type MatchResult, type Txn } from '../matching'
@@ -77,18 +78,15 @@ interface Props {
   onSync: () => void
   onUnlink: () => void
   onError: (m: string) => void
-  teach: (pattern: string, benefitId: string) => void
   forget: (pattern: string) => void
 }
 
 export function Connection({
   status, online, error, busy, txns, match, benefits, learned,
-  onRefresh, onSync, onUnlink, onError, teach, forget,
+  onRefresh, onSync, onUnlink, onError, forget,
 }: Props) {
-  const enabled = benefits.filter((b) => b.enabled)
-
   const P = 'm-0 text-body text-text-secondary'
-  const H3 = 'm-0 mb-1 text-title-md font-medium'
+  const H3 = 'm-0 mb-1 text-body font-medium'
   const Code = ({ children }: { children: string }) => (
     <code className="rounded-xs bg-surface-high px-1 py-0.5 font-mono text-[0.9em] text-text">{children}</code>
   )
@@ -124,7 +122,7 @@ export function Connection({
               Syncing needs the local Plaid server, which isn&rsquo;t running. Start it with{' '}
               <Code>npm run server</Code>. SETUP.md covers the keys it needs.
             </p>
-            <Button variant="outlined" onClick={onRefresh}>Check again</Button>
+            <Button onClick={onRefresh}>Check again</Button>
           </>
         ) : !status ? (
           <p className={P}>Checking&hellip;</p>
@@ -150,7 +148,24 @@ export function Connection({
             </p>
             <div className="flex flex-wrap gap-2">
               <Button onClick={onSync} loading={busy}>Sync now</Button>
-              <Button variant="text" tone="neutral" onClick={onUnlink} disabled={busy}>Disconnect</Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="text" tone="danger" disabled={busy}>Disconnect</Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogTitle>Disconnect American Express?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    The app stops syncing and deletes the transactions it stored, so posted credits stop
+                    counting. What you logged yourself stays, and you can connect the card again later.
+                  </AlertDialogDescription>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel asChild><Button variant="text" size="large">Cancel</Button></AlertDialogCancel>
+                    <AlertDialogAction asChild>
+                      <Button size="large" tone="danger" onClick={onUnlink}>Disconnect</Button>
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           </>
         )}
@@ -181,34 +196,6 @@ export function Connection({
         </Surface>
       )}
 
-      {match.unclaimed.length > 0 && (
-        <Surface>
-          <h3 className={H3}>Credits to sort</h3>
-          <p className={`${P} mb-3`}>
-            These credits posted to your card, but the app couldn&rsquo;t tell which benefit
-            they&rsquo;re for. Pick one, and the app will recognize the same wording next time.
-          </p>
-          <List>
-            {match.unclaimed.slice(0, 12).map((t) => (
-              <ListRow
-                key={t.id}
-                title={t.name}
-                subtitle={<>{shortIsoDate(t.date)} &middot; {fmtMoney(Math.abs(t.amount))} credited</>}
-                trailing={
-                  <Select onValueChange={(v) => teach(t.name, v)}>
-                    <SelectTrigger className="w-[200px]" aria-label={`Assign ${t.name} to a benefit`}>
-                      <SelectValue placeholder="Pick a benefit" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {enabled.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                }
-              />
-            ))}
-          </List>
-        </Surface>
-      )}
 
       {learned.length > 0 && (
         <Surface>
@@ -221,7 +208,7 @@ export function Connection({
                   key={l.pattern}
                   title={l.pattern}
                   subtitle={`Counts toward ${b?.name ?? l.benefitId}`}
-                  trailing={<Button variant="text" onClick={() => forget(l.pattern)}
+                  trailing={<Button variant="text" tone="danger" onClick={() => forget(l.pattern)}
                     aria-label={`Remove the saved match for ${l.pattern}`}>Remove</Button>}
                 />
               )
@@ -244,5 +231,45 @@ export function Connection({
         </Surface>
       )}
     </div>
+  )
+}
+
+/**
+ * Credits Amex posted that the matcher couldn't place. Settings shows this first, because
+ * the gear's dot and the main page's prompt both lead here.
+ */
+export function CreditsToSort({ match, benefits, teach }: {
+  match: MatchResult
+  benefits: LiveBenefit[]
+  teach: (pattern: string, benefitId: string) => void
+}) {
+  if (match.unclaimed.length === 0) return null
+  const enabled = benefits.filter((b) => b.enabled)
+  return (
+    <Surface>
+      <p className="m-0 mb-3 text-body text-text-secondary">
+        These credits posted to your card, but the app couldn&rsquo;t tell which benefit
+        they&rsquo;re for. Pick one, and the app will recognize the same wording next time.
+      </p>
+      <List>
+        {match.unclaimed.slice(0, 12).map((t) => (
+          <ListRow
+            key={t.id}
+            title={t.name}
+            subtitle={<>{shortIsoDate(t.date)} &middot; {fmtMoney(Math.abs(t.amount))} credited</>}
+            trailing={
+              <Select onValueChange={(v) => teach(t.name, v)}>
+                <SelectTrigger className="w-[200px]" aria-label={`Assign ${t.name} to a benefit`}>
+                  <SelectValue placeholder="Pick a benefit" />
+                </SelectTrigger>
+                <SelectContent>
+                  {enabled.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            }
+          />
+        ))}
+      </List>
+    </Surface>
   )
 }

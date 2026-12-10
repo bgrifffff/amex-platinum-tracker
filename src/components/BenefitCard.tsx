@@ -85,7 +85,9 @@ export function CreditRow({
   const done = status === 'done'
   const remaining = Math.max(0, amount - used)
   // A posted credit is proof. A tick of your own only records that you spent the money.
-  const confirmed = Boolean(auto)
+  // Only a credit Amex has paid in full counts as confirmed; a partial one still has money left.
+  const confirmed = Boolean(auto) && done
+  const postedPart = Boolean(auto) && !done
   const noun = CADENCE_NOUN[benefit.cadence] ?? 'period'
   const deadline = period.end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 
@@ -105,7 +107,7 @@ export function CreditRow({
   const stateIcon = skipped ? <MinusCircle className="text-text-secondary" />
     : confirmed ? <CheckCircle2 className="text-success" />
     : done ? <Check className="text-success" />
-    : awaiting ? <Clock className="text-primary-text" />
+    : awaiting ? <Clock className="text-text-secondary" />
     : used > 0 ? <CircleDot className="text-success" />
     : <Circle className="text-outline" />
 
@@ -113,13 +115,14 @@ export function CreditRow({
     : confirmed ? 'Amex posted this credit'
     : done ? 'You logged this as used'
     : awaiting ? 'Spent, waiting for the credit'
+    : postedPart ? `Amex posted ${fmtMoney(used)} of ${fmtMoney(amount)}`
     : used > 0 ? `${fmtMoney(used)} of ${fmtMoney(amount)} logged`
     : 'Not used yet'
 
   const statusChip = skipped ? <Chip>Skipped</Chip>
     : confirmed ? <Chip tone="success" icon={<Check />}>Credit posted</Chip>
     : done ? <Chip tone="success">Logged by you</Chip>
-    : awaiting ? <Chip tone="primary">Waiting for the credit</Chip>
+    : awaiting ? <Chip>Waiting for the credit</Chip>
     : showDeadline ? <Chip tone={deadlineTone(daysLeft)}>{daysPhrase(daysLeft)}</Chip>
     : null
 
@@ -167,7 +170,7 @@ export function CreditRow({
           </>
         }
         secondaryAction={used > 0 && !confirmed
-          ? <Button variant="text" tone="danger" onClick={() => { onSetUsed(0); setOpen(false) }}>
+          ? <Button variant="text" tone="danger" size="large" onClick={() => { onSetUsed(0); setOpen(false) }}>
               Clear what you logged
             </Button>
           : undefined}

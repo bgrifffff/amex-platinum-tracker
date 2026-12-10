@@ -10,7 +10,7 @@ import { DateField } from './components/DateField'
 import { CADENCE_NOUN, CreditRow, daysPhrase, deadlineTone } from './components/BenefitCard'
 import { YearGrid } from './components/YearGrid'
 import { Settings } from './components/Settings'
-import { Connection } from './components/Connection'
+import { Connection, CreditsToSort } from './components/Connection'
 import { CATEGORY_ORDER, type Category } from './benefits'
 import { daysLeft, fmtMoney, periodFor, shortDate } from './periods'
 import {
@@ -240,7 +240,11 @@ export default function App() {
   const covered = nowTotals.used >= fee
 
   // A credit set aside for this period can't be spent anyway, so it doesn't need enrolling now.
-  const unenrolled = rows.filter((r) => !r.benefit.enrolled && !t.isSkipped(r.benefit.id, r.period.key)).map((r) => r.benefit)
+  // A credit Amex has posted proves you're enrolled, even if you never marked it.
+  const postedIds = new Set(match.credits.map((c) => c.benefitId))
+  const unenrolled = rows
+    .filter((r) => !r.benefit.enrolled && !postedIds.has(r.benefit.id) && !t.isSkipped(r.benefit.id, r.period.key))
+    .map((r) => r.benefit)
 
   const byDeadline = useMemo(() => {
     const groups: { end: Date; left: number; rows: Row[] }[] = []
@@ -283,7 +287,7 @@ export default function App() {
     return (
       <CreditRow
         key={b.id}
-        benefit={b}
+        benefit={postedIds.has(b.id) && !b.enrolled ? { ...b, enrolled: true } : b}
         period={r.period}
         amount={r.amount}
         used={r.used}
@@ -317,12 +321,24 @@ export default function App() {
     <ThemeProvider appearance={appearance}>
       <main className="mx-auto max-w-[840px] px-4 pt-4 pb-24 min-[640px]:px-6 min-[640px]:pt-6">
         <header className="mb-5 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="m-0 text-title-lg font-medium tracking-[-0.01em]">Platinum Benefits</h1>
-            <div className="text-body text-text-secondary">
-              {now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+          {tab === 'now' ? (
+            <div className="min-w-0">
+              <h1 className="m-0 text-title-lg font-medium tracking-[-0.01em]">Platinum Benefits</h1>
+              <div className="text-body text-text-secondary">
+                {now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+              </div>
             </div>
-          </div>
+          ) : (
+            // A sub-page swaps the app name for its own title, so there's one top-level heading.
+            <div className="-ml-3 flex min-w-0 items-center gap-1">
+              <Button variant="text" tone="neutral" size="icon"
+                onClick={() => setTab(tab === 'settings' ? lastView.current : 'now')}
+                aria-label={tab === 'settings' && lastView.current === 'year' ? 'Back to the full year' : 'Back to your credits'}>
+                <ArrowLeft />
+              </Button>
+              <h1 className="m-0 text-title-lg font-medium tracking-[-0.01em]">{tab === 'settings' ? 'Settings' : 'Full year'}</h1>
+            </div>
+          )}
           <div className="flex items-center gap-1">
             {linked && (
               <Button variant="text" tone="neutral" onClick={bridge.sync} loading={bridge.busy}
@@ -335,38 +351,29 @@ export default function App() {
               aria-label={appearance === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
               {appearance === 'dark' ? <Sun /> : <Moon />}
             </Button>
-            {tab !== 'settings' && (
-              <Button variant="text" tone="neutral" size="icon" className="relative"
-                onClick={() => setTab('settings')}
+            {/* Always rendered, so the header buttons don't shift when Settings opens. */}
+            {(
+              <Button variant={tab === 'settings' ? 'tonal' : 'text'} tone="neutral" size="icon" className="relative"
+                aria-current={tab === 'settings' ? 'page' : undefined}
+                onClick={() => { if (tab !== 'settings') setTab('settings') }}
                 aria-label={match.unclaimed.length > 0
                   ? `Settings, ${match.unclaimed.length} ${match.unclaimed.length === 1 ? 'credit' : 'credits'} to sort`
                   : 'Settings'}>
                 <SettingsIcon />
                 {match.unclaimed.length > 0 && (
-                  <span aria-hidden className="absolute top-2 right-2 size-2 rounded-full bg-error" />
+                  <span aria-hidden className="absolute top-2 right-2 size-2 rounded-full bg-primary" />
                 )}
               </Button>
             )}
           </div>
         </header>
 
-        {tab !== 'now' && (
-          <div className="mb-6 flex items-center gap-2">
-            <Button variant="text" tone="neutral" size="icon"
-              onClick={() => setTab(tab === 'settings' ? lastView.current : 'now')}
-              aria-label={tab === 'settings' && lastView.current === 'year' ? 'Back to the full year' : 'Back to your credits'}>
-              <ArrowLeft />
-            </Button>
-            <h2 className="m-0 text-title-lg font-medium">{tab === 'settings' ? 'Settings' : 'Full year'}</h2>
-          </div>
-        )}
-
           {tab === 'now' && (
             <div className="flex flex-col gap-8">
               <Surface variant="hero" as="section" aria-label="Summary">
                 <div className="text-body font-medium">Left to use right now</div>
                 <div className="num mt-1 mb-0.5 text-display font-medium tracking-[-0.02em]">{fmtMoney(openNow)}</div>
-                <div className="text-body opacity-85">
+                <div className="text-body text-text-secondary">
                   {sortedOpen.length === 0
                     ? 'Every credit is used or skipped.'
                     : `${sortedOpen.length} ${sortedOpen.length === 1 ? 'credit is' : 'credits are'} available, and the first closes ${shortDate(sortedOpen[0].period.end)}.`}
@@ -382,7 +389,7 @@ export default function App() {
                   <Meter value={nowTotals.used} max={fee} onHero
                     label={`${Math.round(feePct)} percent of the annual fee earned back`} />
                   {nowTotals.used > 0 && (
-                    <div className="mt-2 text-body-sm opacity-85">
+                    <div className="mt-2 text-body-sm text-text-secondary">
                       {confirmed >= nowTotals.used
                         ? 'All of it is confirmed by a posted credit.'
                         : confirmed > 0
@@ -428,7 +435,7 @@ export default function App() {
                           {unenrolled.map((b) => (
                             <div role="listitem" key={b.id}>
                               <BannerRow action={
-                                <Button size="small" variant="outlined" tone="neutral" aria-label={`I\u2019ve enrolled in ${b.name}`}
+                                <Button size="small" variant="outlined" aria-label={`I\u2019ve enrolled in ${b.name}`}
                                   onClick={() => act(`Marked ${b.name} as enrolled`, () => t.setEnrolled(b.id, true),
                                     '#enroll-banner, #credits-title')}>
                                   I&rsquo;ve enrolled
@@ -461,7 +468,6 @@ export default function App() {
                   </span>
                   <Button variant="outlined" size="small" onClick={() => {
                     setTab('settings')
-                    requestAnimationFrame(() => document.getElementById('sec-connection')?.scrollIntoView())
                   }}>Sort credits</Button>
                 </Surface>
               )}
@@ -471,7 +477,7 @@ export default function App() {
                   title={<span id="credits-title" tabIndex={-1} className="outline-none">Your credits</span>}
                   action={
                     <Select value={grouping} onValueChange={(v) => setGrouping(v as Grouping)}>
-                      <SelectTrigger variant="tonal" aria-label="Sort order"><SelectValue /></SelectTrigger>
+                      <SelectTrigger className="w-auto" aria-label="Sort order"><SelectValue /></SelectTrigger>
                       <SelectContent align="end">
                         <SelectItem value="deadline">Sort by deadline</SelectItem>
                         <SelectItem value="category">Sort by category</SelectItem>
@@ -543,7 +549,7 @@ export default function App() {
                   title="Totals"
                   action={
                     <Select value={String(year)} onValueChange={(v) => setYear(Number(v))}>
-                      <SelectTrigger variant="tonal" aria-label="Show year"><SelectValue /></SelectTrigger>
+                      <SelectTrigger className="w-auto" aria-label="Show year"><SelectValue /></SelectTrigger>
                       <SelectContent align="end">
                         {[thisYear - 1, thisYear, thisYear + 1].map((y) => (
                           <SelectItem key={y} value={String(y)}>{y}</SelectItem>
@@ -579,6 +585,12 @@ export default function App() {
 
           {tab === 'settings' && (
             <div className="flex flex-col gap-8">
+              {match.unclaimed.length > 0 && (
+                <section aria-labelledby="sec-sort">
+                  <SectionHeader title="Credits to sort" id="sec-sort" />
+                  <CreditsToSort match={match} benefits={t.benefits} teach={bridge.teach} />
+                </section>
+              )}
               <Settings
                 state={t.state}
                 benefits={t.benefits}
@@ -609,7 +621,6 @@ export default function App() {
                   onSync={bridge.sync}
                   onUnlink={bridge.unlink}
                   onError={bridge.setError}
-                  teach={bridge.teach}
                   forget={bridge.forget}
                 />
               </section>

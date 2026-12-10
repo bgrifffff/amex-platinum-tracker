@@ -264,7 +264,7 @@ export function Settings({
         intro="Everything is stored in this browser and never leaves your machine. Clearing site data erases it, so export a backup if you want to keep your history."
       >
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button variant="outlined" onClick={exportJson}>Export a backup</Button>
+          <Button variant="tonal" onClick={exportJson}>Export a backup</Button>
           <Button variant="outlined" onClick={() => fileRef.current?.click()}>Restore a backup</Button>
           <input
             ref={fileRef}
@@ -402,13 +402,13 @@ export function Settings({
           <AlertDialogTitle>Restore this backup?</AlertDialogTitle>
           <AlertDialogDescription>
             It replaces everything in the app now, including your {Object.keys(state.claims).length} logged
-            benefits, amounts and settings, with the {Object.keys(pending?.claims ?? {}).length} from the file.
+            credits, amounts and settings, with the {Object.keys(pending?.claims ?? {}).length} from the file.
             You can undo this right after.
           </AlertDialogDescription>
           <AlertDialogFooter>
             <AlertDialogCancel asChild><Button variant="text" size="large">Cancel</Button></AlertDialogCancel>
             <AlertDialogAction asChild>
-              <Button size="large" onClick={() => { if (pending) importState(pending); setPending(null) }}>Restore</Button>
+              <Button size="large" tone="danger" onClick={() => { if (pending) importState(pending); setPending(null) }}>Restore this backup</Button>
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

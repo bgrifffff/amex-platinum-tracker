@@ -48,7 +48,7 @@ function pipClass(state: PipState, opts: { current?: boolean; small?: boolean } 
 
 /** The used share of a partly used square, filled from the bottom. */
 function PartialFill({ share }: { share: number }) {
-  return <span aria-hidden className="absolute inset-x-0 bottom-0 bg-success-container"
+  return <span aria-hidden className="absolute inset-x-0 bottom-0 bg-success-fill/40"
     style={{ height: `${Math.round(Math.min(Math.max(share, 0.1), 0.9) * 100)}%` }} />
 }
 
@@ -85,7 +85,7 @@ export function YearGrid({ benefits, year, now, claimFor, setUsed, cardOpened, i
         return (
           <Surface as="section" key={cadence} aria-labelledby={`cad-${cadence}`}>
             <div className="mb-3 flex items-baseline justify-between gap-3">
-              <h3 className="m-0 text-title-md font-medium" id={`cad-${cadence}`}>{CADENCE_LABEL[cadence]}</h3>
+              <h3 className="m-0 text-body font-medium" id={`cad-${cadence}`}>{CADENCE_LABEL[cadence]}</h3>
               {openPeriod && (
                 <span className="text-body-sm text-text-secondary">
                   {periods.length > 1

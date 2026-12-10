@@ -118,8 +118,11 @@ ask the user to act. The hero, the banner and every other container are neutral.
 - **One container per group, not one per item.** Seven credits as seven bordered cards put
   seven borders, seven shadows and twenty-one buttons on a screen. The same seven as hairline
   rows in one Surface carry no buttons at all: the row opens a Sheet that holds every action.
-- Touch targets are at least 40px tall on touch screens. Navigation moves to a bottom bar under
-  600px wide.
+- Touch targets are at least 40px tall on touch screens. There's no bottom bar on phones; the
+  header works the same at every width.
+- Headings: one `h1` per page at `text-title-lg` (the app name, or a sub-page's title beside a
+  back arrow), `SectionHeader` (`h2`) at `text-title-md`, and group or card headings (`h3`) at
+  `text-body` medium.
 
 ## Writing in the UI
 
