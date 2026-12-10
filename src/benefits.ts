@@ -125,6 +125,16 @@ export const BENEFITS: Benefit[] = [
     note: 'Up to $300 a year on Equinox club memberships or Equinox+. Reported as both a monthly $25 and an annual $300. Adjust the cadence if your statement differs.',
   },
   {
+    id: 'oura',
+    name: 'Oura Ring credit',
+    amount: 200,
+    cadence: 'annual',
+    category: 'Wellness',
+    enroll: true,
+    confidence: 'check',
+    note: 'Added after a "Platinum Oura Ring Credit" appeared on a real statement. The amount and the reset period are inferred from a single posted credit rather than from a published benefit list, so check both against your Amex account.',
+  },
+  {
     id: 'walmart-plus',
     name: 'Walmart+ membership credit',
     amount: 12.95,

@@ -56,14 +56,22 @@ interface Rule {
 }
 
 /**
- * Amex does not publish its statement-credit descriptors, so these are informed guesses.
- * Anything they miss lands in `unclaimed`, where one click teaches the app the real wording
- * and that lesson is saved as a LearnedRule.
+ * Amex names its benefit credits "Platinum <thing> Credit", confirmed against real
+ * statement data: "Platinum Lodging Credit", "Platinum Resy Credit", "Platinum
+ * Lululemon Credit", "Platinum Uber One Credit", "Platinum Oura Ring Credit".
+ *
+ * Note what the card calls things, which is not what the benefit is called: the hotel
+ * credit posts as "Lodging", never as "Fine Hotels" or "The Hotel Collection". The
+ * patterns below keep the marketing names too, since Amex may use either.
+ *
+ * Anything these miss lands in `unclaimed`, where one click teaches the app the real
+ * wording and that lesson is saved as a LearnedRule.
  */
 export const RULES: Rule[] = [
   {
     benefitId: 'hotel',
-    credit: [/fine hotels/i, /hotel collection/i, /\bFHR\b/i, /hotel credit/i],
+    // "Lodging" is the wording Amex actually uses; the rest are its marketing names.
+    credit: [/lodging/i, /fine hotels/i, /hotel collection/i, /\bFHR\b/i, /hotel credit/i],
     purchase: [/amex travel/i, /american express travel/i, /amextravel/i],
   },
   {
@@ -102,6 +110,11 @@ export const RULES: Rule[] = [
     purchase: [/equinox/i],
   },
   {
+    benefitId: 'oura',
+    credit: [/oura/i],
+    purchase: [/oura/i],
+  },
+  {
     benefitId: 'walmart-plus',
     credit: [/walmart\s*\+/i, /walmart plus/i],
     purchase: [/walmart\s*\+/i, /walmart plus/i],
@@ -118,9 +131,16 @@ export const UNDETECTABLE: Record<string, string> = {
   'uber-cash': 'Uber Cash is loaded into your Uber account, not posted as a statement credit. Nothing on the card can confirm it, so this one stays manual.',
 }
 
-/** Card payments are also money-in. They are not benefit credits. */
+/**
+ * Card payments are also money-in. They are not benefit credits.
+ *
+ * Deliberately not TRANSFER_IN: Plaid files some benefit credits under it, and a real
+ * Resy credit was being discarded here without even reaching the sort queue. A payment
+ * this misses only lands in `unclaimed`, where it is visible and one click away from
+ * being dismissed. A credit wrongly dropped is invisible, which is the worse failure.
+ */
 function isCardPayment(t: Txn): boolean {
-  if (t.category === 'LOAN_PAYMENTS' || t.category === 'TRANSFER_IN') return true
+  if (t.category === 'LOAN_PAYMENTS') return true
   return /payment (received|thank)/i.test(t.name) || /autopay/i.test(t.name) || /^payment\b/i.test(t.name.trim())
 }
 

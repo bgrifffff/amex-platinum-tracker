@@ -15,9 +15,10 @@ function live(enrolledState: Record<string, boolean>): LiveBenefit[] {
 describe('enrollment', () => {
   it('starts unenrolled for every credit that requires it', () => {
     const needsEnrollment = live({}).filter((b) => b.enabled && !b.enrolled)
-    // Seven of the nine active credits need a click in the Amex app first.
+    // Eight of the ten active credits need a click in the Amex app first.
     expect(needsEnrollment.map((b) => b.id).sort()).toEqual([
-      'airline', 'clear', 'digital-entertainment', 'equinox', 'lululemon', 'resy', 'uber-one',
+      'airline', 'clear', 'digital-entertainment', 'equinox', 'lululemon', 'oura', 'resy',
+      'uber-one',
     ])
   })
 
@@ -40,7 +41,8 @@ describe('enrollment', () => {
   it('counts the money that will not pay out until enrollment happens', () => {
     const stuck = live({}).filter((b) => b.enabled && !b.enrolled)
     const perPeriod = stuck.reduce((sum, b) => sum + b.amount, 0)
-    // airline 200 + resy 100 + lululemon 75 + digital 25 + uber-one 120 + clear 209 + equinox 25
-    expect(perPeriod).toBe(754)
+    // airline 200 + resy 100 + lululemon 75 + digital 25 + uber-one 120 + clear 209
+    // + equinox 25 + oura 200
+    expect(perPeriod).toBe(954)
   })
 })

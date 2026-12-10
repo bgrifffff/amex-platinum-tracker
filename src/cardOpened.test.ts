@@ -67,6 +67,7 @@ describe('yearTotals with an opening date', () => {
       + 200       // airline, annual
       + 209       // CLEAR, annual
       + 120       // Uber One, annual
+      + 200       // Oura Ring, annual
 
     expect(totals.available).toBe(expected)
   })
