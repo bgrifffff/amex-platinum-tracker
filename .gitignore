@@ -1,5 +1,7 @@
 node_modules
 dist
+dist-demo
+*.zip
 .DS_Store
 .env
 data/

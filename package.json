@@ -12,7 +12,8 @@
     "test": "vitest run",
     "tokens": "node scripts/build-tokens.mjs",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build -o storybook-static"
+    "build-storybook": "storybook build -o storybook-static",
+    "build:demo": "tsc -b && VITE_DEMO=1 vite build --outDir dist-demo --emptyOutDir"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

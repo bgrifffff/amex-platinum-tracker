@@ -31,6 +31,20 @@
         "--no-open"
       ],
       "port": 6006
+    },
+    {
+      "name": "demo-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--outDir",
+        "dist-demo",
+        "--port",
+        "5280",
+        "--strictPort"
+      ],
+      "port": 5280
     }
   ]
 }
