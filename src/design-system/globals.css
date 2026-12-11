@@ -143,6 +143,9 @@ body::before {
     /* The big lilac sphere, cut off at the top right, its lower-left rim catching light. */
     radial-gradient(circle min(64vw, 520px) at calc(100% - min(21vw, 170px)) max(-10vw, -80px),
       var(--ds-color-orb-core) 0%, var(--ds-color-orb-body) 45%, var(--ds-color-orb-edge) 82%, var(--ds-color-orb-rim) 97%, transparent 100%),
+    /* A smaller lilac sphere half off the left edge, below the middle. */
+    radial-gradient(circle min(42vw, 300px) at max(-8vw, -40px) 58%,
+      var(--ds-color-orb-core) 0%, var(--ds-color-orb-body) 45%, var(--ds-color-orb-edge) 82%, var(--ds-color-orb-rim) 97%, transparent 100%),
     /* The pearl sphere at the bottom right. */
     radial-gradient(circle min(64vw, 300px) at calc(100% + min(12vw, 50px)) calc(100% - 90px),
       var(--ds-color-pearl-hi) 0%, var(--ds-color-pearl-body) 60%, var(--ds-color-pearl-edge) 94%, transparent 100%),
