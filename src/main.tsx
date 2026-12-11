@@ -26,12 +26,15 @@ if (import.meta.env.VITE_DEMO === '1') {
       document.documentElement.classList.add('in-device')
       void import('./dragScroll').then((m) => m.enableDragScroll())
     }
-    const { DevicePreview, FullScreenBar } = desktop ? await import('./DevicePreview') : {}
+    const { DevicePreview, FullScreenBar, DesignSystemView } = desktop ? await import('./DevicePreview') : {}
     // Full screen on a desktop is the app alone in the tab, with a way back to the devices.
     if (inFrame && window.self === window.top && FullScreenBar) {
       return createRoot(el).render(<StrictMode><FullScreenBar /><App /></StrictMode>)
     }
     if (inFrame || !DevicePreview) return render(el)
+    if (DesignSystemView && new URLSearchParams(location.search).has('design-system')) {
+      return createRoot(el).render(<StrictMode><DesignSystemView /></StrictMode>)
+    }
     createRoot(el).render(<StrictMode><DevicePreview /></StrictMode>)
   })
 } else render(el)

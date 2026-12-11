@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, FoldHorizontal, Shapes, UnfoldHorizontal } from 'lucide-react'
+import { ArrowLeft, ArrowRight, FoldHorizontal, Shapes, UnfoldHorizontal } from 'lucide-react'
+import { cn } from './design-system/lib/utils'
 import { StippleBackground } from './components/StippleBackground'
 import { SegmentedButton, SegmentedButtonItem } from './design-system/ui/segmented'
 
@@ -119,7 +120,7 @@ export function DevicePreview() {
         </div>
         {device === 'duo' && (
           <button type="button" onClick={() => setOpen((o) => !o)} aria-pressed={open}
-            className="glass inline-flex h-11 items-center gap-2 rounded-full px-5 text-label font-medium text-text hover:brightness-105 focus-visible:ring-2 focus-visible:ring-ring outline-none">
+            className={PILL}>
             {open ? <FoldHorizontal className="size-4" aria-hidden /> : <UnfoldHorizontal className="size-4" aria-hidden />}
             {open ? 'Close the Duo' : 'Open the Duo'}
           </button>
@@ -129,14 +130,17 @@ export function DevicePreview() {
   )
 }
 
-/** Opens the app's Storybook, built into the demo at ./storybook/, in a new tab. */
+/** The demo's glass pill, shared by the Duo button and the links in the corner. */
+const PILL = 'glass inline-flex h-11 items-center gap-2 rounded-full px-5 text-label font-medium text-text hover:brightness-105 focus-visible:ring-2 focus-visible:ring-ring outline-none'
+
+/** Opens the design system page: Storybook under a bar that leads back to the demo. */
 function DesignSystemLink() {
   return (
-    <a href="./storybook/" target="_blank" rel="noopener"
-      className="glass fixed right-6 top-6 z-50 inline-flex h-11 items-center gap-2 rounded-full px-5 text-label font-medium text-text hover:brightness-105 focus-visible:ring-2 focus-visible:ring-ring outline-none">
+    <a href="?design-system"
+      className={cn(PILL, 'fixed right-6 top-6 z-50')}>
       <Shapes className="size-4" aria-hidden />
       Design system
-      <ArrowUpRight className="size-4 text-text-secondary" aria-hidden />
+      <ArrowRight className="size-4 text-text-secondary" aria-hidden />
     </a>
   )
 }
@@ -176,6 +180,26 @@ export function FullScreenBar() {
         try { localStorage.setItem(KEY, JSON.stringify({ device: v })) } catch { /* storage blocked */ }
         location.href = './'
       }} />
+    </div>
+  )
+}
+
+/**
+ * The design system page: the app's Storybook, built into the demo at ./storybook/, under a
+ * bar on the demo's own moving background with a button back to the devices.
+ */
+export function DesignSystemView() {
+  return (
+    <div className="fixed inset-0 flex flex-col text-text">
+      <StippleBackground />
+      <header className="flex h-[76px] shrink-0 items-center gap-4 px-6">
+        <a href="./" className={PILL}>
+          <ArrowLeft className="size-4" aria-hidden />
+          Back to the demo
+        </a>
+        <h1 className="text-title-md font-medium">Platinum Benefits design system</h1>
+      </header>
+      <iframe title="Platinum Benefits design system" src="./storybook/" className="block w-full flex-1 border-0" />
     </div>
   )
 }
