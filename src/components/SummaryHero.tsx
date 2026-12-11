@@ -79,9 +79,7 @@ function FeeRing({ pct, size, stroke, label, boxStyle, children }:
 }
 
 export interface SummaryHeroProps {
-  openNow: number
   openCount: number
-  firstCloses?: string
   used: number
   fee: number
 }
@@ -103,7 +101,7 @@ const fadeIn = 'clamp(0, (var(--p) - 0.55) * 2.5, 1)'
  * follows the page up, so the card itself squeezes into a pill that keeps the amount and
  * the fee ring. `--p` runs from 0 (full card) to 1 (pill) and drives every size in it.
  */
-export function SummaryHero({ openNow, openCount, firstCloses, used, fee }: SummaryHeroProps) {
+export function SummaryHero({ openCount, used, fee }: SummaryHeroProps) {
   const amount = useCountUp(used)
   const pct = Math.min(100, (used / Math.max(1, fee)) * 100)
   const covered = used >= fee
@@ -195,9 +193,7 @@ export function SummaryHero({ openNow, openCount, firstCloses, used, fee }: Summ
                 style={{ opacity: fadeOut, maxHeight: lerp('44px', '0px') }}>of your {fmtMoney(fee)} fee</div>
               <div className="mt-2 overflow-hidden text-body text-text-secondary"
                 style={{ opacity: fadeOut, maxHeight: lerp('120px', '0px'), marginTop: lerp('8px', '0px') }}>
-                {openCount === 0
-                  ? 'Every credit is used or skipped.'
-                  : `${fmtMoney(openNow)} in credits is still available, and the first closes ${firstCloses}.`}
+                {openCount === 0 ? 'Every credit is used or skipped.' : null}
               </div>
             </div>
             <div className="text-right leading-tight whitespace-nowrap" aria-hidden

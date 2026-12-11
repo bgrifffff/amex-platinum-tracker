@@ -227,7 +227,6 @@ export default function App() {
   const skippedRows = rows.filter(isSkippedRow)
   const openRows = rows.filter((r) => r.used < r.amount && !isSkippedRow(r))
   const doneRows = rows.filter((r) => r.used >= r.amount && !isSkippedRow(r))
-  const openNow = openRows.reduce((sum, r) => sum + (r.amount - r.used), 0)
   const sortedOpen = [...openRows].sort((a, b) => a.left - b.left || b.amount - a.amount)
 
   const fee = t.state.annualFee
@@ -361,9 +360,7 @@ export default function App() {
           {tab === 'now' && (
             <div className="flex flex-col gap-8">
               <SummaryHero
-                openNow={openNow}
                 openCount={sortedOpen.length}
-                firstCloses={sortedOpen[0] ? shortDate(sortedOpen[0].period.end) : undefined}
                 used={nowTotals.used}
                 fee={fee}
               />
