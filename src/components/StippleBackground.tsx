@@ -37,13 +37,13 @@ float smin(float a, float b, float k) {
 // A shape that slowly morphs between a round sphere and a kidney bean: two circles that
 // orbit each other (angle a) and drift apart and together (phase m), merged smoothly.
 // Its outline is a signed distance, so the edge stays clean at every moment.
-// Shapes lean away from the cursor: the closer it is, the further they drift, up to about
-// a quarter of their size, with a wide soft falloff. The JS side eases the cursor over
-// about a second, so the motion glides instead of jumping.
+// Shapes lean barely away from the cursor: at most 8% of their size, with a wide soft
+// falloff. The JS side eases the cursor over several seconds, so it reads as a slow drift,
+// never a jump.
 vec2 nudge(vec2 at, float r) {
   vec2 dv = at - mouse.xy;
   float dist = length(dv);
-  float push = mouse.z * smoothstep(r * 2.2, 0.0, dist) * r * 0.26;
+  float push = mouse.z * smoothstep(r * 2.2, 0.0, dist) * r * 0.08;
   return at + dv / max(dist, 1e-4) * push;
 }
 float bean(vec2 p, vec2 at, float r, float a, float m) {
@@ -199,11 +199,11 @@ export function StippleBackground() {
       last = now
       gl.uniform1f(uT, (now - start) / 1000)
       // Frame-rate independent easing: the shapes close most of the gap to the cursor in
-      // about 1.2 seconds, and fade their reaction in and out over about 1.6.
+      // about 4.5 seconds, and fade their reaction in and out over about 6.
       const dt = Math.min(0.1, (now - prev) / 1000)
       prev = now
-      const follow = 1 - Math.exp(-dt / 0.4)
-      const fade = 1 - Math.exp(-dt / 0.55)
+      const follow = 1 - Math.exp(-dt / 1.5)
+      const fade = 1 - Math.exp(-dt / 2.0)
       eased.x += (target.x - eased.x) * follow
       eased.y += (target.y - eased.y) * follow
       eased.on += (target.on - eased.on) * fade
