@@ -21,13 +21,17 @@ const preview: Preview = {
   decorators: [
     (Story, context) => (
       <ThemeProvider appearance={context.globals.appearance === 'dark' ? 'dark' : 'light'}>
-        <div className="min-h-screen bg-surface p-6 text-text">
+        {/* The app's pink scene behind every story, so frosted glass reads as it does in
+            the app. Docs pages show stories inline, so only full stories fill the screen. */}
+        <div className={`ds-scene p-6 text-text ${context.viewMode === 'docs' ? '' : 'min-h-screen'}`}>
           <Story />
         </div>
       </ThemeProvider>
     ),
   ],
   parameters: {
+    // Accessibility violations fail the story's test (npx vitest --project=storybook).
+    a11y: { test: 'error' },
     layout: 'fullscreen',
     controls: { expanded: true, sort: 'requiredFirst' },
     options: {

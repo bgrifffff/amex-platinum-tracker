@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { cn } from '../lib/utils'
 
@@ -19,7 +19,7 @@ export function List({ label, tiles, className, children }: ListProps) {
   return (
     <div role="list" aria-label={label}
       className={cn(tiles ? 'ds-tiles flex flex-col gap-2.5'
-        : '-mx-2 flex flex-col [&>*+*]:border-t [&>*+*]:border-outline-variant', className)}>
+        : '-mx-2 flex flex-col [&>*+*>[data-row]]:border-t [&>*+*>[data-row]]:border-outline-variant', className)}>
       {children}
     </div>
   )
@@ -43,7 +43,10 @@ export interface ListRowProps {
   meta?: ReactNode
   /** Makes the whole row a button with a chevron, for rows that open a Sheet. */
   onClick?: (el: HTMLButtonElement) => void
-  /** Accessible name when the row is a button, e.g. "Edit Uber Cash". */
+  /**
+   * What pressing the row does, e.g. "Edit Uber Cash". Screen readers read it after the
+   * row's own text, which stays the button's name so voice control can say what's on screen.
+   */
   actionLabel?: string
   /** A small bar under the subtitle, such as a Meter showing how much of a credit is used. */
   progress?: ReactNode
@@ -68,6 +71,7 @@ const ROW = 'flex w-full items-center gap-3 rounded-sm bg-transparent px-2 py-3 
  * inside a tappable row.
  */
 export function ListRow({ leading, title, subtitle, progress, trailing, meta, onClick, actionLabel, muted, asLabel, arrived, done }: ListRowProps) {
+  const hintId = useId()
   const lead = leading ? (
     <span data-leading className={cn('flex size-5 shrink-0 items-center justify-center [&_svg]:size-5', muted && 'opacity-50 saturate-50')} aria-hidden>{leading}</span>
   ) : null
@@ -82,22 +86,28 @@ export function ListRow({ leading, title, subtitle, progress, trailing, meta, on
   )
   if (onClick) {
     return (
-      <button type="button" role="listitem" aria-label={actionLabel} data-done={done || undefined} onClick={(e) => onClick(e.currentTarget)}
+      // The list item is a wrapper: a button or label can't take the listitem role itself.
+      <div role="listitem" className="contents">
+      <button type="button" data-row aria-describedby={actionLabel ? hintId : undefined} data-done={done || undefined} onClick={(e) => onClick(e.currentTarget)}
         className={cn(ROW, arrived && 'row-arrive', 'transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand')}>
         {lead}
         {body}
         {meta && <div className="shrink-0 text-right">{meta}</div>}
         <ChevronRight className="size-5 shrink-0 text-text-secondary" aria-hidden />
       </button>
+      {actionLabel && <span id={hintId} hidden>{actionLabel}</span>}
+      </div>
     )
   }
   const Tag = asLabel ? 'label' : 'div'
   return (
-    <Tag role="listitem" className={cn(ROW, asLabel && 'cursor-pointer')}>
-      {lead}
-      {body}
-      {meta && <div className="shrink-0 text-right">{meta}</div>}
-      {trailing && <div className="flex shrink-0 items-center gap-2">{trailing}</div>}
-    </Tag>
+    <div role="listitem" className="contents">
+      <Tag data-row className={cn(ROW, asLabel && 'cursor-pointer')}>
+        {lead}
+        {body}
+        {meta && <div className="shrink-0 text-right">{meta}</div>}
+        {trailing && <div className="flex shrink-0 items-center gap-2">{trailing}</div>}
+      </Tag>
+    </div>
   )
 }

@@ -71,7 +71,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
           <span className="absolute inset-0 flex items-center justify-center" aria-hidden>
             <span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent" />
           </span>
-          <span className="invisible contents">{children}</span>
+          {/* Keeps the button's width while the spinner shows. Hidden from screen readers,
+              which read the copy below so the button still has a name. */}
+          <span className="invisible contents" aria-hidden>{children}</span>
+          <span className="sr-only">{children}</span>
         </>
       ) : children}
     </Comp>

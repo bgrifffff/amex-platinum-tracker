@@ -18,7 +18,7 @@ import {
 } from '../ui/alert-dialog'
 
 /**
- * The shadcn/ui primitives, restyled to Material 3. Screens import them from
+ * The shadcn/ui primitives, restyled as pink glass. Screens import them from
  * `@/design-system`, never from `radix-ui` directly.
  */
 const meta = {

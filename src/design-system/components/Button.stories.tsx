@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, fn } from 'storybook/test'
 import { Button } from './Button'
 
 const meta = {
   title: 'Components/Button',
   component: Button,
-  args: { children: 'Log $300 spent', variant: 'filled', size: 'medium' },
+  args: { children: 'Log $300 spent', variant: 'filled', size: 'medium', onClick: fn() },
   parameters: {
     docs: {
       description: {
@@ -17,12 +18,28 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Filled: Story = {}
+export const Filled: Story = {
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Log $300 spent' }))
+    await expect(args.onClick).toHaveBeenCalledOnce()
+  },
+}
 export const Tonal: Story = { args: { variant: 'tonal', children: 'Log a partial amount' } }
 export const Text: Story = { args: { variant: 'text', children: 'Cancel' } }
 export const Outlined: Story = { args: { variant: 'outlined', children: 'I’ve enrolled' } }
-export const Loading: Story = { args: { loading: true, children: 'Sync now' } }
-export const Disabled: Story = { args: { disabled: true, children: 'Add' } }
+export const Loading: Story = {
+  args: { loading: true, children: 'Sync now' },
+  // The spinner hides the label, but screen readers still hear it, and a busy button can't be pressed twice.
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: 'Sync now' })
+    await expect(button).toBeDisabled()
+    await expect(button).toHaveAttribute('aria-busy', 'true')
+  },
+}
+export const Disabled: Story = {
+  args: { disabled: true, children: 'Add' },
+  play: async ({ canvas }) => { await expect(canvas.getByRole('button', { name: 'Add' })).toBeDisabled() },
+}
 
 /** The confirm button of a destructive dialog, next to its Cancel. */
 export const DangerConfirm: Story = {

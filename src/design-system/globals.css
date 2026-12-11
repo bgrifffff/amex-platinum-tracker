@@ -133,13 +133,10 @@
  * bottom. The app sits on it in one frosted panel (.glass-panel), like the phone. It is fixed behind
  * everything, so glass panels scroll over it.
  */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
+/* The scene's layers, kept in one variable so body::before and Storybook's story canvas
+   (.ds-scene) paint the same thing. Declared on each theme scope so a nested .dark resolves. */
+:root, .light, .dark {
+  --ds-scene:
     /* The big lilac sphere, cut off at the top right, its lower-left rim catching light. */
     radial-gradient(circle min(64vw, 520px) at calc(100% - min(21vw, 170px)) max(-10vw, -80px),
       var(--ds-color-orb-core) 0%, var(--ds-color-orb-body) 45%, var(--ds-color-orb-edge) 82%, var(--ds-color-orb-rim) 97%, transparent 100%),
@@ -153,6 +150,36 @@ body::before {
     radial-gradient(ellipse 55% 12% at 62% 101%, var(--ds-color-glow-violet) 0%, transparent 100%),
     linear-gradient(180deg, var(--ds-color-scene-top) 0%, var(--ds-color-scene-upper) 30%, var(--ds-color-scene-mid) 58%, var(--ds-color-scene-low) 80%, var(--ds-color-scene-bottom) 100%);
 }
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--ds-scene);
+}
+/* Storybook paints each story on the scene, so glass looks as it does in the app. */
+.ds-scene { background: var(--ds-scene); }
+/* The demo's device preview: inside the frame, no desktop scrollbar, as on a real device. */
+.in-device { scrollbar-width: none; }
+.in-device ::-webkit-scrollbar { display: none; }
+/* Drag scrolling in the device frames (src/dragScroll.ts): a fingertip dot replaces the
+   cursor, and text doesn't select mid-drag. */
+.drag-scroll, .drag-scroll * { cursor: none !important; }
+.drag-scrolling, .drag-scrolling * { user-select: none; }
+.finger-dot {
+  position: fixed; left: -14px; top: -14px; z-index: 2147483647;
+  width: 28px; height: 28px; border-radius: 9999px; pointer-events: none;
+  background: color-mix(in oklab, var(--ds-palette-pink-navy) 22%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ds-palette-pink-paper) 70%, transparent);
+  opacity: 0; transition: opacity 150ms, scale 120ms;
+}
+.finger-dot[data-visible] { opacity: 1; }
+.finger-dot[data-pressed] { scale: 0.82; background: color-mix(in oklab, var(--ds-palette-pink-navy) 32%, transparent); }
+
+/* Full screen keeps the device pill pinned on top, so the app starts below it. */
+.has-device-bar body { padding-top: 76px; }
+
 /* The live stippled scene (StippleBackground). It covers body::before once WebGL runs. */
 .stipple-bg { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 
@@ -213,7 +240,7 @@ body::before {
  * A list of tiles: each row is its own small glass card with an icon square, like the
  * room cards in the reference. Rows still open a Sheet; tiles carry no buttons.
  */
-.ds-tiles > [role='listitem'], .glass-tile {
+.ds-tiles [data-row], .glass-tile {
   border-radius: var(--ds-radius-lg);
   padding: 12px 14px;
   /* Bright glass at the top left, orchid pooling at the bottom right. */
@@ -226,7 +253,7 @@ body::before {
     0 12px 26px -20px var(--ds-color-glass-shadow);
   transition: transform 300ms cubic-bezier(0.34, 1.35, 0.64, 1), box-shadow 300ms ease;
 }
-.ds-tiles > [role='listitem']:hover, .glass-tile:hover {
+.ds-tiles [data-row]:hover, .glass-tile:hover {
   transform: translateY(-2px);
   box-shadow:
     inset 0 0 14px var(--ds-color-glass-glow),
@@ -251,13 +278,13 @@ body::before {
 
 /* A finished credit: the tile goes quiet (flat, more see-through, no lift) and its icon
    square shows a check instead of the credit's icon, so done and outstanding differ at a glance. */
-.ds-tiles > [data-done] {
+.ds-tiles [data-done] {
   background: color-mix(in oklab, var(--ds-color-tile-start) 45%, transparent);
   box-shadow: inset 0 0 0 1px var(--ds-color-glass-glow);
 }
-.ds-tiles > [data-done]:hover { transform: none; box-shadow: inset 0 0 0 1px var(--ds-color-glass-glow); }
+.ds-tiles [data-done]:hover { transform: none; box-shadow: inset 0 0 0 1px var(--ds-color-glass-glow); }
 /* The check keeps the soft-tinted square every credit icon uses: berry on blush. */
-.ds-tiles > [data-done] [data-leading] svg { stroke-width: 2.6; }
+.ds-tiles [data-done] [data-leading] svg { stroke-width: 2.6; }
 
 /* A warning chip: the light-mode gear's pink to lilac, with white text. */
 .chip-gem {

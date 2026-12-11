@@ -5,28 +5,35 @@ import { ColorTokens } from './Foundations'
 
 # Color
 
-The brand hue is a bright blue (`#008CFF`). White text on it is only 3.4:1, which fails WCAG AA,
-so text-bearing blue uses a darker step (`#0074D9`, 4.7:1). The brand blue itself is kept for
-fills: progress bars, focus rings and the current-period ring.
+The page is a pink wash with a lilac sphere and a pearl sphere, and every panel is frosted
+glass over it. Text is navy (`#37325C`) and secondary text is slate (`#57536F`). The brand
+color is lavender (`#A46FEF`), kept for fills: progress bars, the fee ring and focus rings,
+never behind text. Violet that carries text is `primary-text` (`#5A32B0`).
+
+The main action is the pink to lilac gradient from the light-mode settings gear (`gem-start`
+`#EB98EE` to `gem-end` `#C57FF1`) with white text. That white text is 2.1 to 2.7:1, under
+WCAG AA, and it's a deliberate choice.
 
 Use the semantic names below in code, never the palette steps. Each is a Tailwind color
-without the `--ds-color-` prefix, so `--ds-color-error-container` is `bg-error-container`. Each one has a twin in dark
-mode, so a component written once works in both.
+without the `--ds-color-` prefix, so `--ds-color-error-container` is `bg-error-container`.
+Each one has a twin in dark mode, so a component written once works in both.
 
 ## Color is an accent, not a background
 
-Containers are `surface-card` with a hairline. Color lives in the small things inside them:
-text, an 18px icon, a progress fill. Only `error` and `warning` fill a chip, because only they
-ask the person to act now. A full-width tinted panel competes with the hero, and two stacked
-read as decoration rather than as meaning.
-
+Containers are frosted glass (`surface-card`) with no outline. Color lives in the small things
+inside them: text, an 18px icon, a progress fill. Only `error` and `warning` fill a chip,
+because only they ask the person to act now. A full-width tinted panel competes with the
+hero, and two stacked read as decoration rather than as meaning.
 
 **Status colors, and only these:**
 
-- `error`: urgent, or money already lost. A credit that closes in 7 days or fewer.
-- `warning`: something blocks a payout. Only "Not enrolled".
-- `success`: used, covered, or confirmed by a posted credit.
-- `primary`: worth a look. A credit that closes in 8 to 30 days, or an edited amount.
-- Neutral: a plain fact. A credit that closes in more than 30 days.
+- `error`: raspberry, for urgent or money already lost. A credit that closes in 7 days or fewer.
+- `warning`: the pink to lilac fill with white text, for something that blocks a payout.
+  Only "Not enrolled".
+- `success`: green, for used, covered, or confirmed by a posted credit.
+- `primary`: worth a look. Only an edited amount.
+- Neutral: a plain fact. A credit that closes in more than 7 days.
+
+Credit icons are berry (`#9B1B72`) on a blush square, never the magenta to violet gem gradient.
 
 <ColorTokens />

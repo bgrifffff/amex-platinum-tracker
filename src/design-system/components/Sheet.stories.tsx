@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, screen, waitFor, within } from 'storybook/test'
 import { Switch } from '../ui/switch'
 import { InputWithPrefix } from '../ui/input'
 import { Sheet } from './Sheet'
@@ -45,4 +46,11 @@ function Demo() {
 export const EditSheet: Story = {
   args: { open: false, onOpenChange: () => {}, title: 'Uber Cash', primaryAction: null },
   render: () => <Demo />,
+  // The sheet renders outside the story, so it's found on the whole page.
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Edit Uber Cash' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Uber Cash' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Done' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  },
 }

@@ -10,10 +10,12 @@
     "server": "node server/index.js",
     "dev:all": "concurrently -n web,api -c cyan,magenta \"npm run dev\" \"npm run server\"",
     "test": "vitest run",
+    "test:unit": "vitest run --project=unit",
+    "test:stories": "vitest run --project=storybook",
     "tokens": "node scripts/build-tokens.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
-    "build:demo": "tsc -b && VITE_DEMO=1 vite build --outDir dist-demo --emptyOutDir"
+    "build:demo": "tsc -b && VITE_DEMO=1 vite build --outDir dist-demo --emptyOutDir && storybook build --quiet -o dist-demo/storybook"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
@@ -30,18 +32,25 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@storybook/addon-a11y": "^11.0.5",
     "@storybook/addon-docs": "^11.0.4",
+    "@storybook/addon-vitest": "^11.0.5",
     "@storybook/react-vite": "^11.0.4",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
     "@vitejs/plugin-react": "^4.7.0",
+    "@vitest/ui": "^4.1.12",
     "concurrently": "^9.1.0",
     "storybook": "^11.0.4",
     "style-dictionary": "^5.8.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.9",
     "vite": "^6.4.6",
-    "vitest": "^3.2.7"
+    "vitest": "^4.1.12",
+    "@vitest/browser-playwright": "4.1.12",
+    "@vitest/coverage-v8": "4.1.12",
+    "playwright": "latest",
+    "@types/node": "^22"
   }
 }

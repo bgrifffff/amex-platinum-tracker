@@ -2,11 +2,12 @@
  * Demo mode, for a static build with no Plaid bridge (`npm run build:demo`).
  *
  * It answers the app's /api calls with a linked card and a year of sample statement
- * credits, and seeds enrollment and a card-opened date on first visit. Everything is
+ * credits, and resets enrollment and a card-opened date on every load. Everything is
  * invented; no real account is touched. The dates follow today, so the demo never
  * goes stale.
  *
- * By December the sample has earned back $809 of the $895 fee (90%): close, not there.
+ * By December the sample has earned back $795 of the $895 fee (89%): close, not there.
+ * It never passes 90%.
  */
 import type { Txn } from './matching'
 
@@ -35,8 +36,8 @@ function buildTxns(): Txn[] {
     out.push(txn('PLATINUM DIGITAL ENTERTAINMENT CREDIT', -25, m, 5))
   }
   // Resy: Q3 and Q4 used in full, Q2 partly.
-  out.push(txn('RESY*LILIA BROOKLYN', 64, 4, 9, 'Resy'))
-  out.push(txn('PLATINUM RESY CREDIT', -64, 4, 11))
+  out.push(txn('RESY*LILIA BROOKLYN', 50, 4, 9, 'Resy'))
+  out.push(txn('PLATINUM RESY CREDIT', -50, 4, 11))
   out.push(txn('RESY*DON ANGIE', 118, 7, 22, 'Resy'))
   out.push(txn('PLATINUM RESY CREDIT', -100, 7, 24))
   out.push(txn('RESY*CARBONE NEW YORK', 142, 10, 14, 'Resy'))
@@ -91,12 +92,13 @@ window.fetch = async (input, init) => {
   }
 }
 
-// First visit only: mark every credit enrolled and set a card-opened date, so the demo
-// shows a lived-in year instead of a row of "Not enrolled" warnings.
+// Every load: mark every credit enrolled and set a card-opened date, so the demo shows a
+// lived-in year instead of a row of "Not enrolled" warnings. It resets each time so that
+// credits a visitor logged earlier can't push the total past 90%.
 const STORE = 'amex-platinum-tracker.v1'
 // The demo opens in light mode whatever the system setting; Settings can still switch it.
 if (!localStorage.getItem('amex-platinum-tracker.theme')) localStorage.setItem('amex-platinum-tracker.theme', 'light')
-if (!localStorage.getItem(STORE)) {
+{
   const enrolled: Record<string, boolean> = {}
   for (const id of ['hotel', 'airline', 'resy', 'lululemon', 'digital-entertainment', 'uber-one', 'clear', 'equinox', 'oura', 'walmart-plus', 'saks']) {
     enrolled[id] = true

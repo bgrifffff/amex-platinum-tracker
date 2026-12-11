@@ -6,7 +6,7 @@ const meta = {
   title: 'Components/Meter',
   component: Meter,
   args: { value: 360, max: 895, label: '40 percent of the annual fee logged' },
-  parameters: { docs: { description: { component: 'Progress toward a goal. Brand blue while filling, green once the goal is met. An empty meter shows only its track.' } } },
+  parameters: { docs: { description: { component: 'Progress toward a goal. Lilac to lavender while filling, green once the goal is met. An empty meter shows only its track.' } } },
 } satisfies Meta<typeof Meter>
 
 export default meta
