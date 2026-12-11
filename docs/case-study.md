@@ -1,25 +1,27 @@
-# Platinum Benefits Tracker
+# A smarter way to track credit card benefits
 
-I got a new Amex Platinum, and its $895 annual fee only pays off if I use ten credits that reset monthly, quarterly, every six months or yearly. The apps that track them charge a subscription, and I wasn't going to pay a fee to keep track of a fee. So I built my own in my free time over three weeks, because I love building products with Claude Code.
+When I opened a new credit card recently, I realized that getting its full value meant keeping track of ten credits that reset on four different schedules. I love building products with Claude Code in my spare time, so I turned this into a personal side project. Over three weeks, I designed and built an application that shows me which credits I've used, how much remains, and when each expires.
 
-## Real transactions, not manual logging
+## Automating benefit tracking
 
-A tracker only works if I don't have to log everything by hand, so I connected it to my card through Plaid. Plaid's secret can't live in a browser, so a small Node server on my laptop holds the access token and the app talks to it. I sign in on americanexpress.com through Plaid, so no password passes through the app, and everything else stays in the browser.
+The value of a tracker diminishes if maintaining it requires manual effort, so I integrated Plaid with a local Node.js server to securely retrieve transaction data and statement credits directly from my credit card account. Because statement descriptions don't always correspond to advertised benefit names, I developed a matching system that learns from user input, reserving manual tracking for benefits that cannot be reconciled against transaction data.
 
-Matching credits to benefits was the hard part. Amex doesn't publish the wording it uses on statement credits, and my real statement said "Platinum Lodging Credit," not the "Fine Hotels + Resorts" name every write-up uses. Credits the rules can't place go to a short sort queue, and one click teaches the app that wording for next time. Uber Cash never appears on the statement, so the app says so and leaves it manual.
+## Embedding design standards in the codebase
 
-## Visual design
+Beyond automating the experience, I wanted to establish a design foundation that would preserve its quality as the product evolved. I drew on Material 3 and customized shadcn/ui components, reducing custom CSS by 87%.
 
-I started with a plain blue design, then built a design system: tokens in W3C JSON, 13 components in Storybook, and a DESIGN.md rulebook that Claude reads before changing anything a user sees. Rebuilding on shadcn/ui replaced a 949-line stylesheet with 126 lines. A test fails if a raw hex color appears outside the token files, so the look can't drift.
+To establish a single source of truth for design and implementation, I defined a set of design tokens in W3C JSON format, built a dedicated Storybook to showcase and document 13 components, and authored a DESIGN.md rulebook that guides Claude's implementation decisions. Every variant and state appears there in both light and dark, alongside the color, type, and spacing foundations. The Storybook also runs as part of the test suite, so a component that drifts from the system fails.
 
-The final theme is pink glass, matched to a reference template: frosted panels over an animated WebGL gradient drawn from the same tokens. I picked every color by comparing candidates side by side, magnified, in the running app.
+The design tokens govern everything from the frosted glass surfaces to the animated WebGL gradient. By documenting WCAG 2.2 AA contrast ratios and color usage constraints directly within the tokens and enforcing their usage through automated tests, I established mechanisms for preserving visual consistency and accessibility as the product evolves. The experience also supports reduced motion preferences and screen reader interactions.
 
-## Accessibility
+## Designing for device fidelity
 
-- Every color is checked against WCAG: 4.5:1 for text and 3:1 for icons. The warning color, for example, is 6.2:1 on its chip.
-- The animated background and the count-up stop when reduced motion is turned on.
-- A screen reader hears each credit as one sentence, like "Airline incidental fee credit. Amex posted $70 of $200," and every change is announced along with how to undo it.
+To demonstrate how the experience adapts to different form factors, I built an interactive portfolio demo using viewport dimensions and corner geometry derived directly from Xcode's CoreSimulator specifications. Rather than scaling the interface to fit each device frame, I render the live application within device-specific iframes, preserving its responsive layouts, breakpoints, and interaction patterns across mobile, tablet, and foldable devices.
 
-## Working with Claude Code
+## Evaluating the product as a system
 
-I had Claude run UX, visual and content design audits. Each one reviewed a single screen, so none noticed that the same button was filled on one card and outlined on every other. I rewrote the brief to compare every repeated element across the app, and that review found 15 more issues, including one credit showing three different statuses at once.
+My approach to quality extended beyond the implementation of individual components to how consistently they functioned throughout the experience. I ran three Claude Code subagents in parallel to audit the product from UX, visual design, and content design perspectives. While these reviews surfaced 58 findings, none identified inconsistencies between instances of the same component.
+
+By restructuring the audit methodology to evaluate recurring components, interaction patterns, and states across the application, I uncovered 15 additional issues.
+
+This is where I see tremendous value in bringing design expertise into AI-assisted development. Our ability to think in systems informs not only the experiences we create, but also the standards that govern their implementation and the mechanisms through which we maintain their quality.
