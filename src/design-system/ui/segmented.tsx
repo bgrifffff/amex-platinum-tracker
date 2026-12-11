@@ -28,7 +28,7 @@ function SegmentedButton({ className, value, onValueChange, children, ...props }
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-y-1 left-1 rounded-full bg-surface-lowest shadow-[0_1px_3px_rgb(0_0_0/0.14),0_1px_2px_rgb(0_0_0/0.08)] transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)]"
+        className="pointer-events-none absolute inset-y-1 left-1 rounded-full bg-surface-lowest shadow-elevation-1 transition-transform duration-[450ms] ease-[cubic-bezier(0.34,1.35,0.64,1)]"
         style={{ width: `calc((100% - 8px) / ${count})`, transform: `translateX(${index * 100}%)` }}
       />
       {children}

@@ -54,7 +54,113 @@
   --ds-palette-green-95: #e3f4e8;
   --ds-palette-overlay-white-8: rgba(255, 255, 255, 0.08);
   --ds-palette-overlay-black-6: rgba(0, 0, 0, 0.06);
-  --ds-font-family-sans: 'Google Sans Flex', 'Google Sans', Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ds-palette-pink-wash-top: #efc3f4; /** Top of the light page wash, sampled from the reference screen. */
+  --ds-palette-pink-wash-mid: #f3b4f6; /** The even pink band through the middle of the light page. */
+  --ds-palette-pink-wash-low: #eeb8f8;
+  --ds-palette-pink-wash-end: #e6c4fc; /** Bottom of the light page wash, where it turns lilac. */
+  --ds-palette-pink-wash-glow: #f7d2fe; /** The lighter glow in the top right of the light page. */
+  --ds-palette-pink-bubble-light: #f4c8f9;
+  --ds-palette-pink-bubble-mid: #e26fec;
+  --ds-palette-pink-bubble-deep: #d87ae3;
+  --ds-palette-pink-lilac: #eab2ff;
+  --ds-palette-pink-orchid: #c084fa;
+  --ds-palette-pink-lavender: #a46fef;
+  --ds-palette-pink-navy: #37325c; /** Text color from the reference. */
+  --ds-palette-pink-navy-hover: #2b2749;
+  --ds-palette-pink-slate: #57536f; /** Secondary text. 4.8:1 on the pink wash. */
+  --ds-palette-pink-outline: #6f6b8a;
+  --ds-palette-pink-violet: #5a32b0; /** Violet text. 5.5:1 on the pink wash. */
+  --ds-palette-pink-violet-ink: #4a2a96;
+  --ds-palette-pink-berry: #9b1b72; /** Warning ink for light mode. 6.2:1 on a white glass chip, 5.1:1 straight on the pink wash. */
+  --ds-palette-pink-raspberry: #a3164a; /** Error ink in light mode: a red pulled toward the pink palette. 4.6:1 on the wash, 6.9:1 on a sheet. */
+  --ds-palette-pink-raspberry-light: #ff9ec4; /** Error ink in dark mode. */
+  --ds-palette-pink-blush-top: #fde3fb; /** Top of the blush square behind a credit icon. */
+  --ds-palette-pink-blush-bottom: #f7cdf5; /** Bottom of the blush square behind a credit icon. */
+  --ds-palette-pink-gear-top: #eb98ee; /** Pink top of the reference's round button. */
+  --ds-palette-pink-gear-mid: #c57ff1; /** Orchid middle of the reference's round button. */
+  --ds-palette-pink-gear-bottom: #9463fb; /** Violet bottom of the reference's round button. */
+  --ds-palette-pink-pill-pink: #f5bdf5; /** Left end of the folded summary pill. */
+  --ds-palette-pink-pill-lilac: #dcc2ff; /** Right end of the folded summary pill. */
+  --ds-palette-pink-berry-light: #ffa6e2; /** Warning ink for dark mode. 6.5:1 or better on the plum glass. */
+  --ds-palette-pink-paper: #fcfcfc; /** Near-white, for the selected thumb and the solid fill. */
+  --ds-palette-pink-popover: #fbf0fc;
+  --ds-palette-pink-plum-10: #1c1030;
+  --ds-palette-pink-plum-14: #25163a;
+  --ds-palette-pink-plum-18: #2f1f47;
+  --ds-palette-pink-plum-22: #3a2856;
+  --ds-palette-pink-mist: #f6f0ff;
+  --ds-palette-pink-mist-2: #c3b6dc;
+  --ds-palette-pink-mist-3: #9a8cb8;
+  --ds-palette-pink-lilac-text: #dcc2ff;
+  --ds-palette-pink-lilac-ink: #f1e4ff;
+  --ds-palette-pink-bubble-top: #f7dffe; /** The pale white bubble at the top of the reference screen. */
+  --ds-palette-pink-bubble-top-edge: #f1d3fd;
+  --ds-palette-pink-bubble-bottom: #ea9cf9; /** The pink bubble across the bottom of the reference screen. */
+  --ds-palette-pink-bubble-bottom-edge: #eea9f8;
+  --ds-palette-pink-scene-top: #db86e2; /** The reference scene behind the phone, sampled: magenta-pink, top to bottom. */
+  --ds-palette-pink-scene-upper: #e994ea;
+  --ds-palette-pink-scene-mid: #f3a1ef;
+  --ds-palette-pink-scene-low: #f6a8f3;
+  --ds-palette-pink-scene-bottom: #f29cf6;
+  --ds-palette-pink-orb-core: #be86f8; /** The big lilac sphere in the top right of the reference. */
+  --ds-palette-pink-orb-body: #ce8dfb;
+  --ds-palette-pink-orb-edge: #f0b0fb;
+  --ds-palette-pink-orb-rim: #ffd3ff;
+  --ds-palette-pink-pearl-hi: #faf0fb; /** The pearl sphere in the bottom right of the reference. */
+  --ds-palette-pink-pearl-body: #ecd6fc;
+  --ds-palette-pink-pearl-edge: #e3c1f3;
+  --ds-palette-pink-glow-violet: #c493f9;
+  --ds-palette-glass-white-7: rgba(255, 255, 255, 0.07);
+  --ds-palette-glass-white-10: rgba(255, 255, 255, 0.1);
+  --ds-palette-glass-white-12: rgba(255, 255, 255, 0.12);
+  --ds-palette-glass-white-16: rgba(255, 255, 255, 0.16);
+  --ds-palette-glass-white-20: rgba(255, 255, 255, 0.2);
+  --ds-palette-glass-white-30: rgba(255, 255, 255, 0.3);
+  --ds-palette-glass-white-40: rgba(255, 255, 255, 0.4);
+  --ds-palette-glass-white-45: rgba(255, 255, 255, 0.45);
+  --ds-palette-glass-white-55: rgba(255, 255, 255, 0.55);
+  --ds-palette-glass-white-70: rgba(255, 255, 255, 0.7);
+  --ds-palette-glass-white-80: rgba(255, 255, 255, 0.8);
+  --ds-palette-glass-white-95: rgba(255, 255, 255, 0.95);
+  --ds-palette-glass-navy-10: rgba(55, 50, 92, 0.1);
+  --ds-palette-glass-plum-shadow: rgba(120, 50, 170, 0.45);
+  --ds-palette-glass-black-shadow: rgba(0, 0, 0, 0.6);
+  --ds-palette-glass-lilac-glow: rgba(255, 230, 255, 0.09);
+  --ds-palette-glass-lilac-glow-top: rgba(255, 235, 255, 0.18);
+  --ds-palette-glass-bubble-light-dark: rgba(255, 235, 255, 0.75);
+  --ds-palette-glass-bubble-mid-dark: rgba(200, 110, 220, 0.55);
+  --ds-palette-glass-bubble-deep-dark: rgba(140, 90, 220, 0.45);
+  --ds-palette-glass-orchid-24: rgba(192, 132, 250, 0.24); /** Orchid tint pooling in the corner of a credit tile. */
+  --ds-palette-glass-orchid-16: rgba(192, 132, 250, 0.16);
+  --ds-palette-glass-sheet-top: rgba(255, 250, 255, 0.84); /** Top of a frosted sheet or menu in light mode. */
+  --ds-palette-glass-sheet-bottom: rgba(248, 218, 251, 0.8); /** Bottom of a frosted sheet, tinted toward the wash. */
+  --ds-palette-glass-sheet-top-dark: rgba(58, 40, 86, 0.88);
+  --ds-palette-glass-sheet-bottom-dark: rgba(40, 24, 62, 0.9);
+  --ds-palette-glass-scrim: rgba(90, 30, 120, 0.28); /** Behind a sheet in light mode: a plum veil, not gray. */
+  --ds-palette-glass-scrim-dark: rgba(10, 4, 20, 0.55);
+  --ds-palette-glass-pink-18: rgba(255, 140, 220, 0.18); /** Blush square in dark mode, top. */
+  --ds-palette-glass-pink-10: rgba(255, 140, 220, 0.1); /** Blush square in dark mode, bottom. */
+  --ds-palette-glass-magenta-35: rgba(201, 29, 216, 0.35); /** The faint shadow under a blush icon square. */
+  --ds-palette-glass-white-85: rgba(255, 255, 255, 0.85);
+  --ds-palette-glass-white-35: rgba(255, 255, 255, 0.35);
+  --ds-palette-glass-violet-glow: rgba(148, 99, 251, 0.5); /** The lilac glow around the reference's round button. */
+  --ds-palette-glass-magenta-glow: rgba(226, 111, 236, 0.55); /** The colored glow under a credit icon. */
+  --ds-palette-night-pill-plum: #4b2463; /** Left end of the folded summary pill in dark mode. */
+  --ds-palette-night-pill-indigo: #33205a; /** Right end of the folded summary pill in dark mode. */
+  --ds-palette-night-scene-top: #2a1238; /** The reference scene at night: the same spheres and wash, sunk into plum for dark mode. */
+  --ds-palette-night-scene-upper: #311541;
+  --ds-palette-night-scene-mid: #381848;
+  --ds-palette-night-scene-low: #3d1a4e;
+  --ds-palette-night-scene-bottom: #441c55;
+  --ds-palette-night-orb-core: #4f2a8c;
+  --ds-palette-night-orb-body: #5c309c;
+  --ds-palette-night-orb-edge: #7a42b0;
+  --ds-palette-night-orb-rim: #9a5cc4;
+  --ds-palette-night-pearl-hi: #7d5f9c;
+  --ds-palette-night-pearl-body: #583b7a;
+  --ds-palette-night-pearl-edge: #452a63;
+  --ds-palette-night-glow-violet: #5e36a8;
+  --ds-font-family-sans: Poppins, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --ds-font-weight-regular: 400;
   --ds-font-weight-medium: 500;
   --ds-font-weight-semibold: 600;
@@ -96,31 +202,31 @@
 :root, .light {
   --ds-elevation-1: 0px 1px 2px 0px rgba(16, 24, 40, 0.08), 0px 2px 6px 2px rgba(16, 24, 40, 0.06); /** Card hover. Cards are flat at rest. */
   --ds-elevation-3: 0px 4px 8px 3px rgba(0, 0, 0, 0.15), 0px 1px 3px 0px rgba(0, 0, 0, 0.3); /** Snackbar. */
-  --ds-color-brand: var(--ds-palette-blue-55); /** The brand blue. Fills only: progress bars, focus rings, the current-period ring. Never behind text. */
-  --ds-color-primary: var(--ds-palette-blue-45); /** Filled buttons and the selected state. Text on it uses on-primary. */
-  --ds-color-primary-hover: var(--ds-palette-blue-40); /** Filled button hover. */
-  --ds-color-primary-text: var(--ds-palette-blue-36); /** Blue text and text buttons on a surface. */
+  --ds-color-brand: var(--ds-palette-pink-lavender); /** The lavender of the reference dial. Fills only: progress bars, the fee ring, focus rings. Never behind text. */
+  --ds-color-primary: var(--ds-palette-pink-navy); /** Filled buttons and the selected state. Text on it uses on-primary. */
+  --ds-color-primary-hover: var(--ds-palette-pink-navy-hover); /** Filled button hover. */
+  --ds-color-primary-text: var(--ds-palette-pink-violet); /** Violet text and text buttons on a surface. */
   --ds-color-on-primary: var(--ds-palette-neutral-100); /** Text and icons on primary. */
-  --ds-color-primary-container: var(--ds-palette-blue-92); /** Tonal fills: the hero, the active tab, tonal buttons, the primary chip. */
-  --ds-color-primary-container-hover: var(--ds-palette-blue-88); /** Tonal button hover. */
-  --ds-color-primary-container-pressed: var(--ds-palette-blue-84); /** Tonal button press. */
-  --ds-color-on-primary-container: var(--ds-palette-blue-10); /** Text on primary-container. */
-  --ds-color-surface: var(--ds-palette-neutral-98); /** The page background. */
-  --ds-color-surface-lowest: var(--ds-palette-neutral-100); /** Cards in light mode. */
-  --ds-color-surface-low: var(--ds-palette-neutral-96); /** Tiles, list rows and quiet panels in light mode. */
-  --ds-color-surface-mid: var(--ds-palette-neutral-93); /** Cards and tiles in dark mode, and the phone nav bar. */
-  --ds-color-surface-high: var(--ds-palette-neutral-91); /** Neutral chips, empty grid cells, list rows in dark mode, meter tracks. */
-  --ds-color-surface-card: var(--ds-palette-neutral-100); /** Cards, sections and the year grid's sticky column. */
-  --ds-color-surface-popover: var(--ds-palette-neutral-100); /** Menus, dropdowns and dialogs. */
-  --ds-color-surface-hover: var(--ds-palette-neutral-91); /** Hover on a tappable list row. */
-  --ds-color-outline: var(--ds-palette-neutral-50); /** Input borders and unchecked switches. Meets 3:1 against surfaces. */
-  --ds-color-outline-variant: var(--ds-palette-neutral-86); /** Dividers and card edges in light mode. Decorative only. */
-  --ds-color-text: var(--ds-palette-neutral-11); /** Primary text. */
-  --ds-color-text-secondary: var(--ds-palette-neutral-42); /** Secondary text. Still meets 4.5:1 on every surface. */
-  --ds-color-error: var(--ds-palette-red-40); /** Urgent: a credit closes within 7 days, or money already expired. */
-  --ds-color-error-container: var(--ds-palette-red-95); /** Background for error chips and missed grid cells. */
-  --ds-color-warning: var(--ds-palette-amber-40); /** Only for “Not enrolled” and setup that blocks a payout. */
-  --ds-color-warning-container: var(--ds-palette-amber-95); /** Background for the enrollment banner and warning chips. */
+  --ds-color-primary-container: var(--ds-palette-glass-white-55); /** Tonal fills: the hero, the active tab, tonal buttons, the primary chip. */
+  --ds-color-primary-container-hover: var(--ds-palette-glass-white-70); /** Tonal button hover. */
+  --ds-color-primary-container-pressed: var(--ds-palette-glass-white-80); /** Tonal button press. */
+  --ds-color-on-primary-container: var(--ds-palette-pink-violet-ink); /** Text on primary-container. */
+  --ds-color-surface: var(--ds-palette-pink-wash-mid); /** The page background. */
+  --ds-color-surface-lowest: var(--ds-palette-pink-paper); /** Cards in light mode. */
+  --ds-color-surface-low: var(--ds-palette-glass-white-30); /** Tiles, list rows and quiet panels in light mode. */
+  --ds-color-surface-mid: var(--ds-palette-glass-white-30); /** Cards and tiles in dark mode, and the phone nav bar. */
+  --ds-color-surface-high: var(--ds-palette-glass-white-45); /** Neutral chips, empty grid cells, list rows in dark mode, meter tracks. */
+  --ds-color-surface-card: var(--ds-palette-glass-white-20); /** Frosted glass: cards, tiles and the summary. The page wash shows through. */
+  --ds-color-surface-popover: var(--ds-palette-pink-popover); /** Menus, dropdowns, sheets and dialogs. Opaque, so text over them stays readable. */
+  --ds-color-surface-hover: var(--ds-palette-glass-white-40); /** Hover on a tappable list row. */
+  --ds-color-outline: var(--ds-palette-pink-outline); /** Input borders and unchecked switches. Meets 3:1 against surfaces. */
+  --ds-color-outline-variant: var(--ds-palette-glass-navy-10); /** Dividers and card edges in light mode. Decorative only. */
+  --ds-color-text: var(--ds-palette-pink-navy); /** Primary text. */
+  --ds-color-text-secondary: var(--ds-palette-pink-slate); /** Secondary text. Still meets 4.5:1 on every surface. */
+  --ds-color-error: var(--ds-palette-pink-raspberry); /** Urgent or destructive: a deadline 7 days or fewer out, or clearing data. */
+  --ds-color-error-container: var(--ds-palette-glass-white-55); /** Background for error chips. */
+  --ds-color-warning: var(--ds-palette-pink-berry); /** Only for “Not enrolled” and setup that blocks a payout. */
+  --ds-color-warning-container: var(--ds-palette-glass-white-55); /** Background for the enrollment banner and warning chips. */
   --ds-color-success: var(--ds-palette-green-30); /** Used, covered, or confirmed by a posted credit. Text color. */
   --ds-color-success-container: var(--ds-palette-green-95); /** Background for success chips. */
   --ds-color-success-fill: var(--ds-palette-green-40); /** Solid success fills: used grid cells, a covered progress bar. */
@@ -128,36 +234,95 @@
   --ds-color-inverse-on-surface: var(--ds-palette-neutral-95); /** Snackbar text. */
   --ds-color-inverse-primary: var(--ds-palette-blue-80); /** The snackbar's action button. */
   --ds-color-inverse-hover: var(--ds-palette-overlay-white-8); /** Hover layer on the snackbar action. */
+  --ds-color-wash-top: var(--ds-palette-pink-wash-top); /** Top of the page wash. */
+  --ds-color-wash-mid: var(--ds-palette-pink-wash-mid); /** Middle of the page wash. */
+  --ds-color-wash-low: var(--ds-palette-pink-wash-low); /** Lower page wash. */
+  --ds-color-wash-end: var(--ds-palette-pink-wash-end); /** Bottom of the page wash. */
+  --ds-color-wash-glow: var(--ds-palette-pink-wash-glow); /** The soft glow in the page wash. */
+  --ds-color-bubble-light: var(--ds-palette-pink-bubble-light); /** The page bubble, highlight. */
+  --ds-color-bubble-mid: var(--ds-palette-pink-bubble-mid); /** The page bubble, body. */
+  --ds-color-bubble-deep: var(--ds-palette-pink-bubble-deep); /** The page bubble, edge. */
+  --ds-color-ring-start: var(--ds-palette-pink-bubble-mid); /** Start of the one accent gradient (pink to orchid to lavender): fee ring and progress bars. */
+  --ds-color-ring-mid: var(--ds-palette-pink-orchid); /** Middle of the fee ring and progress gradient. */
+  --ds-color-ring-end: var(--ds-palette-pink-lavender); /** End of the fee ring and progress gradient. */
+  --ds-color-glass-glow: var(--ds-palette-glass-white-70); /** The soft light just inside a glass edge. Glass has no outline. */
+  --ds-color-glass-glow-top: var(--ds-palette-glass-white-95); /** The brighter light along a glass top edge. */
+  --ds-color-glass-shadow: var(--ds-palette-glass-plum-shadow); /** The soft shadow under glass. */
+  --ds-color-icon-tile: var(--ds-palette-glass-white-55); /** The square behind a credit icon. */
+  --ds-color-knob: var(--ds-palette-pink-paper); /** The white knob at the end of the fee ring. */
+  --ds-color-bubble-top: var(--ds-palette-pink-bubble-top); /** The white bubble at the top of the light page. */
+  --ds-color-bubble-top-edge: var(--ds-palette-pink-bubble-top-edge);
+  --ds-color-bubble-bottom: var(--ds-palette-pink-bubble-bottom); /** The pink bubble across the bottom of the light page. */
+  --ds-color-bubble-bottom-edge: var(--ds-palette-pink-bubble-bottom-edge);
+  --ds-color-scene-top: var(--ds-palette-pink-scene-top); /** The page scene behind the glass panel. Light mode only draws it. */
+  --ds-color-scene-upper: var(--ds-palette-pink-scene-upper);
+  --ds-color-scene-mid: var(--ds-palette-pink-scene-mid);
+  --ds-color-scene-low: var(--ds-palette-pink-scene-low);
+  --ds-color-scene-bottom: var(--ds-palette-pink-scene-bottom);
+  --ds-color-orb-core: var(--ds-palette-pink-orb-core);
+  --ds-color-orb-body: var(--ds-palette-pink-orb-body);
+  --ds-color-orb-edge: var(--ds-palette-pink-orb-edge);
+  --ds-color-orb-rim: var(--ds-palette-pink-orb-rim);
+  --ds-color-pearl-hi: var(--ds-palette-pink-pearl-hi);
+  --ds-color-pearl-body: var(--ds-palette-pink-pearl-body);
+  --ds-color-pearl-edge: var(--ds-palette-pink-pearl-edge);
+  --ds-color-glow-violet: var(--ds-palette-pink-glow-violet);
+  --ds-color-panel: var(--ds-palette-glass-white-30); /** The big frosted panel the app sits in, like the phone in the reference. */
+  --ds-color-tile-start: var(--ds-palette-glass-white-70); /** Top-left of a credit tile: the brightest glass. */
+  --ds-color-tile-mid: var(--ds-palette-glass-white-30); /** Middle of a credit tile. */
+  --ds-color-tile-end: var(--ds-palette-glass-orchid-24); /** Bottom-right of a credit tile, where orchid pools. */
+  --ds-color-icon-start: var(--ds-palette-pink-blush-top); /** Top of the blush square behind a credit icon and the gear. */
+  --ds-color-icon-end: var(--ds-palette-pink-blush-bottom); /** Bottom of the blush square behind a credit icon and the gear. */
+  --ds-color-icon-ink: var(--ds-palette-pink-berry); /** The berry line icon on its blush square. */
+  --ds-color-icon-glow: var(--ds-palette-glass-magenta-glow); /** The colored glow under a credit icon. */
+  --ds-color-gem-start: var(--ds-palette-pink-gear-top); /** Pink end of the filled gradient, the light-mode gear's own pink to lilac. */
+  --ds-color-gem-end: var(--ds-palette-pink-gear-mid); /** Lilac end of the filled gradient. */
+  --ds-color-on-gem: var(--ds-palette-pink-paper); /** White text on a filled button or pill. A deliberate choice: 2.1 to 2.7:1 on the pink to lilac, below WCAG AA. White only passes if the gradient darkens to the rejected magenta to violet. */
+  --ds-color-chip-start: var(--ds-palette-pink-gear-top); /** A warning chip: the same pink to lilac as a filled button. */
+  --ds-color-chip-end: var(--ds-palette-pink-gear-mid); /** Lilac end of a warning chip. */
+  --ds-color-on-chip: var(--ds-palette-pink-paper); /** White text on a warning chip; same contrast trade-off as on-gem. */
+  --ds-color-sheet-top: var(--ds-palette-glass-sheet-top); /** Top of a frosted sheet, dialog or menu. */
+  --ds-color-sheet-bottom: var(--ds-palette-glass-sheet-bottom); /** Bottom of a frosted sheet, dialog or menu. */
+  --ds-color-scrim: var(--ds-palette-glass-scrim); /** The veil behind a sheet or dialog. */
+  --ds-color-icon-shadow: var(--ds-palette-glass-magenta-35); /** The faint shadow under a credit icon square or the gear. */
+  --ds-color-gear-start: var(--ds-palette-pink-gear-top); /** Top of the settings button: pink, as in the reference's round button. */
+  --ds-color-gear-mid: var(--ds-palette-pink-gear-mid); /** Middle of the settings button. */
+  --ds-color-gear-end: var(--ds-palette-pink-gear-bottom); /** Bottom of the settings button: violet. */
+  --ds-color-on-gear: var(--ds-palette-glass-white-85); /** The gear icon on its button. */
+  --ds-color-gear-rim: var(--ds-palette-glass-white-35); /** The faint light rim just inside the settings button. */
+  --ds-color-gear-glow: var(--ds-palette-glass-violet-glow); /** The soft glow around the settings button. */
+  --ds-color-pill-start: var(--ds-palette-pink-pill-pink); /** Left of the folded summary pill: blush, opaque so rows can't show through. */
+  --ds-color-pill-end: var(--ds-palette-pink-pill-lilac); /** Right of the folded summary pill: lilac. */
 }
 
 .dark {
   --ds-elevation-1: 0px 1px 2px 0px rgba(0, 0, 0, 0.3), 0px 2px 6px 2px rgba(0, 0, 0, 0.15); /** Card hover. Cards are flat at rest. */
   --ds-elevation-3: 0px 4px 8px 3px rgba(0, 0, 0, 0.15), 0px 1px 3px 0px rgba(0, 0, 0, 0.3); /** Snackbar. */
-  --ds-color-brand: var(--ds-palette-blue-55); /** The brand blue. Fills only: progress bars, focus rings, the current-period ring. Never behind text. */
-  --ds-color-primary: var(--ds-palette-blue-45); /** Filled buttons and the selected state. Text on it uses on-primary. */
-  --ds-color-primary-hover: var(--ds-palette-blue-40); /** Filled button hover. */
-  --ds-color-primary-text: var(--ds-palette-blue-80); /** Blue text and text buttons on a surface. */
-  --ds-color-on-primary: var(--ds-palette-neutral-100); /** Text and icons on primary. */
-  --ds-color-primary-container: var(--ds-palette-blue-30); /** Tonal fills: the hero, the active tab, tonal buttons, the primary chip. */
-  --ds-color-primary-container-hover: var(--ds-palette-blue-33); /** Tonal button hover. */
-  --ds-color-primary-container-pressed: var(--ds-palette-blue-38); /** Tonal button press. */
-  --ds-color-on-primary-container: var(--ds-palette-blue-92); /** Text on primary-container. */
-  --ds-color-surface: var(--ds-palette-neutral-6); /** The page background. */
-  --ds-color-surface-lowest: var(--ds-palette-neutral-4); /** Cards in light mode. */
-  --ds-color-surface-low: var(--ds-palette-neutral-10); /** Tiles, list rows and quiet panels in light mode. */
-  --ds-color-surface-mid: var(--ds-palette-neutral-12); /** Cards and tiles in dark mode, and the phone nav bar. */
-  --ds-color-surface-high: var(--ds-palette-neutral-16); /** Neutral chips, empty grid cells, list rows in dark mode, meter tracks. */
-  --ds-color-surface-card: var(--ds-palette-neutral-12); /** Cards, sections and the year grid's sticky column. */
-  --ds-color-surface-popover: var(--ds-palette-neutral-16); /** Menus, dropdowns and dialogs. */
-  --ds-color-surface-hover: var(--ds-palette-neutral-21); /** Hover on a tappable list row. */
-  --ds-color-outline: var(--ds-palette-neutral-60); /** Input borders and unchecked switches. Meets 3:1 against surfaces. */
-  --ds-color-outline-variant: var(--ds-palette-neutral-25); /** Dividers and card edges in light mode. Decorative only. */
-  --ds-color-text: var(--ds-palette-neutral-90); /** Primary text. */
-  --ds-color-text-secondary: var(--ds-palette-neutral-70); /** Secondary text. Still meets 4.5:1 on every surface. */
-  --ds-color-error: var(--ds-palette-red-80); /** Urgent: a credit closes within 7 days, or money already expired. */
-  --ds-color-error-container: var(--ds-palette-red-10); /** Background for error chips and missed grid cells. */
-  --ds-color-warning: var(--ds-palette-amber-75); /** Only for “Not enrolled” and setup that blocks a payout. */
-  --ds-color-warning-container: var(--ds-palette-amber-15); /** Background for the enrollment banner and warning chips. */
+  --ds-color-brand: var(--ds-palette-pink-orchid); /** The lavender of the reference dial. Fills only: progress bars, the fee ring, focus rings. Never behind text. */
+  --ds-color-primary: var(--ds-palette-pink-lilac); /** Filled buttons and the selected state. Text on it uses on-primary. */
+  --ds-color-primary-hover: var(--ds-palette-pink-lilac-ink); /** Filled button hover. */
+  --ds-color-primary-text: var(--ds-palette-pink-lilac-text); /** Violet text and text buttons on a surface. */
+  --ds-color-on-primary: var(--ds-palette-pink-navy); /** Text and icons on primary. */
+  --ds-color-primary-container: var(--ds-palette-glass-white-12); /** Tonal fills: the hero, the active tab, tonal buttons, the primary chip. */
+  --ds-color-primary-container-hover: var(--ds-palette-glass-white-16); /** Tonal button hover. */
+  --ds-color-primary-container-pressed: var(--ds-palette-glass-white-20); /** Tonal button press. */
+  --ds-color-on-primary-container: var(--ds-palette-pink-lilac-ink); /** Text on primary-container. */
+  --ds-color-surface: var(--ds-palette-pink-plum-14); /** The page background. */
+  --ds-color-surface-lowest: var(--ds-palette-pink-plum-22); /** Cards in light mode. */
+  --ds-color-surface-low: var(--ds-palette-glass-white-7); /** Tiles, list rows and quiet panels in light mode. */
+  --ds-color-surface-mid: var(--ds-palette-glass-white-7); /** Cards and tiles in dark mode, and the phone nav bar. */
+  --ds-color-surface-high: var(--ds-palette-glass-white-12); /** Neutral chips, empty grid cells, list rows in dark mode, meter tracks. */
+  --ds-color-surface-card: var(--ds-palette-glass-white-7); /** Frosted glass: cards, tiles and the summary. The page wash shows through. */
+  --ds-color-surface-popover: var(--ds-palette-pink-plum-18); /** Menus, dropdowns, sheets and dialogs. Opaque, so text over them stays readable. */
+  --ds-color-surface-hover: var(--ds-palette-glass-white-10); /** Hover on a tappable list row. */
+  --ds-color-outline: var(--ds-palette-pink-mist-3); /** Input borders and unchecked switches. Meets 3:1 against surfaces. */
+  --ds-color-outline-variant: var(--ds-palette-glass-white-10); /** Dividers and card edges in light mode. Decorative only. */
+  --ds-color-text: var(--ds-palette-pink-mist); /** Primary text. */
+  --ds-color-text-secondary: var(--ds-palette-pink-mist-2); /** Secondary text. Still meets 4.5:1 on every surface. */
+  --ds-color-error: var(--ds-palette-pink-raspberry-light); /** Urgent or destructive: a deadline 7 days or fewer out, or clearing data. */
+  --ds-color-error-container: var(--ds-palette-glass-white-12); /** Background for error chips. */
+  --ds-color-warning: var(--ds-palette-pink-berry-light); /** Only for “Not enrolled” and setup that blocks a payout. */
+  --ds-color-warning-container: var(--ds-palette-glass-white-12); /** Background for the enrollment banner and warning chips. */
   --ds-color-success: var(--ds-palette-green-80); /** Used, covered, or confirmed by a posted credit. Text color. */
   --ds-color-success-container: var(--ds-palette-green-15); /** Background for success chips. */
   --ds-color-success-fill: var(--ds-palette-green-80); /** Solid success fills: used grid cells, a covered progress bar. */
@@ -165,4 +330,63 @@
   --ds-color-inverse-on-surface: var(--ds-palette-neutral-11); /** Snackbar text. */
   --ds-color-inverse-primary: var(--ds-palette-blue-45); /** The snackbar's action button. */
   --ds-color-inverse-hover: var(--ds-palette-overlay-black-6); /** Hover layer on the snackbar action. */
+  --ds-color-wash-top: var(--ds-palette-pink-plum-22); /** Top of the page wash. */
+  --ds-color-wash-mid: var(--ds-palette-pink-plum-14); /** Middle of the page wash. */
+  --ds-color-wash-low: var(--ds-palette-pink-plum-14); /** Lower page wash. */
+  --ds-color-wash-end: var(--ds-palette-pink-plum-10); /** Bottom of the page wash. */
+  --ds-color-wash-glow: var(--ds-palette-pink-plum-22); /** The soft glow in the page wash. */
+  --ds-color-bubble-light: var(--ds-palette-glass-bubble-light-dark); /** The page bubble, highlight. */
+  --ds-color-bubble-mid: var(--ds-palette-glass-bubble-mid-dark); /** The page bubble, body. */
+  --ds-color-bubble-deep: var(--ds-palette-glass-bubble-deep-dark); /** The page bubble, edge. */
+  --ds-color-ring-start: var(--ds-palette-pink-bubble-mid); /** Start of the one accent gradient (pink to orchid to lavender): fee ring and progress bars. */
+  --ds-color-ring-mid: var(--ds-palette-pink-orchid); /** Middle of the fee ring and progress gradient. */
+  --ds-color-ring-end: var(--ds-palette-pink-lavender); /** End of the fee ring and progress gradient. */
+  --ds-color-glass-glow: var(--ds-palette-glass-lilac-glow); /** The soft light just inside a glass edge. Glass has no outline. */
+  --ds-color-glass-glow-top: var(--ds-palette-glass-lilac-glow-top); /** The brighter light along a glass top edge. */
+  --ds-color-glass-shadow: var(--ds-palette-glass-black-shadow); /** The soft shadow under glass. */
+  --ds-color-icon-tile: var(--ds-palette-glass-white-10); /** The square behind a credit icon. */
+  --ds-color-knob: var(--ds-palette-pink-mist); /** The white knob at the end of the fee ring. */
+  --ds-color-bubble-top: var(--ds-palette-pink-bubble-top); /** The white bubble at the top of the light page. */
+  --ds-color-bubble-top-edge: var(--ds-palette-pink-bubble-top-edge);
+  --ds-color-bubble-bottom: var(--ds-palette-pink-bubble-bottom); /** The pink bubble across the bottom of the light page. */
+  --ds-color-bubble-bottom-edge: var(--ds-palette-pink-bubble-bottom-edge);
+  --ds-color-scene-top: var(--ds-palette-night-scene-top); /** The page scene behind the glass panel. Light mode only draws it. */
+  --ds-color-scene-upper: var(--ds-palette-night-scene-upper);
+  --ds-color-scene-mid: var(--ds-palette-night-scene-mid);
+  --ds-color-scene-low: var(--ds-palette-night-scene-low);
+  --ds-color-scene-bottom: var(--ds-palette-night-scene-bottom);
+  --ds-color-orb-core: var(--ds-palette-night-orb-core);
+  --ds-color-orb-body: var(--ds-palette-night-orb-body);
+  --ds-color-orb-edge: var(--ds-palette-night-orb-edge);
+  --ds-color-orb-rim: var(--ds-palette-night-orb-rim);
+  --ds-color-pearl-hi: var(--ds-palette-night-pearl-hi);
+  --ds-color-pearl-body: var(--ds-palette-night-pearl-body);
+  --ds-color-pearl-edge: var(--ds-palette-night-pearl-edge);
+  --ds-color-glow-violet: var(--ds-palette-night-glow-violet);
+  --ds-color-panel: var(--ds-palette-glass-white-7); /** The big frosted panel the app sits in, like the phone in the reference. */
+  --ds-color-tile-start: var(--ds-palette-glass-white-16); /** Top-left of a credit tile: the brightest glass. */
+  --ds-color-tile-mid: var(--ds-palette-glass-white-7); /** Middle of a credit tile. */
+  --ds-color-tile-end: var(--ds-palette-glass-orchid-16); /** Bottom-right of a credit tile, where orchid pools. */
+  --ds-color-icon-start: var(--ds-palette-glass-pink-18); /** Top of the blush square behind a credit icon and the gear. */
+  --ds-color-icon-end: var(--ds-palette-glass-pink-10); /** Bottom of the blush square behind a credit icon and the gear. */
+  --ds-color-icon-ink: var(--ds-palette-pink-berry-light); /** The berry line icon on its blush square. */
+  --ds-color-icon-glow: var(--ds-palette-glass-plum-shadow); /** The colored glow under a credit icon. */
+  --ds-color-gem-start: var(--ds-palette-pink-gear-top); /** Pink end of the filled gradient, the light-mode gear's own pink to lilac. */
+  --ds-color-gem-end: var(--ds-palette-pink-gear-mid); /** Lilac end of the filled gradient. */
+  --ds-color-on-gem: var(--ds-palette-pink-paper); /** White text on a filled button or pill. A deliberate choice: 2.1 to 2.7:1 on the pink to lilac, below WCAG AA. White only passes if the gradient darkens to the rejected magenta to violet. */
+  --ds-color-chip-start: var(--ds-palette-pink-gear-top); /** A warning chip: the same pink to lilac as a filled button. */
+  --ds-color-chip-end: var(--ds-palette-pink-gear-mid); /** Lilac end of a warning chip. */
+  --ds-color-on-chip: var(--ds-palette-pink-paper); /** White text on a warning chip; same contrast trade-off as on-gem. */
+  --ds-color-sheet-top: var(--ds-palette-glass-sheet-top-dark); /** Top of a frosted sheet, dialog or menu. */
+  --ds-color-sheet-bottom: var(--ds-palette-glass-sheet-bottom-dark); /** Bottom of a frosted sheet, dialog or menu. */
+  --ds-color-scrim: var(--ds-palette-glass-scrim-dark); /** The veil behind a sheet or dialog. */
+  --ds-color-icon-shadow: var(--ds-palette-glass-plum-shadow); /** The faint shadow under a credit icon square or the gear. */
+  --ds-color-gear-start: var(--ds-palette-glass-pink-18); /** Top of the settings button: pink, as in the reference's round button. */
+  --ds-color-gear-mid: var(--ds-palette-glass-pink-18); /** Middle of the settings button. */
+  --ds-color-gear-end: var(--ds-palette-glass-pink-10); /** Bottom of the settings button: violet. */
+  --ds-color-on-gear: var(--ds-palette-pink-berry-light); /** The gear icon on its button. */
+  --ds-color-gear-rim: var(--ds-palette-glass-white-7); /** The faint light rim just inside the settings button. */
+  --ds-color-gear-glow: var(--ds-palette-glass-plum-shadow); /** The soft glow around the settings button. */
+  --ds-color-pill-start: var(--ds-palette-night-pill-plum); /** Left of the folded summary pill: blush, opaque so rows can't show through. */
+  --ds-color-pill-end: var(--ds-palette-night-pill-indigo); /** Right of the folded summary pill: lilac. */
 }

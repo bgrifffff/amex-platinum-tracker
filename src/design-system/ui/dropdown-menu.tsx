@@ -14,7 +14,7 @@ function DropdownMenuContent({ className, sideOffset = 4, ...props }: React.Comp
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         className={cn(
-          'z-50 min-w-[12rem] overflow-hidden rounded-md bg-surface-popover py-2 text-text shadow-elevation-3',
+          'z-50 min-w-[12rem] overflow-hidden glass-sheet rounded-lg py-2 text-text',
           'animate-menu-in',
           className,
         )}
@@ -33,7 +33,6 @@ function DropdownMenuItem({ className, tone = 'default', ...props }:
         'relative flex h-10 cursor-default items-center gap-3 px-4 text-body outline-none select-none pointer-coarse:h-12',
         'data-[highlighted]:bg-text/8 data-[disabled]:pointer-events-none data-[disabled]:opacity-40',
         '[&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-text-secondary',
-        tone === 'danger' && 'text-error [&_svg]:text-error',
         className,
       )}
       {...props}

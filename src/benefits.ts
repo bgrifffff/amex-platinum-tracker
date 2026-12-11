@@ -35,7 +35,7 @@ export interface Benefit {
 export const BENEFITS: Benefit[] = [
   {
     id: 'hotel',
-    name: 'Hotel credit (Fine Hotels + Resorts / The Hotel Collection)',
+    name: 'Hotel credit',
     amount: 300,
     cadence: 'semiannual',
     category: 'Travel',

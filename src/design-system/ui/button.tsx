@@ -18,7 +18,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        filled: 'bg-primary text-on-primary hover:bg-primary-hover hover:shadow-elevation-1',
+        filled: 'btn-gem',
         tonal: 'bg-primary-container text-on-primary-container hover:bg-primary-container-hover active:bg-primary-container-pressed',
         outlined: 'border border-outline bg-transparent text-primary-text hover:bg-primary-text/8',
         text: 'bg-transparent text-primary-text hover:bg-primary-text/8',
@@ -36,9 +36,10 @@ const buttonVariants = cva(
       },
     },
     compoundVariants: [
-      { variant: 'filled', tone: 'danger', className: 'bg-error text-surface-lowest hover:bg-error/90' },
-      { variant: ['text', 'outlined'], tone: 'danger', className: 'text-error hover:bg-error/8' },
-      { variant: 'tonal', tone: 'danger', className: 'bg-error-container text-error hover:bg-error-container/80' },
+      // Danger actions are not red or berry: the words say what they do, and a filled
+      // danger button looks like any filled button. Red is kept for errors and deadlines.
+      { variant: ['text', 'outlined'], tone: 'danger', className: 'text-text hover:bg-text/8' },
+      { variant: 'tonal', tone: 'danger', className: 'bg-surface-high text-text hover:bg-surface-hover' },
       { variant: ['text', 'outlined'], tone: 'neutral', className: 'text-text-secondary hover:bg-text/8 hover:text-text' },
       { variant: 'tonal', tone: 'neutral', className: 'bg-surface-high text-text hover:bg-surface-hover' },
     ],

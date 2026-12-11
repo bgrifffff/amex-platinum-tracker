@@ -63,15 +63,127 @@
     "overlay": {
       "white-8": { "$value": "rgba(255, 255, 255, 0.08)" },
       "black-6": { "$value": "rgba(0, 0, 0, 0.06)" }
+    },
+    "pink": {
+      "wash-top": { "$value": "#efc3f4", "$description": "Top of the light page wash, sampled from the reference screen." },
+      "wash-mid": { "$value": "#f3b4f6", "$description": "The even pink band through the middle of the light page." },
+      "wash-low": { "$value": "#eeb8f8" },
+      "wash-end": { "$value": "#e6c4fc", "$description": "Bottom of the light page wash, where it turns lilac." },
+      "wash-glow": { "$value": "#f7d2fe", "$description": "The lighter glow in the top right of the light page." },
+      "bubble-light": { "$value": "#f4c8f9" },
+      "bubble-mid": { "$value": "#e26fec" },
+      "bubble-deep": { "$value": "#d87ae3" },
+      "lilac": { "$value": "#eab2ff" },
+      "orchid": { "$value": "#c084fa" },
+      "lavender": { "$value": "#a46fef" },
+      "navy": { "$value": "#37325c", "$description": "Text color from the reference." },
+      "navy-hover": { "$value": "#2b2749" },
+      "slate": { "$value": "#57536f", "$description": "Secondary text. 4.8:1 on the pink wash." },
+      "outline": { "$value": "#6f6b8a" },
+      "violet": { "$value": "#5a32b0", "$description": "Violet text. 5.5:1 on the pink wash." },
+      "violet-ink": { "$value": "#4a2a96" },
+      "berry": { "$value": "#9b1b72", "$description": "Warning ink for light mode. 6.2:1 on a white glass chip, 5.1:1 straight on the pink wash." },
+      "raspberry": { "$value": "#a3164a", "$description": "Error ink in light mode: a red pulled toward the pink palette. 4.6:1 on the wash, 6.9:1 on a sheet." },
+      "raspberry-light": { "$value": "#ff9ec4", "$description": "Error ink in dark mode." },
+      "blush-top": { "$value": "#fde3fb", "$description": "Top of the blush square behind a credit icon." },
+      "blush-bottom": { "$value": "#f7cdf5", "$description": "Bottom of the blush square behind a credit icon." },
+      "gear-top": { "$value": "#eb98ee", "$description": "Pink top of the reference's round button." },
+      "gear-mid": { "$value": "#c57ff1", "$description": "Orchid middle of the reference's round button." },
+      "gear-bottom": { "$value": "#9463fb", "$description": "Violet bottom of the reference's round button." },
+      "pill-pink": { "$value": "#f5bdf5", "$description": "Left end of the folded summary pill." },
+      "pill-lilac": { "$value": "#dcc2ff", "$description": "Right end of the folded summary pill." },
+      "berry-light": { "$value": "#ffa6e2", "$description": "Warning ink for dark mode. 6.5:1 or better on the plum glass." },
+      "paper": { "$value": "#fcfcfc", "$description": "Near-white, for the selected thumb and the solid fill." },
+      "popover": { "$value": "#fbf0fc" },
+      "plum-10": { "$value": "#1c1030" },
+      "plum-14": { "$value": "#25163a" },
+      "plum-18": { "$value": "#2f1f47" },
+      "plum-22": { "$value": "#3a2856" },
+      "mist": { "$value": "#f6f0ff" },
+      "mist-2": { "$value": "#c3b6dc" },
+      "mist-3": { "$value": "#9a8cb8" },
+      "lilac-text": { "$value": "#dcc2ff" },
+      "lilac-ink": { "$value": "#f1e4ff" },
+      "bubble-top": { "$value": "#f7dffe", "$description": "The pale white bubble at the top of the reference screen." },
+      "bubble-top-edge": { "$value": "#f1d3fd" },
+      "bubble-bottom": { "$value": "#ea9cf9", "$description": "The pink bubble across the bottom of the reference screen." },
+      "bubble-bottom-edge": { "$value": "#eea9f8" },
+      "scene-top": { "$value": "#db86e2", "$description": "The reference scene behind the phone, sampled: magenta-pink, top to bottom." },
+      "scene-upper": { "$value": "#e994ea" },
+      "scene-mid": { "$value": "#f3a1ef" },
+      "scene-low": { "$value": "#f6a8f3" },
+      "scene-bottom": { "$value": "#f29cf6" },
+      "orb-core": { "$value": "#be86f8", "$description": "The big lilac sphere in the top right of the reference." },
+      "orb-body": { "$value": "#ce8dfb" },
+      "orb-edge": { "$value": "#f0b0fb" },
+      "orb-rim": { "$value": "#ffd3ff" },
+      "pearl-hi": { "$value": "#faf0fb", "$description": "The pearl sphere in the bottom right of the reference." },
+      "pearl-body": { "$value": "#ecd6fc" },
+      "pearl-edge": { "$value": "#e3c1f3" },
+      "glow-violet": { "$value": "#c493f9" }
+    },
+    "glass": {
+      "white-7": { "$value": "rgba(255, 255, 255, 0.07)" },
+      "white-10": { "$value": "rgba(255, 255, 255, 0.1)" },
+      "white-12": { "$value": "rgba(255, 255, 255, 0.12)" },
+      "white-16": { "$value": "rgba(255, 255, 255, 0.16)" },
+      "white-20": { "$value": "rgba(255, 255, 255, 0.2)" },
+      "white-30": { "$value": "rgba(255, 255, 255, 0.3)" },
+      "white-40": { "$value": "rgba(255, 255, 255, 0.4)" },
+      "white-45": { "$value": "rgba(255, 255, 255, 0.45)" },
+      "white-55": { "$value": "rgba(255, 255, 255, 0.55)" },
+      "white-70": { "$value": "rgba(255, 255, 255, 0.7)" },
+      "white-80": { "$value": "rgba(255, 255, 255, 0.8)" },
+      "white-95": { "$value": "rgba(255, 255, 255, 0.95)" },
+      "navy-10": { "$value": "rgba(55, 50, 92, 0.1)" },
+      "plum-shadow": { "$value": "rgba(120, 50, 170, 0.45)" },
+      "black-shadow": { "$value": "rgba(0, 0, 0, 0.6)" },
+      "lilac-glow": { "$value": "rgba(255, 230, 255, 0.09)" },
+      "lilac-glow-top": { "$value": "rgba(255, 235, 255, 0.18)" },
+      "bubble-light-dark": { "$value": "rgba(255, 235, 255, 0.75)" },
+      "bubble-mid-dark": { "$value": "rgba(200, 110, 220, 0.55)" },
+      "bubble-deep-dark": { "$value": "rgba(140, 90, 220, 0.45)" },
+      "orchid-24": { "$value": "rgba(192, 132, 250, 0.24)", "$description": "Orchid tint pooling in the corner of a credit tile." },
+      "orchid-16": { "$value": "rgba(192, 132, 250, 0.16)" },
+      "sheet-top": { "$value": "rgba(255, 250, 255, 0.84)", "$description": "Top of a frosted sheet or menu in light mode." },
+      "sheet-bottom": { "$value": "rgba(248, 218, 251, 0.8)", "$description": "Bottom of a frosted sheet, tinted toward the wash." },
+      "sheet-top-dark": { "$value": "rgba(58, 40, 86, 0.88)" },
+      "sheet-bottom-dark": { "$value": "rgba(40, 24, 62, 0.9)" },
+      "scrim": { "$value": "rgba(90, 30, 120, 0.28)", "$description": "Behind a sheet in light mode: a plum veil, not gray." },
+      "scrim-dark": { "$value": "rgba(10, 4, 20, 0.55)" },
+      "pink-18": { "$value": "rgba(255, 140, 220, 0.18)", "$description": "Blush square in dark mode, top." },
+      "pink-10": { "$value": "rgba(255, 140, 220, 0.1)", "$description": "Blush square in dark mode, bottom." },
+      "magenta-35": { "$value": "rgba(201, 29, 216, 0.35)", "$description": "The faint shadow under a blush icon square." },
+      "white-85": { "$value": "rgba(255, 255, 255, 0.85)" },
+      "white-35": { "$value": "rgba(255, 255, 255, 0.35)" },
+      "violet-glow": { "$value": "rgba(148, 99, 251, 0.5)", "$description": "The lilac glow around the reference's round button." },
+      "magenta-glow": { "$value": "rgba(226, 111, 236, 0.55)", "$description": "The colored glow under a credit icon." }
+    },
+    "night": {
+      "pill-plum": { "$value": "#4b2463", "$description": "Left end of the folded summary pill in dark mode." },
+      "pill-indigo": { "$value": "#33205a", "$description": "Right end of the folded summary pill in dark mode." },
+      "scene-top": {
+        "$value": "#2a1238",
+        "$description": "The reference scene at night: the same spheres and wash, sunk into plum for dark mode."
+      },
+      "scene-upper": { "$value": "#311541" },
+      "scene-mid": { "$value": "#381848" },
+      "scene-low": { "$value": "#3d1a4e" },
+      "scene-bottom": { "$value": "#441c55" },
+      "orb-core": { "$value": "#4f2a8c" },
+      "orb-body": { "$value": "#5c309c" },
+      "orb-edge": { "$value": "#7a42b0" },
+      "orb-rim": { "$value": "#9a5cc4" },
+      "pearl-hi": { "$value": "#7d5f9c" },
+      "pearl-body": { "$value": "#583b7a" },
+      "pearl-edge": { "$value": "#452a63" },
+      "glow-violet": { "$value": "#5e36a8" }
     }
   },
-
   "font": {
     "family": {
       "$type": "fontFamily",
-      "sans": {
-        "$value": ["Google Sans Flex", "Google Sans", "Roboto", "system-ui", "-apple-system", "Segoe UI", "sans-serif"]
-      }
+      "sans": { "$value": ["Poppins", "system-ui", "-apple-system", "Segoe UI", "sans-serif"] }
     },
     "weight": {
       "$type": "fontWeight",
@@ -81,7 +193,6 @@
       "bold": { "$value": 700 }
     }
   },
-
   "type": {
     "$description": "Type scale, named as in Material 3. Each role has a size and a line height; weight is regular unless the role says otherwise.",
     "$type": "dimension",
@@ -114,7 +225,6 @@
       "line-height": { "$value": "14px" }
     }
   },
-
   "space": {
     "$description": "4px grid. Use these for padding, gaps and margins.",
     "$type": "dimension",
@@ -127,7 +237,6 @@
     "8": { "$value": "32px" },
     "10": { "$value": "40px" }
   },
-
   "radius": {
     "$type": "dimension",
     "xs": { "$value": "6px", "$description": "Legend swatches." },
@@ -137,7 +246,6 @@
     "xl": { "$value": "28px", "$description": "The hero panel and sheets." },
     "full": { "$value": "999px", "$description": "Buttons, chips, tabs, counts." }
   },
-
   "motion": {
     "duration": {
       "$type": "duration",

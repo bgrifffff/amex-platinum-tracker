@@ -2,10 +2,10 @@ import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '../lib/utils'
 
 const VARIANT = {
-  card: 'rounded-lg bg-surface-card shadow-[inset_0_0_0_1px_var(--ds-color-outline-variant)] dark:shadow-none',
-  tonal: 'rounded-lg bg-surface-low dark:bg-surface-mid',
-  hero: 'rounded-xl bg-surface-card shadow-[inset_0_0_0_1px_var(--ds-color-outline-variant)] dark:shadow-none',
-  warning: 'rounded-lg bg-surface-card shadow-[inset_0_0_0_1px_var(--ds-color-outline-variant)] dark:shadow-none',
+  card: 'glass rounded-lg',
+  tonal: 'glass rounded-lg',
+  hero: 'glass rounded-xl',
+  warning: 'glass rounded-lg',
 }
 
 export interface SurfaceProps extends HTMLAttributes<HTMLElement> {
@@ -25,7 +25,7 @@ export interface SurfaceProps extends HTMLAttributes<HTMLElement> {
 }
 
 /**
- * A container that separates content by surface and hairline, not by a color fill.
+ * A frosted glass panel. It has no outline: its edge is a soft light just inside it.
  * Nest a `card` in the page, never a card in a card. Color belongs to the small
  * elements inside, never to the panel itself.
  */

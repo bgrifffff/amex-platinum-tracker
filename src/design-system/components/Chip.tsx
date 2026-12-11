@@ -4,7 +4,8 @@ import { cn } from '../lib/utils'
 export type ChipTone = 'neutral' | 'primary' | 'error' | 'warning' | 'success'
 
 /**
- * Only error and warning keep a tinted pill, because only they need the user to act.
+ * Only error and warning keep a colored pill, because only they need the user to act.
+ * Warning is the gray fill (`.chip-gem`), the one filled chip.
  * Everything else is a neutral pill with colored text, so a list of cards reads as
  * one surface instead of a row of colored blocks.
  */
@@ -12,7 +13,7 @@ const TONE: Record<ChipTone, string> = {
   neutral: 'bg-surface-high text-text-secondary',
   primary: 'bg-surface-high text-primary-text',
   error: 'bg-error-container text-error',
-  warning: 'bg-warning-container text-warning',
+  warning: 'chip-gem',
   success: 'bg-surface-high text-success',
 }
 
@@ -22,7 +23,7 @@ export interface ChipProps {
    * - `neutral`: a plain fact, like a deadline more than 30 days out, "Off", "Next in 2028".
    * - `primary`: worth a look, like a deadline 8 to 30 days out, or "Edited".
    * - `error`: urgent, a deadline 7 days or fewer out.
-   * - `warning`: blocks a payout. Only "Not enrolled" and "Check amount" use it.
+   * - `warning`: blocks a payout. Only "Not enrolled" uses it.
    * - `success`: used, covered, or confirmed by a posted credit.
    */
   tone?: ChipTone

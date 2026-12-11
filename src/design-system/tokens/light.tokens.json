@@ -2,103 +2,103 @@
   "color": {
     "$type": "color",
     "brand": {
-      "$value": "{palette.blue.55}",
-      "$description": "The brand blue. Fills only: progress bars, focus rings, the current-period ring. Never behind text."
+      "$value": "{palette.pink.lavender}",
+      "$description": "The lavender of the reference dial. Fills only: progress bars, the fee ring, focus rings. Never behind text."
     },
     "primary": {
-      "$value": "{palette.blue.45}",
+      "$value": "{palette.pink.navy}",
       "$description": "Filled buttons and the selected state. Text on it uses on-primary."
     },
     "primary-hover": {
-      "$value": "{palette.blue.40}",
+      "$value": "{palette.pink.navy-hover}",
       "$description": "Filled button hover."
     },
     "primary-text": {
-      "$value": "{palette.blue.36}",
-      "$description": "Blue text and text buttons on a surface."
+      "$value": "{palette.pink.violet}",
+      "$description": "Violet text and text buttons on a surface."
     },
     "on-primary": {
       "$value": "{palette.neutral.100}",
       "$description": "Text and icons on primary."
     },
     "primary-container": {
-      "$value": "{palette.blue.92}",
+      "$value": "{palette.glass.white-55}",
       "$description": "Tonal fills: the hero, the active tab, tonal buttons, the primary chip."
     },
     "primary-container-hover": {
-      "$value": "{palette.blue.88}",
+      "$value": "{palette.glass.white-70}",
       "$description": "Tonal button hover."
     },
     "primary-container-pressed": {
-      "$value": "{palette.blue.84}",
+      "$value": "{palette.glass.white-80}",
       "$description": "Tonal button press."
     },
     "on-primary-container": {
-      "$value": "{palette.blue.10}",
+      "$value": "{palette.pink.violet-ink}",
       "$description": "Text on primary-container."
     },
     "surface": {
-      "$value": "{palette.neutral.98}",
+      "$value": "{palette.pink.wash-mid}",
       "$description": "The page background."
     },
     "surface-lowest": {
-      "$value": "{palette.neutral.100}",
+      "$value": "{palette.pink.paper}",
       "$description": "Cards in light mode."
     },
     "surface-low": {
-      "$value": "{palette.neutral.96}",
+      "$value": "{palette.glass.white-30}",
       "$description": "Tiles, list rows and quiet panels in light mode."
     },
     "surface-mid": {
-      "$value": "{palette.neutral.93}",
+      "$value": "{palette.glass.white-30}",
       "$description": "Cards and tiles in dark mode, and the phone nav bar."
     },
     "surface-high": {
-      "$value": "{palette.neutral.91}",
+      "$value": "{palette.glass.white-45}",
       "$description": "Neutral chips, empty grid cells, list rows in dark mode, meter tracks."
     },
     "surface-card": {
-      "$value": "{palette.neutral.100}",
-      "$description": "Cards, sections and the year grid's sticky column."
+      "$value": "{palette.glass.white-20}",
+      "$description": "Frosted glass: cards, tiles and the summary. The page wash shows through."
     },
     "surface-popover": {
-      "$value": "{palette.neutral.100}",
-      "$description": "Menus, dropdowns and dialogs."
+      "$value": "{palette.pink.popover}",
+      "$description": "Menus, dropdowns, sheets and dialogs. Opaque, so text over them stays readable."
     },
     "surface-hover": {
-      "$value": "{palette.neutral.91}",
+      "$value": "{palette.glass.white-40}",
       "$description": "Hover on a tappable list row."
     },
     "outline": {
-      "$value": "{palette.neutral.50}",
+      "$value": "{palette.pink.outline}",
       "$description": "Input borders and unchecked switches. Meets 3:1 against surfaces."
     },
     "outline-variant": {
-      "$value": "{palette.neutral.86}",
+      "$value": "{palette.glass.navy-10}",
       "$description": "Dividers and card edges in light mode. Decorative only."
     },
     "text": {
-      "$value": "{palette.neutral.11}",
+      "$value": "{palette.pink.navy}",
       "$description": "Primary text."
     },
     "text-secondary": {
-      "$value": "{palette.neutral.42}",
+      "$value": "{palette.pink.slate}",
       "$description": "Secondary text. Still meets 4.5:1 on every surface."
     },
     "error": {
-      "$value": "{palette.red.40}",
-      "$description": "Urgent: a credit closes within 7 days, or money already expired."
+      "$value": "{palette.pink.raspberry}",
+      "$description": "Urgent or destructive: a deadline 7 days or fewer out, or clearing data."
     },
     "error-container": {
-      "$value": "{palette.red.95}",
-      "$description": "Background for error chips and missed grid cells."
+      "$value": "{palette.glass.white-55}",
+      "$description": "Background for error chips."
     },
     "warning": {
-      "$value": "{palette.amber.40}",
+      "$value": "{palette.pink.berry}",
       "$description": "Only for “Not enrolled” and setup that blocks a payout."
     },
     "warning-container": {
-      "$value": "{palette.amber.95}",
+      "$value": "{palette.glass.white-55}",
       "$description": "Background for the enrollment banner and warning chips."
     },
     "success": {
@@ -128,6 +128,228 @@
     "inverse-hover": {
       "$value": "{palette.overlay.white-8}",
       "$description": "Hover layer on the snackbar action."
+    },
+    "wash-top": {
+      "$value": "{palette.pink.wash-top}",
+      "$description": "Top of the page wash."
+    },
+    "wash-mid": {
+      "$value": "{palette.pink.wash-mid}",
+      "$description": "Middle of the page wash."
+    },
+    "wash-low": {
+      "$value": "{palette.pink.wash-low}",
+      "$description": "Lower page wash."
+    },
+    "wash-end": {
+      "$value": "{palette.pink.wash-end}",
+      "$description": "Bottom of the page wash."
+    },
+    "wash-glow": {
+      "$value": "{palette.pink.wash-glow}",
+      "$description": "The soft glow in the page wash."
+    },
+    "bubble-light": {
+      "$value": "{palette.pink.bubble-light}",
+      "$description": "The page bubble, highlight."
+    },
+    "bubble-mid": {
+      "$value": "{palette.pink.bubble-mid}",
+      "$description": "The page bubble, body."
+    },
+    "bubble-deep": {
+      "$value": "{palette.pink.bubble-deep}",
+      "$description": "The page bubble, edge."
+    },
+    "ring-start": {
+      "$value": "{palette.pink.bubble-mid}",
+      "$description": "Start of the one accent gradient (pink to orchid to lavender): fee ring and progress bars."
+    },
+    "ring-mid": {
+      "$value": "{palette.pink.orchid}",
+      "$description": "Middle of the fee ring and progress gradient."
+    },
+    "ring-end": {
+      "$value": "{palette.pink.lavender}",
+      "$description": "End of the fee ring and progress gradient."
+    },
+    "glass-glow": {
+      "$value": "{palette.glass.white-70}",
+      "$description": "The soft light just inside a glass edge. Glass has no outline."
+    },
+    "glass-glow-top": {
+      "$value": "{palette.glass.white-95}",
+      "$description": "The brighter light along a glass top edge."
+    },
+    "glass-shadow": {
+      "$value": "{palette.glass.plum-shadow}",
+      "$description": "The soft shadow under glass."
+    },
+    "icon-tile": {
+      "$value": "{palette.glass.white-55}",
+      "$description": "The square behind a credit icon."
+    },
+    "knob": {
+      "$value": "{palette.pink.paper}",
+      "$description": "The white knob at the end of the fee ring."
+    },
+    "bubble-top": {
+      "$value": "{palette.pink.bubble-top}",
+      "$description": "The white bubble at the top of the light page."
+    },
+    "bubble-top-edge": {
+      "$value": "{palette.pink.bubble-top-edge}"
+    },
+    "bubble-bottom": {
+      "$value": "{palette.pink.bubble-bottom}",
+      "$description": "The pink bubble across the bottom of the light page."
+    },
+    "bubble-bottom-edge": {
+      "$value": "{palette.pink.bubble-bottom-edge}"
+    },
+    "scene-top": {
+      "$value": "{palette.pink.scene-top}",
+      "$description": "The page scene behind the glass panel. Light mode only draws it."
+    },
+    "scene-upper": {
+      "$value": "{palette.pink.scene-upper}"
+    },
+    "scene-mid": {
+      "$value": "{palette.pink.scene-mid}"
+    },
+    "scene-low": {
+      "$value": "{palette.pink.scene-low}"
+    },
+    "scene-bottom": {
+      "$value": "{palette.pink.scene-bottom}"
+    },
+    "orb-core": {
+      "$value": "{palette.pink.orb-core}"
+    },
+    "orb-body": {
+      "$value": "{palette.pink.orb-body}"
+    },
+    "orb-edge": {
+      "$value": "{palette.pink.orb-edge}"
+    },
+    "orb-rim": {
+      "$value": "{palette.pink.orb-rim}"
+    },
+    "pearl-hi": {
+      "$value": "{palette.pink.pearl-hi}"
+    },
+    "pearl-body": {
+      "$value": "{palette.pink.pearl-body}"
+    },
+    "pearl-edge": {
+      "$value": "{palette.pink.pearl-edge}"
+    },
+    "glow-violet": {
+      "$value": "{palette.pink.glow-violet}"
+    },
+    "panel": {
+      "$value": "{palette.glass.white-30}",
+      "$description": "The big frosted panel the app sits in, like the phone in the reference."
+    },
+    "tile-start": {
+      "$value": "{palette.glass.white-70}",
+      "$description": "Top-left of a credit tile: the brightest glass."
+    },
+    "tile-mid": {
+      "$value": "{palette.glass.white-30}",
+      "$description": "Middle of a credit tile."
+    },
+    "tile-end": {
+      "$value": "{palette.glass.orchid-24}",
+      "$description": "Bottom-right of a credit tile, where orchid pools."
+    },
+    "icon-start": {
+      "$value": "{palette.pink.blush-top}",
+      "$description": "Top of the blush square behind a credit icon and the gear."
+    },
+    "icon-end": {
+      "$value": "{palette.pink.blush-bottom}",
+      "$description": "Bottom of the blush square behind a credit icon and the gear."
+    },
+    "icon-ink": {
+      "$value": "{palette.pink.berry}",
+      "$description": "The berry line icon on its blush square."
+    },
+    "icon-glow": {
+      "$value": "{palette.glass.magenta-glow}",
+      "$description": "The colored glow under a credit icon."
+    },
+    "gem-start": {
+      "$value": "{palette.pink.gear-top}",
+      "$description": "Pink end of the filled gradient, the light-mode gear's own pink to lilac."
+    },
+    "gem-end": {
+      "$value": "{palette.pink.gear-mid}",
+      "$description": "Lilac end of the filled gradient."
+    },
+    "on-gem": {
+      "$value": "{palette.pink.paper}",
+      "$description": "White text on a filled button or pill. A deliberate choice: 2.1 to 2.7:1 on the pink to lilac, below WCAG AA. White only passes if the gradient darkens to the rejected magenta to violet."
+    },
+    "chip-start": {
+      "$value": "{palette.pink.gear-top}",
+      "$description": "A warning chip: the same pink to lilac as a filled button."
+    },
+    "chip-end": {
+      "$value": "{palette.pink.gear-mid}",
+      "$description": "Lilac end of a warning chip."
+    },
+    "on-chip": {
+      "$value": "{palette.pink.paper}",
+      "$description": "White text on a warning chip; same contrast trade-off as on-gem."
+    },
+    "sheet-top": {
+      "$value": "{palette.glass.sheet-top}",
+      "$description": "Top of a frosted sheet, dialog or menu."
+    },
+    "sheet-bottom": {
+      "$value": "{palette.glass.sheet-bottom}",
+      "$description": "Bottom of a frosted sheet, dialog or menu."
+    },
+    "scrim": {
+      "$value": "{palette.glass.scrim}",
+      "$description": "The veil behind a sheet or dialog."
+    },
+    "icon-shadow": {
+      "$value": "{palette.glass.magenta-35}",
+      "$description": "The faint shadow under a credit icon square or the gear."
+    },
+    "gear-start": {
+      "$value": "{palette.pink.gear-top}",
+      "$description": "Top of the settings button: pink, as in the reference's round button."
+    },
+    "gear-mid": {
+      "$value": "{palette.pink.gear-mid}",
+      "$description": "Middle of the settings button."
+    },
+    "gear-end": {
+      "$value": "{palette.pink.gear-bottom}",
+      "$description": "Bottom of the settings button: violet."
+    },
+    "on-gear": {
+      "$value": "{palette.glass.white-85}",
+      "$description": "The gear icon on its button."
+    },
+    "gear-rim": {
+      "$value": "{palette.glass.white-35}",
+      "$description": "The faint light rim just inside the settings button."
+    },
+    "gear-glow": {
+      "$value": "{palette.glass.violet-glow}",
+      "$description": "The soft glow around the settings button."
+    },
+    "pill-start": {
+      "$value": "{palette.pink.pill-pink}",
+      "$description": "Left of the folded summary pill: blush, opaque so rows can't show through."
+    },
+    "pill-end": {
+      "$value": "{palette.pink.pill-lilac}",
+      "$description": "Right of the folded summary pill: lilac."
     }
   },
   "elevation": {

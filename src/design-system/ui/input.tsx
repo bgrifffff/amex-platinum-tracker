@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { cn } from '@/design-system/lib/utils'
 
-/** Outlined Material 3 text field body. Pair it with Field for the label. */
+/** Frosted text field body: a glass well that turns solid and rings lavender on focus. Pair it with Field for the label. */
 const Input = React.forwardRef<HTMLInputElement, React.ComponentPropsWithoutRef<'input'>>(function Input(
   { className, type, ...props }, ref,
 ) {
@@ -11,11 +11,11 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentPropsWithoutRef<
       type={type}
       data-slot="input"
       className={cn(
-        'h-10 w-full min-w-0 rounded-md border border-outline bg-transparent px-3 text-body text-text outline-none',
-        'transition-[border-color,box-shadow] duration-150 placeholder:text-text-secondary',
-        'hover:border-text focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand',
+        'h-10 w-full min-w-0 rounded-md bg-surface-high px-3 text-body text-text outline-none',
+        'transition-[background-color,box-shadow] duration-150 placeholder:text-text-secondary',
+        'hover:bg-surface-hover focus-visible:bg-surface-lowest focus-visible:ring-2 focus-visible:ring-brand',
         'disabled:pointer-events-none disabled:opacity-40',
-        'aria-invalid:border-error aria-invalid:ring-1 aria-invalid:ring-error',
+        'aria-invalid:ring-2 aria-invalid:ring-error',
         '[&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [-moz-appearance:textfield]',
         className,
       )}

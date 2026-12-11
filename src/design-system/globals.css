@@ -99,6 +99,8 @@
   --color-border: var(--ds-color-outline-variant);
   --color-input: var(--ds-color-outline);
   --color-ring: var(--ds-color-brand);
+  --color-scrim: var(--ds-color-scrim);
+  --color-knob: var(--ds-color-knob);
 }
 
 @layer base {
@@ -107,7 +109,7 @@
   html.dark { color-scheme: dark; }
   body {
     margin: 0;
-    background: var(--ds-color-surface);
+    background: var(--ds-color-wash-mid);
     color: var(--ds-color-text);
     font-family: var(--ds-font-family-sans);
     font-size: var(--ds-type-body-medium-size);
@@ -124,3 +126,185 @@
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/*
+ * Pink glass. The page is the reference scene, sampled: magenta-pink, a big lilac sphere
+ * cut off at the top right, a pearl sphere at the bottom right and a violet glow along the
+ * bottom. The app sits on it in one frosted panel (.glass-panel), like the phone. It is fixed behind
+ * everything, so glass panels scroll over it.
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    /* The big lilac sphere, cut off at the top right, its lower-left rim catching light. */
+    radial-gradient(circle min(64vw, 520px) at calc(100% - min(21vw, 170px)) max(-10vw, -80px),
+      var(--ds-color-orb-core) 0%, var(--ds-color-orb-body) 45%, var(--ds-color-orb-edge) 82%, var(--ds-color-orb-rim) 97%, transparent 100%),
+    /* The pearl sphere at the bottom right. */
+    radial-gradient(circle min(64vw, 300px) at calc(100% + min(12vw, 50px)) calc(100% - 90px),
+      var(--ds-color-pearl-hi) 0%, var(--ds-color-pearl-body) 60%, var(--ds-color-pearl-edge) 94%, transparent 100%),
+    /* The violet glow along the bottom. */
+    radial-gradient(ellipse 55% 12% at 62% 101%, var(--ds-color-glow-violet) 0%, transparent 100%),
+    linear-gradient(180deg, var(--ds-color-scene-top) 0%, var(--ds-color-scene-upper) 30%, var(--ds-color-scene-mid) 58%, var(--ds-color-scene-low) 80%, var(--ds-color-scene-bottom) 100%);
+}
+/* The live stippled scene (StippleBackground). It covers body::before once WebGL runs. */
+.stipple-bg { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+
+/* The frosted panel the whole app sits in, like the phone in the reference. */
+.glass-panel {
+  background: var(--ds-color-panel);
+  -webkit-backdrop-filter: blur(40px) saturate(110%);
+  backdrop-filter: blur(40px) saturate(110%);
+  border-radius: 36px;
+  box-shadow:
+    inset 0 0 24px var(--ds-color-glass-glow),
+    inset 0 1px 4px var(--ds-color-glass-glow-top),
+    0 30px 60px -30px var(--ds-color-glass-shadow);
+}
+
+/*
+ * Frosted glass: no outline. The edge is a soft light just inside it, brighter along the
+ * top, with a soft shadow below.
+ */
+/* A round frosted icon button, like the reference's top-right controls. */
+.glass-button {
+  background: var(--ds-color-surface-card);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow:
+    inset 0 0 12px var(--ds-color-glass-glow),
+    inset 0 1px 2px var(--ds-color-glass-glow-top),
+    0 10px 24px -14px var(--ds-color-glass-shadow);
+}
+.glass-button:hover, .glass-button[aria-current='page'] { background: var(--ds-color-surface-hover); }
+
+/* The settings button copies the reference's round button: pink into violet, a faint light
+   rim, a soft lilac halo. In dark mode it falls back to the blush tint of the credit icons. */
+.gem-button {
+  background: linear-gradient(170deg, var(--ds-color-gear-start) 0%, var(--ds-color-gear-mid) 55%, var(--ds-color-gear-end) 100%);
+  color: var(--ds-color-on-gear);
+  box-shadow:
+    inset 0 0 0 1.5px var(--ds-color-gear-rim),
+    inset 0 2px 4px var(--ds-color-gear-rim),
+    0 0 0 5px color-mix(in oklab, var(--ds-color-gear-glow) 25%, transparent),
+    0 8px 22px -6px var(--ds-color-gear-glow);
+}
+.gem-button:hover { filter: brightness(1.05); }
+/* In dark mode the gear is a plain gray icon like the sync button; the gradient is light only. */
+.dark .gem-button { background: none; box-shadow: none; color: var(--ds-color-text-secondary); }
+
+.glass {
+  background: var(--ds-color-surface-card);
+  -webkit-backdrop-filter: blur(26px);
+  backdrop-filter: blur(26px);
+  box-shadow:
+    inset 0 0 18px var(--ds-color-glass-glow),
+    inset 0 1px 3px var(--ds-color-glass-glow-top),
+    0 16px 36px -26px var(--ds-color-glass-shadow);
+}
+
+/*
+ * A list of tiles: each row is its own small glass card with an icon square, like the
+ * room cards in the reference. Rows still open a Sheet; tiles carry no buttons.
+ */
+.ds-tiles > [role='listitem'], .glass-tile {
+  border-radius: var(--ds-radius-lg);
+  padding: 12px 14px;
+  /* Bright glass at the top left, orchid pooling at the bottom right. */
+  background: linear-gradient(125deg, var(--ds-color-tile-start) 0%, var(--ds-color-tile-mid) 55%, var(--ds-color-tile-end) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  box-shadow:
+    inset 0 0 14px var(--ds-color-glass-glow),
+    inset 0 1px 2px var(--ds-color-glass-glow-top),
+    0 12px 26px -20px var(--ds-color-glass-shadow);
+  transition: transform 300ms cubic-bezier(0.34, 1.35, 0.64, 1), box-shadow 300ms ease;
+}
+.ds-tiles > [role='listitem']:hover, .glass-tile:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 14px var(--ds-color-glass-glow),
+    inset 0 1px 2px var(--ds-color-glass-glow-top),
+    0 18px 32px -18px var(--ds-color-glass-shadow);
+}
+/* The credit icon: a berry line icon on a soft blush square. No outline or glow, so the
+   icons label a credit without outshining the amounts or the accent. */
+.ds-tiles [data-leading], .gem-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: linear-gradient(140deg, var(--ds-color-icon-start), var(--ds-color-icon-end));
+  box-shadow: inset 0 0 8px var(--ds-color-glass-glow), 0 4px 10px -6px var(--ds-color-icon-shadow);
+  color: var(--ds-color-icon-ink);
+}
+.ds-tiles [data-leading] svg, .gem-icon svg { width: 19px; height: 19px; stroke-width: 1.8; }
+
+/* A finished credit: the tile goes quiet (flat, more see-through, no lift) and its icon
+   square shows a check instead of the credit's icon, so done and outstanding differ at a glance. */
+.ds-tiles > [data-done] {
+  background: color-mix(in oklab, var(--ds-color-tile-start) 45%, transparent);
+  box-shadow: inset 0 0 0 1px var(--ds-color-glass-glow);
+}
+.ds-tiles > [data-done]:hover { transform: none; box-shadow: inset 0 0 0 1px var(--ds-color-glass-glow); }
+/* The check keeps the soft-tinted square every credit icon uses: berry on blush. */
+.ds-tiles > [data-done] [data-leading] svg { stroke-width: 2.6; }
+
+/* A warning chip: the light-mode gear's pink to lilac, with white text. */
+.chip-gem {
+  background: linear-gradient(120deg, var(--ds-color-chip-start), var(--ds-color-chip-end));
+  color: var(--ds-color-on-chip);
+  font-weight: 600;
+}
+
+/* The one filled button: the light-mode gear's pink to lilac, with white text
+   (below AA contrast by choice; see on-gem). */
+.btn-gem {
+  background: linear-gradient(120deg, var(--ds-color-gem-start), var(--ds-color-gem-end));
+  color: var(--ds-color-on-gem);
+}
+.btn-gem:hover { filter: brightness(1.05); }
+
+/* Sheets, dialogs and menus are frosted glass, tinted toward the wash. */
+.glass-sheet {
+  background: linear-gradient(170deg, var(--ds-color-sheet-top), var(--ds-color-sheet-bottom));
+  -webkit-backdrop-filter: blur(40px) saturate(140%);
+  backdrop-filter: blur(40px) saturate(140%);
+  box-shadow:
+    inset 0 0 24px var(--ds-color-glass-glow),
+    0 30px 60px -30px var(--ds-color-glass-shadow);
+}
+
+/* Switch on: the same pink to lilac as a filled button. */
+.switch-gem[data-state='checked'] { background: linear-gradient(120deg, var(--ds-color-gem-start), var(--ds-color-gem-end)); }
+
+/* Progress in the reference dial's lilac to lavender. */
+.fill-glow { background: linear-gradient(90deg, var(--ds-color-ring-start), var(--ds-color-ring-mid), var(--ds-color-ring-end)); }
+
+/* The fee ring's full size; the summary card shrinks it toward 40px as it folds. */
+.hero-glass { --ring-full: 132px; }
+@media (max-width: 520px) { .hero-glass { --ring-full: 88px; } }
+
+.hero-ring-glow { filter: drop-shadow(0 0 6px color-mix(in oklab, var(--ds-color-success-fill) 60%, transparent)); }
+
+/* A check that draws itself, for a credit that was just used. */
+.check-draw path, .check-draw polyline, .check-draw circle {
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  animation: check-draw 600ms cubic-bezier(.2, 0, 0, 1) forwards;
+}
+.check-draw circle { animation-delay: 0ms; }
+.check-draw path { animation-delay: 220ms; }
+@keyframes check-draw { to { stroke-dashoffset: 0; } }
+.row-arrive { animation: row-arrive 700ms cubic-bezier(.2, 0, 0, 1); }
+@keyframes row-arrive {
+  0% { background-color: color-mix(in oklab, var(--ds-color-success-container) 100%, transparent); }
+  100% { background-color: transparent; }
+}
+

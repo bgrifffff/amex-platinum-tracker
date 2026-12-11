@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { ArrowLeft, Moon, RefreshCw, Settings as SettingsIcon, Sun } from 'lucide-react'
+import { ArrowLeft, ChevronDown, RefreshCw, Settings as SettingsIcon, Sparkles } from 'lucide-react'
 import {
-  Banner, BannerRow, Button, Chip, List, Meter, SectionHeader,
+  Banner, BannerRow, Button, Chip, List, SectionHeader,
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Snackbar, StatTile,
   StatTiles, Surface, ThemeProvider,
 } from '@/design-system'
 import { DateField } from './components/DateField'
+import { SummaryHero } from './components/SummaryHero'
+import { StippleBackground } from './components/StippleBackground'
 import { CADENCE_NOUN, CreditRow, daysPhrase, deadlineTone } from './components/BenefitCard'
 import { YearGrid } from './components/YearGrid'
 import { Settings } from './components/Settings'
@@ -56,7 +58,7 @@ function useAppearance() {
     })
   }, [appearance])
 
-  return { appearance, toggle: () => setAppearance((a) => (a === 'dark' ? 'light' : 'dark')) }
+  return { appearance, setAppearance }
 }
 
 /**
@@ -102,7 +104,7 @@ function syncedAgo(iso: string | null, now: Date): string {
 
 export default function App() {
   const t = useTracker()
-  const { appearance, toggle } = useAppearance()
+  const { appearance, setAppearance } = useAppearance()
   const [tab, setTabState] = useState<Tab>('now')
   const lastView = useRef<'now' | 'year'>('now')
   const setTab = (next: Tab) => {
@@ -228,16 +230,7 @@ export default function App() {
   const openNow = openRows.reduce((sum, r) => sum + (r.amount - r.used), 0)
   const sortedOpen = [...openRows].sort((a, b) => a.left - b.left || b.amount - a.amount)
 
-  /** How much of the year's logged total Amex has actually paid back. */
-  const confirmed = useMemo(() => {
-    let sum = 0
-    for (const [, amount] of autoTotals) sum += amount
-    return Math.min(sum, nowTotals.used)
-  }, [autoTotals, nowTotals.used])
-
   const fee = t.state.annualFee
-  const feePct = Math.min(100, (nowTotals.used / Math.max(1, fee)) * 100)
-  const covered = nowTotals.used >= fee
 
   // A credit set aside for this period can't be spent anyway, so it doesn't need enrolling now.
   // A credit Amex has posted proves you're enrolled, even if you never marked it.
@@ -319,7 +312,8 @@ export default function App() {
 
   return (
     <ThemeProvider appearance={appearance}>
-      <main className="mx-auto max-w-[840px] px-4 pt-4 pb-24 min-[640px]:px-6 min-[640px]:pt-6">
+      <StippleBackground />
+      <main className="glass-panel mx-auto mt-16 mb-10 w-[calc(100%-56px)] max-w-[840px] px-4 pt-5 pb-24 min-[640px]:mt-20 min-[640px]:mb-12 min-[640px]:px-7 min-[640px]:pt-7">
         <header className="mb-5 flex items-center justify-between gap-3">
           {tab === 'now' ? (
             <div className="min-w-0">
@@ -347,22 +341,18 @@ export default function App() {
                 <span className="max-[600px]:hidden">{syncedAgo(bridge.status?.lastSyncedAt ?? null, now)}</span>
               </Button>
             )}
-            <Button variant="text" tone="neutral" size="icon" onClick={toggle}
-              aria-label={appearance === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
-              {appearance === 'dark' ? <Sun /> : <Moon />}
-            </Button>
+            {/* The full-year view is hidden until it's redesigned. Its code below still works:
+                bring back a button that calls setTab('year') to show it again. */}
             {/* Always rendered, so the header buttons don't shift when Settings opens. */}
             {(
-              <Button variant={tab === 'settings' ? 'tonal' : 'text'} tone="neutral" size="icon" className="relative"
+              <Button variant="text" tone="neutral" size="icon"
+                className="gem-button group relative rounded-full"
                 aria-current={tab === 'settings' ? 'page' : undefined}
                 onClick={() => { if (tab !== 'settings') setTab('settings') }}
                 aria-label={match.unclaimed.length > 0
                   ? `Settings, ${match.unclaimed.length} ${match.unclaimed.length === 1 ? 'credit' : 'credits'} to sort`
                   : 'Settings'}>
-                <SettingsIcon />
-                {match.unclaimed.length > 0 && (
-                  <span aria-hidden className="absolute top-2 right-2 size-2 rounded-full bg-primary" />
-                )}
+                <SettingsIcon className="transition-transform duration-500 ease-[cubic-bezier(0.34,1.35,0.64,1)] group-hover:rotate-90 group-aria-[current=page]:rotate-90" />
               </Button>
             )}
           </div>
@@ -370,38 +360,13 @@ export default function App() {
 
           {tab === 'now' && (
             <div className="flex flex-col gap-8">
-              <Surface variant="hero" as="section" aria-label="Summary">
-                <div className="text-body font-medium">Left to use right now</div>
-                <div className="num mt-1 mb-0.5 text-display font-medium tracking-[-0.02em]">{fmtMoney(openNow)}</div>
-                <div className="text-body text-text-secondary">
-                  {sortedOpen.length === 0
-                    ? 'Every credit is used or skipped.'
-                    : `${sortedOpen.length} ${sortedOpen.length === 1 ? 'credit is' : 'credits are'} available, and the first closes ${shortDate(sortedOpen[0].period.end)}.`}
-                </div>
-
-                <div className="mt-5 border-t border-on-primary-container/15 pt-4">
-                  <div className="mb-2.5 flex items-baseline justify-between gap-3 text-body">
-                    <span className="num">{fmtMoney(nowTotals.used)} of your {fmtMoney(fee)} fee earned back</span>
-                    <span className="num font-medium whitespace-nowrap">
-                      {covered ? `Fee covered with ${fmtMoney(nowTotals.used - fee)} to spare` : `${fmtMoney(fee - nowTotals.used)} to go`}
-                    </span>
-                  </div>
-                  <Meter value={nowTotals.used} max={fee} onHero
-                    label={`${Math.round(feePct)} percent of the annual fee earned back`} />
-                  {nowTotals.used > 0 && (
-                    <div className="mt-2 text-body-sm text-text-secondary">
-                      {confirmed >= nowTotals.used
-                        ? 'All of it is confirmed by a posted credit.'
-                        : confirmed > 0
-                          ? `${fmtMoney(confirmed)} is confirmed by a posted credit, and you logged the other ${fmtMoney(nowTotals.used - confirmed)}.`
-                          : 'You logged all of it, and no posted credit confirms it yet.'}
-                    </div>
-                  )}
-                </div>
-                <Button variant="text" className="mt-3 -ml-3" onClick={() => setTab('year')}>
-                  See the full year
-                </Button>
-              </Surface>
+              <SummaryHero
+                openNow={openNow}
+                openCount={sortedOpen.length}
+                firstCloses={sortedOpen[0] ? shortDate(sortedOpen[0].period.end) : undefined}
+                used={nowTotals.used}
+                fee={fee}
+              />
 
               {!t.state.cardOpened && (
                 <Surface as="section" aria-labelledby="setup-title">
@@ -500,26 +465,21 @@ export default function App() {
                       <section key={g.end.getTime()}>
                         <div className={groupHead}>
                           <h3 className={groupTitle}>Closes {shortDate(g.end)}</h3>
-                          <span className="flex items-center gap-2">
-                            <span className="num text-body-sm text-text-secondary">
-                              {fmtMoney(g.rows.reduce((s, r) => s + r.amount - r.used, 0))} available
-                            </span>
-                            <Chip tone={deadlineTone(g.left)}>{daysPhrase(g.left)}</Chip>
-                          </span>
+                          <Chip tone={deadlineTone(g.left)}>{daysPhrase(g.left)}</Chip>
                         </div>
-                        <Surface compact><List>{g.rows.map((r) => card(r))}</List></Surface>
+                        <List tiles>{g.rows.map((r) => card(r))}</List>
                       </section>
                     ))}
                     {doneRows.length > 0 && (
                       <section>
                         <div className={groupHead}><h3 className={groupTitle}>Used this period</h3></div>
-                        <Surface compact><List>{doneRows.map((r) => card(r))}</List></Surface>
+                        <List tiles>{doneRows.map((r) => card(r))}</List>
                       </section>
                     )}
                     {skippedRows.length > 0 && (
                       <section>
                         <div className={groupHead}><h3 className={groupTitle}>Skipped</h3></div>
-                        <Surface compact><List>{skippedRows.map((r) => card(r))}</List></Surface>
+                        <List tiles>{skippedRows.map((r) => card(r))}</List>
                       </section>
                     )}
                   </div>
@@ -533,7 +493,7 @@ export default function App() {
                             {fmtMoney((byCategory.get(category) ?? []).reduce((s, r) => s + annualValue(r.benefit), 0))} a year
                           </span>
                         </div>
-                        <Surface compact><List>{(byCategory.get(category) ?? []).map((r) => card(r, true))}</List></Surface>
+                        <List tiles>{(byCategory.get(category) ?? []).map((r) => card(r, true))}</List>
                       </section>
                     ))}
                   </div>
@@ -616,6 +576,8 @@ export default function App() {
                 setOneOffYear={t.setOneOffYear}
                 clearYear={(y) => act(`Cleared what you logged in ${y}`, () => t.clearYear(y))}
                 importState={(s) => act('Restored your backup', () => t.importState(s))}
+                appearance={appearance}
+                setAppearance={setAppearance}
                 onEdited={(message, before) => notify(message, undoWith(message, before))}
               />
               <section aria-labelledby="sec-connection">
@@ -636,30 +598,30 @@ export default function App() {
                   forget={bridge.forget}
                 />
               </section>
+              <details className="glass-tile group text-body text-text-secondary">
+                <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg text-text outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                  <span aria-hidden className="gem-icon"><Sparkles /></span>
+                  <span className="flex-1 font-medium">How this app decides a credit is used</span>
+                  <ChevronDown aria-hidden className="size-5 shrink-0 text-text-secondary transition-transform duration-300 group-open:rotate-180" />
+                </summary>
+                <div className="mt-3 flex flex-col gap-3 pl-[52px] [&_p]:m-0">
+                  <p>
+                    A credit counts as used in one of two ways. When you log it yourself, that only records
+                    that you spent the money. When it says &ldquo;Credit posted,&rdquo; Plaid found the credit
+                    on your statement, which means Amex actually paid you back. If both exist, the larger
+                    amount wins, so treat anything without &ldquo;Credit posted&rdquo; as unconfirmed.
+                  </p>
+                  <p>
+                    Amounts come from public 2026 write-ups rather than from American Express, and some sources
+                    disagreed, so check any amount that looks wrong against your own statement and correct it
+                    in Settings. Enrollment is the one thing only you can confirm, so mark each credit
+                    once you&rsquo;ve enrolled in the Amex app.
+                  </p>
+                </div>
+              </details>
             </div>
           )}
 
-        <details className="group mt-10 rounded-lg bg-surface-low px-5 py-1 text-body text-text-secondary dark:bg-surface-mid">
-          <summary className="flex cursor-pointer list-none justify-between py-3 font-medium text-text [&::-webkit-details-marker]:hidden">
-            How this app decides a credit is used
-            <span aria-hidden className="text-[18px] leading-5 group-open:hidden">+</span>
-            <span aria-hidden className="hidden text-[18px] leading-5 group-open:inline">&minus;</span>
-          </summary>
-          <div className="space-y-3 pb-3 [&_p]:m-0">
-            <p>
-              A credit counts as used in one of two ways. When you log it yourself, that only records
-              that you spent the money. When it says &ldquo;Credit posted,&rdquo; Plaid found the credit
-              on your statement, which means Amex actually paid you back. If both exist, the larger
-              amount wins, so treat anything without &ldquo;Credit posted&rdquo; as unconfirmed.
-            </p>
-            <p>
-              Amounts come from public 2026 write-ups rather than from American Express, and some sources
-              disagreed. Anything marked &ldquo;Check amount&rdquo; in Settings is a best guess until you check
-              your own statement. Enrollment is the one thing only you can confirm, so mark each credit
-              once you&rsquo;ve enrolled in the Amex app.
-            </p>
-          </div>
-        </details>
       </main>
 
       {/* Always mounted, so screen readers hear each new message instead of a region that

@@ -9,10 +9,15 @@ export interface MeterProps {
   size?: 'small' | 'medium'
   /** Set when the meter sits on the hero's blue container, so the track stays visible. */
   onHero?: boolean
+  /**
+   * `goal` (default) fills lilac to lavender and turns green when met: the fee, a total.
+   * `used` is always lilac to lavender, for money already used from a credit.
+   */
+  tone?: 'goal' | 'used'
 }
 
-/** Progress toward a goal. Fills in the brand blue and turns green once the goal is met. */
-export function Meter({ value, max, label, size = 'medium', onHero }: MeterProps) {
+/** Progress toward a goal. Fills lilac to lavender and turns green once the goal is met. */
+export function Meter({ value, max, label, size = 'medium', onHero, tone = 'goal' }: MeterProps) {
   const pct = Math.max(0, Math.min(100, (value / Math.max(1, max)) * 100))
   const a11y = label
     ? { role: 'progressbar', 'aria-valuenow': Math.round(pct), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': label }
@@ -29,7 +34,7 @@ export function Meter({ value, max, label, size = 'medium', onHero }: MeterProps
       <span
         className={cn(
           'block h-full rounded-full transition-[width] duration-300 ease-standard',
-          value >= max ? 'bg-success-fill' : 'bg-brand',
+          tone === 'used' ? 'fill-glow' : value >= max ? 'bg-success-fill' : 'fill-glow',
           value > 0 && (size === 'small' ? 'min-w-1.5' : 'min-w-3'),
         )}
         style={{ width: `${pct}%` }}

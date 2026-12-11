@@ -16,6 +16,8 @@ export const InProgress: Story = {}
 export const Empty: Story = { args: { value: 0 } }
 export const Complete: Story = { args: { value: 1020, label: 'Annual fee covered' } }
 export const Small: Story = { args: { size: 'small', label: '' } }
+/** Under a credit row: how much of the credit is used, always green. */
+export const Used: Story = { args: { size: 'small', value: 50, max: 100, label: '', tone: 'used' } }
 export const OnHero: Story = {
   args: { onHero: true },
   render: (args) => <Surface variant="hero"><Meter {...args} /></Surface>,

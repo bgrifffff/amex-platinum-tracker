@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Check, CheckCircle2, Circle, CircleDot, Clock, MinusCircle } from 'lucide-react'
 import {
-  Button, Chip, Field, InputWithPrefix, List, ListRow, Sheet, Switch, type ChipTone,
+  Activity, BedDouble, Car, Check, Dumbbell, Gift, IdCard, Plane, ScanFace, Shirt, ShoppingBag, ShoppingCart,
+  Ticket, Tv, UtensilsCrossed, type LucideIcon,
+} from 'lucide-react'
+import {
+  Button, Chip, Field, InputWithPrefix, List, ListRow, Meter, Sheet, Switch, type ChipTone,
 } from '@/design-system'
 import { CADENCE_LABEL, fmtMoney, type PeriodRef } from '../periods'
 import type { LiveBenefit } from '../store'
@@ -19,6 +22,38 @@ export const AT_RISK_DAYS = 45
 
 export type Status = 'done' | 'partial' | 'critical' | 'urgent' | 'open'
 
+/**
+ * Credits that are one charge, not an amount you work toward: a subscription that
+ * renews in full each month, or a single purchase. A bar adds nothing for these.
+ */
+const NO_PROGRESS = new Set(['oura', 'digital-entertainment'])
+
+/**
+ * What each credit is for, shown in the icon square at the start of its tile. The icon
+ * names the credit; its state is in the words beside it and the section it sits in.
+ */
+const CREDIT_ICON: Record<string, LucideIcon> = {
+  hotel: BedDouble,
+  airline: Plane,
+  resy: UtensilsCrossed,
+  lululemon: Shirt,
+  'digital-entertainment': Tv,
+  'uber-cash': Car,
+  'uber-one': Ticket,
+  clear: ScanFace,
+  equinox: Dumbbell,
+  oura: Activity,
+  'walmart-plus': ShoppingCart,
+  saks: ShoppingBag,
+  'global-entry': IdCard,
+}
+
+/**
+ * Credits you just finished logging. The row remounts in the "Used" section, so the
+ * celebration can't live in its state; it reads this once on mount.
+ */
+const justFinished = new Map<string, number>()
+
 export function statusOf(amount: number, used: number, daysLeft: number): Status {
   if (used >= amount) return 'done'
   if (daysLeft <= CRITICAL_DAYS) return 'critical'
@@ -35,9 +70,8 @@ export function daysPhrase(daysLeft: number): string {
 
 /** Chip tone for a deadline: neutral when distant, blue within a month, red within a week. */
 export function deadlineTone(daysLeft: number): ChipTone {
-  if (daysLeft <= CRITICAL_DAYS) return 'error'
-  if (daysLeft <= URGENT_DAYS) return 'primary'
-  return 'neutral'
+  // Only the last week gets color; any other deadline is a plain fact in the body grey.
+  return daysLeft <= CRITICAL_DAYS ? 'error' : 'neutral'
 }
 
 export const CADENCE_NOUN: Record<string, string> = {
@@ -83,6 +117,18 @@ export function CreditRow({
 
   const status = statusOf(amount, used, daysLeft)
   const done = status === 'done'
+  // Flash the tile once if this credit was finished in the last couple of seconds.
+  // Checked on mount and whenever `done` flips, since the row may move sections or stay put.
+  const [celebrate, setCelebrate] = useState(false)
+  useEffect(() => {
+    const t = justFinished.get(benefit.id)
+    if (done && t && Date.now() - t < 2500) {
+      justFinished.delete(benefit.id)
+      setCelebrate(true)
+      const id = setTimeout(() => setCelebrate(false), 1200)
+      return () => clearTimeout(id)
+    }
+  }, [done, benefit.id])
   const remaining = Math.max(0, amount - used)
   // A posted credit is proof. A tick of your own only records that you spent the money.
   // Only a credit Amex has paid in full counts as confirmed; a partial one still has money left.
@@ -100,16 +146,12 @@ export function CreditRow({
 
   function logDraft() {
     if (!valid) return
+    if (after >= amount && used < amount) justFinished.set(benefit.id, Date.now())
     onSetUsed(after)
     setOpen(false)
   }
 
-  const stateIcon = skipped ? <MinusCircle className="text-text-secondary" />
-    : confirmed ? <CheckCircle2 className="text-success" />
-    : done ? <Check className="text-success" />
-    : awaiting ? <Clock className="text-text-secondary" />
-    : used > 0 ? <CircleDot className="text-success" />
-    : <Circle className="text-outline" />
+  const CreditIcon = CREDIT_ICON[benefit.id] ?? Gift
 
   const stateLabel = skipped ? 'Skipped'
     : confirmed ? 'Amex posted this credit'
@@ -119,9 +161,13 @@ export function CreditRow({
     : used > 0 ? `${fmtMoney(used)} of ${fmtMoney(amount)} logged`
     : 'Not used yet'
 
-  const statusChip = skipped ? <Chip>Skipped</Chip>
-    : confirmed ? <Chip tone="success" icon={<Check />}>Credit posted</Chip>
-    : done ? <Chip tone="success">Logged by you</Chip>
+  // A finished credit already says so with its check and its section, so its state is
+  // plain text, not a chip. Chips are for what still needs attention.
+  const doneText = confirmed ? 'credit posted' : done ? 'logged by you' : null
+
+  // A skipped credit sits under a “Skipped” heading and is dimmed, so a chip would say it twice.
+  const statusChip = skipped ? null
+    : doneText ? null
     : awaiting ? <Chip>Waiting for the credit</Chip>
     : showDeadline ? <Chip tone={deadlineTone(daysLeft)}>{daysPhrase(daysLeft)}</Chip>
     : null
@@ -129,9 +175,15 @@ export function CreditRow({
   return (
     <>
       <ListRow
-        leading={stateIcon}
+        leading={done && !skipped ? <Check /> : <CreditIcon />}
         title={benefit.name}
         muted={skipped}
+        done={done && !skipped}
+        arrived={celebrate}
+        // The amount and state are already in the row's text and accessible name.
+        // Only a partly used credit gets a bar: a full one is done and an empty one has
+        // nothing to show, and a bar on every row made the list read as stripes.
+        progress={skipped || done || used <= 0 || NO_PROGRESS.has(benefit.id) ? undefined : <Meter size="small" tone="used" value={used} max={amount} label="" />}
         actionLabel={`${benefit.name}. ${stateLabel}. Open to log spending`}
         onClick={(el) => { setOpener(el); setOpen(true) }}
         subtitle={
@@ -139,6 +191,7 @@ export function CreditRow({
             <span>
               {CADENCE_LABEL[benefit.cadence]}, {period.label}
               {showDeadline && !done && !skipped ? `, use by ${deadline}` : ''}
+              {doneText ? `, ${doneText}` : ''}
             </span>
             {showDeadline ? statusChip : (confirmed || done || skipped || awaiting ? statusChip : null)}
             {/* The banner above this list already says which credits need enrolling.
@@ -147,10 +200,12 @@ export function CreditRow({
           </>
         }
         meta={
-          <span className={`num text-body font-medium whitespace-nowrap ${done ? 'text-success' : ''}`}>
-            {used > 0 && !done
-              ? <>{fmtMoney(used)}<span className="font-normal text-text-secondary"> of {fmtMoney(amount)}</span></>
-              : fmtMoney(amount)}
+          // Every row says what its amount is: money still to use, or money already used.
+          <span className={`num flex flex-col items-end whitespace-nowrap ${skipped ? 'text-text-secondary' : ''}`}>
+            <span className="text-body font-medium">{fmtMoney(done || skipped ? amount : remaining)}</span>
+            <span className="text-label text-text-secondary">
+              {skipped ? 'skipped' : done ? 'used' : used > 0 ? `left of ${fmtMoney(amount)}` : 'left'}
+            </span>
           </span>
         }
       />
@@ -165,8 +220,8 @@ export function CreditRow({
             {CADENCE_LABEL[benefit.cadence]}, {period.label}. {done
               ? `All ${fmtMoney(amount)} is logged.`
               : used > 0
-                ? `${fmtMoney(used)} of ${fmtMoney(amount)} logged, use the rest by ${deadline}.`
-                : `Up to ${fmtMoney(amount)} counts, use it by ${deadline}.`}
+                ? `${fmtMoney(used)} of ${fmtMoney(amount)} logged. Use the rest by ${deadline}.`
+                : `Up to ${fmtMoney(amount)} counts. Use it by ${deadline}.`}
           </>
         }
         secondaryAction={used > 0 && !confirmed
@@ -207,7 +262,7 @@ export function CreditRow({
             <ListRow
               asLabel
               title="Enrolled in the Amex app"
-              subtitle={benefit.enrolled ? undefined : 'Amex pays nothing until you enroll'}
+              subtitle={benefit.enrolled ? undefined : 'Amex pays nothing until you enroll.'}
               trailing={
                 <Switch
                   checked={benefit.enrolled}
@@ -219,19 +274,19 @@ export function CreditRow({
           )}
           <ListRow
             asLabel
-            title={`Can't use this ${noun}`}
-            subtitle="Keeps it out of your totals instead of counting it as missed"
+            title={`Can’t use this ${noun}`}
+            subtitle="Keeps it out of your totals instead of counting it as missed."
             trailing={
               <Switch
                 checked={Boolean(skipped)}
                 onCheckedChange={onSetSkipped}
-                aria-label={`Can't use ${benefit.name} this ${noun}`}
+                aria-label={`Can’t use ${benefit.name} this ${noun}`}
               />
             }
           />
         </List>
 
-        <div className="mt-3 space-y-2 rounded-md bg-surface-low px-3.5 py-3 text-body-sm text-text-secondary dark:bg-surface-high [&_p]:m-0">
+        <div className="glass mt-3 flex flex-col gap-2 rounded-lg px-4 py-3 text-body-sm text-text-secondary [&_p]:m-0">
           <p>{benefit.note}</p>
           {benefit.confidence === 'check' && (
             <p>Sources disagreed on this amount, so check it against your statement and correct it in Settings if it&rsquo;s wrong.</p>

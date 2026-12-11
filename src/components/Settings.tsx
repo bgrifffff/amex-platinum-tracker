@@ -2,8 +2,10 @@ import { useRef, useState } from 'react'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogTitle, Button, Chip, Field, InputWithPrefix, Input, List, ListRow,
-  SectionHeader, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Sheet, Surface, Switch,
+  SectionHeader, SegmentedButton, SegmentedButtonItem, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Sheet, Surface, Switch,
 } from '@/design-system'
+import { Moon, Sun } from 'lucide-react'
 import { DateField } from './DateField'
 import { CADENCE_LABEL, fmtMoney, type Cadence } from '../periods'
 import { annualValue, type AppState, type LiveBenefit, type Override } from '../store'
@@ -33,6 +35,8 @@ interface Props {
   importState: (s: AppState) => void
   /** Show a snackbar whose Undo puts `before` back. */
   onEdited: (message: string, before: AppState) => void
+  appearance: 'light' | 'dark'
+  setAppearance: (a: 'light' | 'dark') => void
 }
 
 function Section({ title, intro, children }: { title: string; intro?: React.ReactNode; children: React.ReactNode }) {
@@ -58,6 +62,7 @@ function parseAmount(draft: string): number | null {
 export function Settings({
   state, benefits, oneOffs, year, today,
   setAnnualFee, setCardOpened, setOverride, resetOverride, setOneOffYear, clearYear, importState, onEdited,
+  appearance, setAppearance,
 }: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
   const opener = useRef<HTMLElement | null>(null)
@@ -173,9 +178,18 @@ export function Settings({
 
   return (
     <div className="flex flex-col gap-8">
+      <section aria-labelledby="sec-appearance">
+        <SectionHeader title="Appearance" id="sec-appearance" />
+        <SegmentedButton value={appearance} onValueChange={(v) => setAppearance(v as 'light' | 'dark')}
+          aria-labelledby="sec-appearance" className="w-full max-w-[320px]">
+          <SegmentedButtonItem value="light" className="gap-2"><Sun className="size-4" />Light</SegmentedButtonItem>
+          <SegmentedButtonItem value="dark" className="gap-2"><Moon className="size-4" />Dark</SegmentedButtonItem>
+        </SegmentedButton>
+      </section>
+
       <Section
         title="Your card"
-        intro="Your opening date decides which periods were ever yours, so credits that closed before it aren't counted against you. The fee is what your credits are measured against."
+        intro="Your opening date decides which periods were ever yours, so credits that closed before it aren’t counted against you. The fee is what your credits are measured against."
       >
         <div className="mt-4 flex flex-wrap gap-4">
           <Field label="Card opened" htmlFor="card-opened">
@@ -221,9 +235,7 @@ export function Settings({
               actionLabel={`Edit ${b.name}`}
               onClick={(el) => openBenefit(b, el)}
               subtitle={<>
-                <span>{fmtMoney(b.amount)} {PER[b.cadence]}</span>
-                {!b.enabled && <Chip>Off</Chip>}
-                {b.confidence === 'check' && b.enabled && <Chip tone="warning">Check amount</Chip>}
+                <span>{fmtMoney(b.amount)} {PER[b.cadence]}{!b.enabled && ' · Off'}</span>
                 {b.edited && <Chip tone="primary">Edited</Chip>}
               </>}
             />
@@ -233,7 +245,7 @@ export function Settings({
 
       <Section
         title="Multi-year credits"
-        intro="These don't reset every year, so they don't count toward the annual fee. Tap one to record the year you last used it."
+        intro="These don’t reset every year, so they don’t count toward the annual fee. Tap one to record the year you last used it."
       >
         <List className="mt-3">
           {oneOffs.map((o) => {
@@ -278,7 +290,7 @@ export function Settings({
             }}
           />
           <Button variant="text" tone="danger" onClick={() => setConfirmClear(true)}>
-            Clear what I logged in {year}
+            Clear what you logged in {year}
           </Button>
         </div>
         {importError && <p className="m-0 mt-3 text-body-sm text-error" role="alert">{importError}</p>}

@@ -8,7 +8,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'Status labels. The tone carries meaning, so never pick one for looks. Deadline chips change tone by days left: neutral above 30, primary from 8 to 30, error at 7 or fewer. No exclamation marks.',
+        component: 'Status labels. The tone carries meaning, so never pick one for looks. Deadline chips change tone by days left: neutral above 7, error at 7 or fewer. No exclamation marks.',
       },
     },
   },

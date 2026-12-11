@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiet glass icons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Poppins,system-ui,sans-serif;color:#37325c;min-height:100vh;
+background:
+ radial-gradient(circle 420px at calc(100% - 150px) -60px,#be86f8 0%,#ce8dfb 45%,#f0b0fb 82%,#ffd3ff 97%,transparent 100%),
+ radial-gradient(circle 300px at calc(100% + 50px) calc(100% - 90px),#faf0fb 0%,#ecd6fc 60%,#e3c1f3 94%,transparent 100%),
+ radial-gradient(ellipse 55% 12% at 62% 101%,#c493f9 0%,transparent 100%),
+ linear-gradient(180deg,#db86e2 0%,#e994ea 30%,#f3a1ef 58%,#f6a8f3 80%,#f29cf6 100%);
+ background-attachment:fixed; padding:40px 16px 60px}
+.wrap{max-width:1100px;margin:0 auto}
+.intro{max-width:720px;margin:0 auto 28px;background:rgba(255,255,255,.55);backdrop-filter:blur(20px);border-radius:20px;padding:18px 22px;font-size:14px;line-height:1.55;color:#57536f}
+.intro h1{margin:0 0 6px;font-size:20px;font-weight:500;color:#37325c}
+.intro ul{margin:8px 0 0;padding-left:18px}
+.stage{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;align-items:flex-start}
+.panel{width:400px;background:rgba(255,255,255,.3);backdrop-filter:blur(40px) saturate(110%);border-radius:36px;padding:22px 18px 26px;
+ box-shadow:inset 0 0 24px rgba(255,255,255,.7),inset 0 1px 4px rgba(255,255,255,.7),0 30px 60px -30px rgba(120,50,170,.45)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;margin:0 4px 18px}
+.head h2{margin:0;font-size:20px;font-weight:500}
+.head small{font-size:13px;color:#57536f}
+.glass{background:rgba(255,255,255,.2);backdrop-filter:blur(26px);box-shadow:inset 0 0 18px rgba(255,255,255,.7),inset 0 1px 3px rgba(255,255,255,.7),0 16px 36px -26px rgba(120,50,170,.45)}
+.hero{border-radius:24px;padding:20px;display:flex;gap:14px;align-items:center}
+.hero .l{flex:1;min-width:0}
+.hero .lbl{font-size:13px;font-weight:500}
+.hero .amt{font-size:40px;font-weight:300;letter-spacing:-.02em;line-height:1.1;margin-top:2px}
+.hero .fee{font-size:13px;color:#57536f}
+.hero .sub{font-size:13px;color:#57536f;margin-top:8px;line-height:1.45}
+.sect{display:flex;justify-content:space-between;align-items:center;margin:22px 4px 10px;font-size:15px;font-weight:500}
+.sort{font-size:12px;background:rgba(255,255,255,.45);border-radius:999px;padding:7px 12px;font-weight:500}
+.grp{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:500;margin:0 4px 8px}
+.grp span{font-weight:400;color:#57536f}
+.days{font-size:11px;font-weight:500;background:rgba(255,255,255,.45);color:#5a32b0;border-radius:999px;padding:3px 9px;margin-left:6px}
+.tiles{display:flex;flex-direction:column;gap:10px}
+.tile{display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 14px;
+ background:linear-gradient(125deg,rgba(255,255,255,.7) 0%,rgba(255,255,255,.3) 55%,rgba(192,132,250,.24) 100%);
+ backdrop-filter:blur(22px) saturate(140%);box-shadow:inset 0 0 14px rgba(255,255,255,.7),inset 0 1px 2px rgba(255,255,255,.7),0 12px 26px -20px rgba(120,50,170,.45)}
+.tile .t{flex:1;min-width:0}
+.tile .n{font-size:13.5px;font-weight:500}
+.tile .s{font-size:12px;color:#57536f;margin-top:1px}
+.tile .m{font-size:13px;color:#57536f;white-space:nowrap}
+.tile .m b{color:#37325c;font-weight:500}
+.tile .c{color:#57536f;display:flex}
+.bar{height:5px;border-radius:9px;background:rgba(255,255,255,.45);margin-top:8px;overflow:hidden;max-width:220px}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--accent-soft)}
+.sheet{margin-top:22px;border-radius:28px;padding:18px 18px 20px;background:linear-gradient(170deg,rgba(255,250,255,.84),rgba(248,218,251,.8));backdrop-filter:blur(40px) saturate(140%);
+ box-shadow:inset 0 0 24px rgba(255,255,255,.7),0 30px 60px -30px rgba(120,50,170,.45)}
+.sheet h3{margin:0;font-size:17px;font-weight:500}
+.sheet p{margin:4px 0 12px;font-size:12.5px;color:#57536f}
+.input{background:rgba(255,255,255,.45);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.actions{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.clear{color:#a3164a;font-size:13px;font-weight:500;padding:0 8px}
+.btn{border:0;border-radius:999px;padding:11px 20px;color:#fff;font:500 14px Poppins,sans-serif;background:var(--accent-strong);box-shadow:0 8px 20px -10px rgba(201,29,216,.55)}
+.cap{text-align:center;font-size:12px;color:#37325c;margin-top:10px;opacity:.85}
+/* one accent: the same pink-to-violet run everywhere color means something */
+:root{--accent-soft:linear-gradient(90deg,#e26fec,#c084fa,#a46fef);--accent-strong:linear-gradient(120deg,#c91dd8,#8d4aeb)}
+.ic{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#5a32b0;
+ background:rgba(255,255,255,.6);box-shadow:inset 0 0 10px rgba(255,255,255,.9),0 4px 10px -6px rgba(120,50,170,.35)}.gear{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#5a32b0;
+ background:rgba(255,255,255,.6);box-shadow:inset 0 0 10px rgba(255,255,255,.9),0 6px 14px -8px rgba(120,50,170,.45)}</style></head><body><div class="wrap">
+<div class="intro"><h1>Quiet glass icons</h1>Icons sit on frosted white glass in violet line art, with no outline or glow, the way the reference draws its icons. Strong color is reserved for one pink-to-violet accent, shared by the fee ring, the progress bar and the main button.<ul><li>Icons label a credit; they don’t compete with the amounts.</li><li>One accent family: ring, bar and button are the same pink-to-violet run.</li><li>Closest to the reference screen.</li></ul></div>
+<div class="stage"><div class="panel">
+<div class="head"><div><h2>Platinum Benefits</h2><small>Thursday, December 10</small></div><span class="gear"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span></div>
+<div class="glass hero"><div class="l"><div class="lbl">Earned back this year</div><div class="amt">$120</div><div class="fee">of your $895 fee</div>
+<div class="sub">$935 in credits is still available, and the first closes Dec 31.</div></div><svg width="96" height="96" viewBox="0 0 96 96" style="flex-shrink:0">
+<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e26fec"/><stop offset=".55" stop-color="#c084fa"/><stop offset="1" stop-color="#a46fef"/></linearGradient></defs>
+<circle cx="48" cy="48" r="34" fill="rgba(255,255,255,.45)"/>
+<circle cx="48" cy="48" r="43" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="9"/>
+<circle cx="48" cy="48" r="43" fill="none" stroke="url(#rg)" stroke-width="5" stroke-linecap="round" stroke-dasharray="270.2" stroke-dashoffset="235" transform="rotate(-90 48 48)"/>
+<circle cx="78.4" cy="17.6" r="5" fill="#fcfcfc" style="filter:drop-shadow(0 1px 3px rgba(120,50,170,.45))" transform="rotate(48 48 48) rotate(-48 48 48)"/>
+<text x="48" y="53" text-anchor="middle" font-family="Poppins, system-ui, sans-serif" font-weight="300" font-size="17" fill="#37325c">13%</text></svg></div>
+<div class="sect">Your credits <span class="sort">Sort by deadline</span></div>
+<div class="grp">Closes Dec 31 <span>$935 available<span class="days">21 days left</span></span></div>
+<div class="tiles"><div class="tile"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/></svg></span><div class="t"><div class="n">Hotel credit</div><div class="s">Every six months, Jul–Dec 2026</div><div class="bar"><i style="width:40%"></i></div></div><div class="m"><b>$120</b> of $300</div><span class="c"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div><div class="tile"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span><div class="t"><div class="n">Airline incidental fee credit</div><div class="s">Annual, 2026</div></div><div class="m"><b>$200</b></div><span class="c"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div><div class="tile"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><div class="t"><div class="n">Oura Ring credit</div><div class="s">Annual, 2026</div></div><div class="m"><b>$200</b></div><span class="c"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div><div class="tile"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg></span><div class="t"><div class="n">Uber One membership credit</div><div class="s">Annual, 2026</div></div><div class="m"><b>$120</b></div><span class="c"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div><div class="tile"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span><div class="t"><div class="n">Resy dining credit</div><div class="s">Quarterly, Q4 2026</div></div><div class="m"><b>$100</b></div><span class="c"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div></div>
+<div class="sheet"><h3>Hotel credit</h3><p>Every six months, Jul–Dec 2026. $120 of $300 logged. Use the rest by Dec 31.</p>
+<div class="input">$ 180</div><div class="actions"><span class="clear">Clear what you logged</span><button class="btn">Log $180 spent</button></div></div>
+</div></div></div></body></html>

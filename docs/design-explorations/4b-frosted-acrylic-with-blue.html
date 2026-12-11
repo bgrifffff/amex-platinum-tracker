@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frosted acrylic: Platinum Benefits design direction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font-body);background:#ececf1;color:#1b1b1f;padding:40px 32px 80px}
+.intro{max-width:1100px;margin:0 auto 28px}
+.intro h1{font-size:34px;font-family:var(--font-display);letter-spacing:-.02em;font-weight:600}
+.intro p{margin-top:8px;font-size:16px;line-height:1.5;color:#4a4a55;max-width:760px}
+.intro .tags{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.intro .tags span{font-size:12px;padding:5px 10px;border-radius:99px;background:#fff;border:1px solid #d9d9e3;color:#444}
+.cols{display:flex;gap:40px;justify-content:center;flex-wrap:wrap}
+.col{width:400px}
+.mode-label{font-size:13px;font-weight:600;color:#5a5a66;margin:0 0 10px 4px;text-transform:uppercase;letter-spacing:.08em}
+.mode-label.small{margin-top:22px}
+.frame{position:relative;overflow:hidden;border-radius:36px;box-shadow:0 30px 60px -20px rgba(20,20,40,.35);color:var(--text);background:var(--page);isolation:isolate}
+.frame .bg{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.screen{padding:22px 18px 26px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 2px}
+header h1{font-family:var(--font-display);font-size:22px;font-weight:600;letter-spacing:-.01em}
+header p{font-size:13px;color:var(--text-2);margin-top:2px}
+.icons{display:flex;gap:4px}
+.ib{width:34px;height:34px;display:grid;place-items:center;border-radius:99px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib svg{color:var(--text-2)}
+.switch{position:relative;display:flex;height:42px;padding:4px;border-radius:99px;background:var(--track)}
+.switch .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:99px;background:var(--thumb);box-shadow:var(--thumb-shadow)}
+.seg{position:relative;flex:1;display:grid;place-items:center;font-size:14px;font-weight:500;color:var(--text-2)}
+.seg.on{color:var(--text)}
+.hero{position:relative;border-radius:28px;padding:22px 20px 14px;overflow:hidden}
+.hero-top{display:flex;align-items:center;gap:14px}
+.hero-main{flex:1;min-width:0}
+.eyebrow{font-size:13px;font-weight:500}
+.big{font-family:var(--font-num);font-size:46px;line-height:1.08;letter-spacing:-.03em;font-weight:600;margin:4px 0 4px}
+.hero-sub{font-size:13px;line-height:1.4;color:var(--hero-text-2)}
+.ring{position:relative;flex-shrink:0}
+.ring svg{width:100%;height:100%}
+.ring .track{stroke:var(--ring-track)}
+.ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-label b{font-family:var(--font-num);font-size:24px;font-weight:600;letter-spacing:-.02em}
+.ring-label span{font-size:11px;color:var(--hero-text-2);margin-top:2px}
+.hero-fee{margin-top:18px;padding-top:14px;border-top:1px solid var(--hero-line)}
+.fee-line{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}
+.fee-line b{font-weight:600;white-space:nowrap}
+.note{font-size:12px;color:var(--hero-text-2);margin-top:4px}
+.link{display:inline-block;margin-top:12px;font-size:14px;font-weight:600;color:var(--link)}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:0 4px}
+.sec-head h2{font-family:var(--font-display);font-size:19px;font-weight:600;letter-spacing:-.01em}
+.sort{font-size:13px;padding:7px 12px;border-radius:99px;border:1px solid var(--line);color:var(--text)}
+.group-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;padding:4px 4px 0;color:var(--text)}
+.gh-right{display:flex;align-items:center;gap:8px;font-weight:400;color:var(--text-2)}
+.chip{font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:99px;background:var(--chip-bg);color:var(--chip-fg)}
+.list{border-radius:24px;padding:4px 12px;background:var(--card);border:1px solid var(--card-line);box-shadow:var(--card-shadow)}
+.row{display:flex;align-items:center;gap:11px;padding:12px 2px}
+.row+.row{border-top:1px solid var(--line)}
+.ic svg{width:21px;height:21px;display:block}
+.ic.open svg{color:var(--text-3)}
+.ic.part svg{color:var(--accent)} .ic.part .fill{fill:var(--accent);stroke:none}
+.ic.done svg{color:var(--done)}
+.rt{flex:1;min-width:0}
+.name{font-size:14px;font-weight:500}
+.sub{font-size:12px;color:var(--text-2);margin-top:2px}
+.bar{height:5px;border-radius:99px;background:var(--bar-track);margin-top:8px;overflow:hidden}
+.bar span{display:block;height:100%;border-radius:99px;background:var(--bar)}
+.amt{font-family:var(--font-num);font-size:14px;font-weight:600;white-space:nowrap}
+.amt .of{font-weight:400;color:var(--text-2)}
+.chev{width:18px;height:18px;color:var(--text-3)}
+.pill-frame{border-radius:28px;padding:22px 14px}
+.pill{position:relative;display:flex;align-items:center;gap:10px;height:60px;padding:0 10px 0 20px;border-radius:30px;overflow:hidden}
+.pill-amt{flex:1;display:flex;align-items:baseline;gap:6px}
+.big-s{font-family:var(--font-num);font-size:22px;font-weight:600;letter-spacing:-.02em}
+.pill-left{font-size:13px;color:var(--hero-text-2)}
+.pill-right{text-align:right;line-height:1.2}
+.pill-right b{display:block;font-size:13px;font-weight:600}
+.pill-right span{font-size:11px;color:var(--hero-text-2)}
+.ring .s1{stop-color:var(--r1)} .ring .s2{stop-color:var(--r2)} .ring .s3{stop-color:var(--r3)}
+
+:root{--font-body:'Plus Jakarta Sans',system-ui,sans-serif;--font-display:'Plus Jakarta Sans',sans-serif;--font-num:'Plus Jakarta Sans',sans-serif}
+.frame.light{--page:#dfd9f4;--text:#22124a;--text-2:#55467e;--text-3:#9c90c4;--hero-text-2:#4a3d73;--line:rgba(120,30,120,.1);
+ --track:rgba(255,255,255,.35);--thumb:linear-gradient(90deg,#d003f2,#7f26fe);--thumb-shadow:0 6px 18px -4px rgba(200,60,180,.55);
+ --card:rgba(255,255,255,.34);--card-line:rgba(255,255,255,.75);--card-shadow:0 18px 40px -18px rgba(150,40,160,.35);
+ --chip-bg:rgba(255,255,255,.55);--chip-fg:#4a1fc2;--accent:#5a2bd6;--done:#1f7fd9;--bar-track:rgba(120,30,120,.1);--bar:linear-gradient(90deg,#009cff,#7f26fe,#ff08b2);
+ --hero-line:rgba(120,30,120,.14);--link:#4a1fc2;--ring-track:rgba(120,30,120,.1);--r1:#009cff;--r2:#7f26fe;--r3:#ff08b2}
+.frame.dark{--page:#37115b;--text:#fff4fd;--text-2:#cbbcef;--text-3:#8577b8;--hero-text-2:#ddd2f7;--line:rgba(255,255,255,.09);
+ --track:rgba(255,255,255,.07);--thumb:linear-gradient(90deg,#f00bcb,#7f26fe);--thumb-shadow:0 0 22px rgba(255,95,200,.5);
+ --card:rgba(40,16,80,.45);--card-line:rgba(255,255,255,.16);--card-shadow:0 18px 40px -18px rgba(0,0,0,.6);
+ --chip-bg:rgba(10,247,251,.14);--chip-fg:#a0f4ff;--accent:#e166e1;--done:#62d5f3;--bar-track:rgba(255,255,255,.1);--bar:linear-gradient(90deg,#0af7fb,#7f26fe,#ff08b2);
+ --hero-line:rgba(255,255,255,.14);--link:#a0dbf7;--ring-track:rgba(255,255,255,.12);--r1:#0af7fb;--r2:#a066db;--r3:#ff08b2}
+.seg.on{color:#fff !important;font-weight:600}
+/* Glossy liquid shapes: each is a sphere with a highlight, a body and a dark edge. */
+.frame.light .bg{background:
+ radial-gradient(circle at 18% 12%,#ffffff 0,#ffc6ee 6%,#ff08b2 15%,#d003f2 21%,transparent 22%),
+ radial-gradient(circle at 112% 30%,#e6fbff 0,#a0dbf7 8%,#2ce4e2 15%,#009cff 22%,#1784ff 27%,transparent 28%),
+ radial-gradient(circle at -6% 62%,#e8f7ff 0,#62d5f3 8%,#0af7fb 13%,#6498e2 19%,transparent 25%),
+ radial-gradient(circle at 92% 86%,#ffffff 0,#dda0f5 8%,#a066db 14%,#7f26fe 20%,#3e22ff 25%,transparent 26%),
+ radial-gradient(circle at 40% 104%,#fff0fb 0,#e166e1 9%,#f00bcb 14%,transparent 20%),#dfd9f4}
+.frame.dark .bg{background:
+ radial-gradient(circle at 18% 12%,#ffd6f3 0,#ff08b2 7%,#d003f2 14%,#55189d 21%,transparent 22%),
+ radial-gradient(circle at 112% 30%,#c8f6ff 0,#2ce4e2 8%,#009cff 16%,#325aab 27%,transparent 28%),
+ radial-gradient(circle at -6% 62%,#bff9ff 0,#0af7fb 7%,#1784ff 15%,#232af6 21%,transparent 25%),
+ radial-gradient(circle at 92% 86%,#f2d9ff 0,#a066db 7%,#7f26fe 15%,#3e22ff 21%,#430e65 25%,transparent 26%),
+ radial-gradient(circle at 40% 104%,#ffb3ea 0,#ff08b2 9%,#9e359f 16%,transparent 20%),#37115b}
+/* Acrylic: frost blur, a light rim on the top and left edges, and fine frost grain. */
+.hero,.list,.switch,.pill{position:relative;backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%)}
+.frame.light .hero,.frame.light .pill{background:linear-gradient(150deg,rgba(255,255,255,.66),rgba(255,255,255,.26));
+ box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(200,120,210,.25),0 24px 48px -20px rgba(160,40,160,.4)}
+.frame.dark .hero,.frame.dark .pill{background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.03)),rgba(40,16,80,.38);
+ box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(255,255,255,.06),0 24px 48px -20px rgba(0,0,0,.7)}
+.frame.light .list{box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.9),0 18px 40px -18px rgba(150,40,160,.3)}
+.frame.dark .list{box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.22)}
+
+.frame.light .big,.frame.light .big-s{background:linear-gradient(90deg,#c003d8,#5a22e6 55%,#1f63d9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.frame.dark .big,.frame.dark .big-s{background:linear-gradient(90deg,#a0f4ff,#ffffff 45%,#ffb3ea);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big{font-weight:800;font-size:48px;letter-spacing:-.035em}
+.ring svg{filter:drop-shadow(0 0 8px rgba(127,38,254,.45))}
+.bar span{box-shadow:0 0 10px rgba(255,95,200,.55)}
+.ic.done svg,.ic.part svg{filter:drop-shadow(0 0 4px rgba(220,80,220,.45))}
+.chip{box-shadow:inset 1px 1px 0 rgba(255,255,255,.6)}
+.frame.dark .chip{box-shadow:inset 0 0 0 1px rgba(255,130,210,.3)}
+</style></head><body>
+<div class="intro"><h1>Frosted acrylic, with the reference blues</h1><p>Thick frosted glass slabs float over glossy liquid shapes in cyan, sky blue, violet, magenta and hot pink, sampled from your reference. Each panel has a bright rim where light catches its edge. The selected view, the fee ring and the progress bars glow in a pink to violet gradient. The fee ring and progress bars run cyan to violet to pink, like the reference player bar.</p><div class="tags"><span>Frosted acrylic</span><span>Liquid 3D shapes</span><span>Glowing gradients</span><span>Cyan, violet, hot pink</span><span>Reference colors</span></div></div>
+<div class="cols">
+<div class="col">
+  <div class="mode-label">Light mode</div>
+  <div class="frame light">
+    <div class="bg"></div>
+    <div class="screen">
+      <header>
+        <div><h1>Platinum Benefits</h1><p>Thursday, December 10</p></div>
+        <div class="icons"><span class="ib"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2M18 2v4h-4M6 22v-4h4"/></svg></span><span class="ib"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><span class="ib"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span></div>
+      </header>
+      <div class="switch"><span class="thumb"></span><span class="seg on">Current credits</span><span class="seg">Calendar</span></div>
+      <section class="hero">
+        <div class="hero-top">
+          <div class="hero-main">
+            <div class="eyebrow">Left to use right now</div>
+            <div class="big">$356.60</div>
+            <div class="hero-sub">4 credits are available, and the first closes Dec 31.</div>
+          </div>
+          <div class="ring" style="width:132px;height:132px"><svg viewBox="0 0 132 132"><defs><linearGradient id="glight" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" class="s1"/><stop offset="55%" class="s2"/><stop offset="100%" class="s3"/></linearGradient></defs><circle cx="66.0" cy="66.0" r="60.5" class="track" stroke-width="11" fill="none"/><circle cx="66.0" cy="66.0" r="60.5" stroke="url(#glight)" stroke-width="11" fill="none" stroke-linecap="round" stroke-dasharray="380.1" stroke-dashoffset="83.6" transform="rotate(-90 66.0 66.0)"/></svg><div class="ring-label"><b>78%</b><span>of the fee</span></div></div>
+        </div>
+        <div class="hero-fee">
+          <div class="fee-line"><span>$698.40 of your $895 fee earned back</span><b>$196.60 to go</b></div>
+          <div class="note">All of it is confirmed by a posted credit.</div>
+        </div>
+        <span class="link">See the full year</span>
+      </section>
+      <div class="sec-head"><h2>Your credits</h2><span class="sort">Sort by deadline</span></div>
+      <div class="group-head"><span>Closes Dec 31</span><span class="gh-right">$356.60 open <span class="chip">21 days left</span></span></div>
+      <div class="list"><div class="row"><span class="ic open"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></svg></span><div class="rt"><div class="name">Airline incidental fee credit</div><div class="sub">Annual, 2026</div></div><div class="amt">$200</div><svg viewBox="0 0 24 24" class="chev"><path d="M9.5 6l6 6-6 6"/></svg></div><div class="row"><span class="ic part"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" class="fill"/></svg></span><div class="rt"><div class="name">Uber One membership credit</div><div class="sub">Annual, 2026</div><div class="bar"><span style="width:19.5%"></span></div></div><div class="amt">$23.40<span class="of"> of $120</span></div><svg viewBox="0 0 24 24" class="chev"><path d="M9.5 6l6 6-6 6"/></svg></div><div class="row"><span class="ic open"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></svg></span><div class="rt"><div class="name">Uber Cash</div><div class="sub">Monthly, December 2026</div></div><div class="amt">$35</div><svg viewBox="0 0 24 24" class="chev"><path d="M9.5 6l6 6-6 6"/></svg></div><div class="row"><span class="ic open"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></svg></span><div class="rt"><div class="name">Digital entertainment credit</div><div class="sub">Monthly, December 2026</div></div><div class="amt">$25</div><svg viewBox="0 0 24 24" class="chev"><path d="M9.5 6l6 6-6 6"/></svg></div></div>
+      <div class="group-head"><span>Used this period</span></div>
+      <div class="list"><div class="row"><span class="ic done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/></svg></span><div class="rt"><div class="name">Hotel credit (Fine Hotels + Resorts)</div><div class="sub">Every six months, Jul–Dec 2026, credit posted</div></div><div class="amt">$300</div><svg viewBox="0 0 24 24" class="chev"><path d="M9.5 6l6 6-6 6"/></svg></div><div class="row"><span class="ic done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/></svg></span><div class="rt"><div class="name">Resy dining credit</div><div class="sub">Quarterly, Q4 2026, credit posted</div></div><div class="amt">$100</div><svg viewBox="0 0 24 24" class="chev"><path d="M9.5 6l6 6-6 6"/></svg></div><div class="row"><span class="ic done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/></svg></span><div class="rt"><div class="name">Lululemon credit</div><div class="sub">Quarterly, Q4 2026, credit posted</div></div><div class="amt">$75</div><svg viewBox="0 0 24 24" class="chev"><path d="M9.5 6l6 6-6 6"/></svg></div><div class="row"><span class="ic done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/></svg></span><div class="rt"><div class="name">Oura Ring credit</div><div class="sub">Annual, 2026, credit posted</div></div><div class="amt">$200</div><svg viewBox="0 0 24 24" class="chev"><path d="M9.5 6l6 6-6 6"/></svg></div></div>
+    </div>
+  </div>
+  <div class="mode-label small">Sticky summary, after scrolling</div>
+  <div class="frame light pill-frame">
+    <div class="bg"></div>
+    <div class="pill"><div class="pill-amt"><span class="big-s">$356.60</span><span class="pill-left">left</span></div>
+      <div class="pill-right"><b>78% of fee</b><span>$196.60 to go</span></div><div class="ring" style="width:40px;height:40px"><svg viewBox="0 0 40 40"><defs><linearGradient id="plight" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" class="s1"/><stop offset="55%" class="s2"/><stop offset="100%" class="s3"/></linearGradient></defs><circle cx="20.0" cy="20.0" r="18.0" class="track" stroke-width="4" fill="none"/><circle cx="20.0" cy="20.0" r="18.0" stroke="url(#plight)" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="24.9" transform="rotate(-90 20.0 20.0)"/></svg></div></div>
+  </div>
+</div>
+<div class="col">
+  <div class="mode-label">Dark mode</div>
+  <div class="frame dark">
+    <div class="bg"></div>
+    <div class="screen">
+      <header>
+        <div><h1>Platinum Benefits</h1><p>Thursday, December 10</p></div>
+        <div class="icons"><span class="ib"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2M18 2v4h-4M6 22v-4h4"/></svg></span><span class="ib"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><span class="ib"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span></div>
+      </header>
+      <div class="switch"><span class="thumb"></span><span class="seg on">Current credits</span><span class="seg">Calendar</span></div>
+      <section class="hero">
+        <div class="hero-top">
+          <div class="hero-main">
+            <div class="eyebrow">Left to use right now</div>
+            <div class="big">$356.60</div>
+            <div class="hero-sub">4 credits are available, and the first closes Dec 31.</div>
+          </div>
+          <div class="ring" style="width:132px;height:132px"><svg viewBox="0 0 132 132"><defs><linearGradient id="gdark" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" class="s1"/><stop offset="55%" class="s2"/><stop offset="100%" class="s3"/></linearGradient></defs><circle cx="66.0" cy="66.0" r="60.5" class="track" stroke-width="11" fill="none"/><circle cx="66.0" cy="66.0" r="60.5" stroke="url(#gdark)" stroke-width="11" fill="none" stroke-linecap="round" stroke-dasharray="380.1" stroke-dashoffset="83.6" transform="rotate(-90 66.0 66.0)"/></svg><div class="ring-label"><b>78%</b><span>of the fee</span></div></div>
+        </div>
+        <div class="hero-fee">
+          <div class="fee-line"><span>$698.40 of your $895 fee earned back</span><b>$196.60 to go</b></div>
+          <div class="note">All of it is confirmed by a posted credit.</div>
+        </div>
+        <span class="link">See the full year</span>
+      </section>
+      <div class="sec-head"><h2>Your credits</h2><span class="sort">Sort by deadline</span></div>
+      <div class="group-head"><span>Closes Dec 31</span><span class="gh-right">$356.60 open <span class="chip">21 days left</span></span></div>
+      <div class="list"><div class="row"><span class="ic open"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></svg></span><div class="rt"><div class="name">Airline incidental fee credit</div><div class="sub">Annual, 2026</div></div><div class="amt">$200</div><svg viewBox="0 0 24 24" class="chev"><path d="M9.5 6l6 6-6 6"/></svg></div><div class="row"><span class="ic part"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" class="fill"/></svg></span><div class="rt"><div class="name">Uber One membership credit</div><div class="sub">Annual, 2026</div><div class="bar"><span style="width:19.5%"></span></div></div><div class="amt">$23.40<span class="of"> of $120</span></div><svg viewBox="0 0 24 24" class="chev"><path d="M9.5 6l6 6-6 6"/></svg></div><div class="row"><span class="ic open"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></svg></span><div class="rt"><div class="name">Uber Cash</div><div class="sub">Monthly, December 2026</div></div><div class="amt">$35</div><svg viewBox="0 0 24 24" class="chev"><path d="M9.5 6l6 6-6 6"/></svg></div><div class="row"><span class="ic open"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></svg></span><div class="rt"><div class="name">Digital entertainment credit</div><div class="sub">Monthly, December 2026</div></div><div class="amt">$25</div><svg viewBox="0 0 24 24" class="chev"><path d="M9.5 6l6 6-6 6"/></svg></div></div>
+      <div class="group-head"><span>Used this period</span></div>
+      <div class="list"><div class="row"><span class="ic done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/></svg></span><div class="rt"><div class="name">Hotel credit (Fine Hotels + Resorts)</div><div class="sub">Every six months, Jul–Dec 2026, credit posted</div></div><div class="amt">$300</div><svg viewBox="0 0 24 24" class="chev"><path d="M9.5 6l6 6-6 6"/></svg></div><div class="row"><span class="ic done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/></svg></span><div class="rt"><div class="name">Resy dining credit</div><div class="sub">Quarterly, Q4 2026, credit posted</div></div><div class="amt">$100</div><svg viewBox="0 0 24 24" class="chev"><path d="M9.5 6l6 6-6 6"/></svg></div><div class="row"><span class="ic done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/></svg></span><div class="rt"><div class="name">Lululemon credit</div><div class="sub">Quarterly, Q4 2026, credit posted</div></div><div class="amt">$75</div><svg viewBox="0 0 24 24" class="chev"><path d="M9.5 6l6 6-6 6"/></svg></div><div class="row"><span class="ic done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/></svg></span><div class="rt"><div class="name">Oura Ring credit</div><div class="sub">Annual, 2026, credit posted</div></div><div class="amt">$200</div><svg viewBox="0 0 24 24" class="chev"><path d="M9.5 6l6 6-6 6"/></svg></div></div>
+    </div>
+  </div>
+  <div class="mode-label small">Sticky summary, after scrolling</div>
+  <div class="frame dark pill-frame">
+    <div class="bg"></div>
+    <div class="pill"><div class="pill-amt"><span class="big-s">$356.60</span><span class="pill-left">left</span></div>
+      <div class="pill-right"><b>78% of fee</b><span>$196.60 to go</span></div><div class="ring" style="width:40px;height:40px"><svg viewBox="0 0 40 40"><defs><linearGradient id="pdark" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" class="s1"/><stop offset="55%" class="s2"/><stop offset="100%" class="s3"/></linearGradient></defs><circle cx="20.0" cy="20.0" r="18.0" class="track" stroke-width="4" fill="none"/><circle cx="20.0" cy="20.0" r="18.0" stroke="url(#pdark)" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="24.9" transform="rotate(-90 20.0 20.0)"/></svg></div></div>
+  </div>
+</div></div>
+</body></html>

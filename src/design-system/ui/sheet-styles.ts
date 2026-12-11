@@ -2,10 +2,10 @@
  * Shared by Dialog and AlertDialog: centered on wide screens, docked to the bottom with a
  * drag handle under 600px, as Material 3 bottom sheets are.
  */
-export const overlayClass = 'fixed inset-0 z-50 bg-black/40 animate-fade-in'
+export const overlayClass = 'fixed inset-0 z-50 bg-scrim animate-fade-in'
 
 export const sheetClass = [
-  'fixed z-50 flex flex-col bg-surface-popover text-text outline-none',
+  'glass-sheet fixed z-50 flex flex-col text-text outline-none',
   // phones: bottom sheet
   'inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto rounded-t-xl px-6 pt-3 pb-[calc(24px+env(safe-area-inset-bottom))] animate-sheet-up',
   "before:mx-auto before:mb-4 before:block before:h-1 before:w-8 before:rounded-full before:bg-outline/40 before:content-['']",

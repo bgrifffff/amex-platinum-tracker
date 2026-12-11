@@ -5,15 +5,21 @@ import { cn } from '../lib/utils'
 export interface ListProps {
   /** Accessible name for the list, when the heading above it does not already give one. */
   label?: string
+  /**
+   * Render each row as its own small glass tile with an icon square, instead of hairline
+   * rows inside a Surface. Use for the credit lists; don't wrap a tile list in a Surface.
+   */
+  tiles?: boolean
   className?: string
   children: ReactNode
 }
 
-/** A run of ListRows divided by hairlines. Sits inside a Surface. */
-export function List({ label, className, children }: ListProps) {
+/** A run of ListRows: hairline rows inside a Surface, or glass tiles on the page. */
+export function List({ label, tiles, className, children }: ListProps) {
   return (
     <div role="list" aria-label={label}
-      className={cn('-mx-2 flex flex-col [&>*+*]:border-t [&>*+*]:border-outline-variant', className)}>
+      className={cn(tiles ? 'ds-tiles flex flex-col gap-2.5'
+        : '-mx-2 flex flex-col [&>*+*]:border-t [&>*+*]:border-outline-variant', className)}>
       {children}
     </div>
   )
@@ -21,8 +27,8 @@ export function List({ label, className, children }: ListProps) {
 
 export interface ListRowProps {
   /**
-   * A 20px status icon before the title, in a fixed column so a run of rows aligns.
-   * Use it when every row in the list has one, so the column reads as a state column.
+   * An icon before the title, in a fixed column so a run of rows aligns. In a tile list it
+   * sits in a 38px square and names what the row is, such as a plane for an airline credit.
    */
   leading?: ReactNode
   title: ReactNode
@@ -39,8 +45,18 @@ export interface ListRowProps {
   onClick?: (el: HTMLButtonElement) => void
   /** Accessible name when the row is a button, e.g. "Edit Uber Cash". */
   actionLabel?: string
+  /** A small bar under the subtitle, such as a Meter showing how much of a credit is used. */
+  progress?: ReactNode
+  /** Flashes a soft green wash once, for a row that just moved here because it was used. */
+  arrived?: boolean
   /** Dims the title, for items that are turned off. */
   muted?: boolean
+  /**
+   * Marks a finished item, such as a credit used in full. In a tile list the tile goes
+   * quiet and its icon square shows a check, so finished and outstanding rows
+   * differ at a glance, not only by which heading they sit under.
+   */
+  done?: boolean
   /** Renders the row as a <label>, so tapping anywhere toggles the Switch in `trailing`. */
   asLabel?: boolean
 }
@@ -51,9 +67,9 @@ const ROW = 'flex w-full items-center gap-3 rounded-sm bg-transparent px-2 py-3 
  * One settings or sync row. Tappable rows open a Sheet; never put a second action
  * inside a tappable row.
  */
-export function ListRow({ leading, title, subtitle, trailing, meta, onClick, actionLabel, muted, asLabel }: ListRowProps) {
+export function ListRow({ leading, title, subtitle, progress, trailing, meta, onClick, actionLabel, muted, asLabel, arrived, done }: ListRowProps) {
   const lead = leading ? (
-    <span className="flex size-5 shrink-0 items-center justify-center [&_svg]:size-5" aria-hidden>{leading}</span>
+    <span data-leading className={cn('flex size-5 shrink-0 items-center justify-center [&_svg]:size-5', muted && 'opacity-50 saturate-50')} aria-hidden>{leading}</span>
   ) : null
   const body = (
     <div className={cn('min-w-0 flex-1', muted && 'opacity-60')}>
@@ -61,12 +77,13 @@ export function ListRow({ leading, title, subtitle, trailing, meta, onClick, act
       {subtitle && (
         <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-body-sm text-text-secondary">{subtitle}</div>
       )}
+      {progress && <div className="mt-2">{progress}</div>}
     </div>
   )
   if (onClick) {
     return (
-      <button type="button" role="listitem" aria-label={actionLabel} onClick={(e) => onClick(e.currentTarget)}
-        className={cn(ROW, 'transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand')}>
+      <button type="button" role="listitem" aria-label={actionLabel} data-done={done || undefined} onClick={(e) => onClick(e.currentTarget)}
+        className={cn(ROW, arrived && 'row-arrive', 'transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand')}>
         {lead}
         {body}
         {meta && <div className="shrink-0 text-right">{meta}</div>}

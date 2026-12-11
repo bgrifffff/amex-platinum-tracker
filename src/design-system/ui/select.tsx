@@ -21,7 +21,7 @@ function SelectTrigger({ className, children, variant = 'outlined', ...props }:
         'focus-visible:ring-2 focus-visible:ring-brand disabled:pointer-events-none disabled:opacity-40',
         'data-[placeholder]:text-text-secondary [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-text-secondary',
         variant === 'outlined'
-          ? 'h-10 w-full rounded-md border border-outline bg-transparent px-3 text-text hover:border-text'
+          ? 'h-10 w-full rounded-md bg-surface-high px-3 text-text hover:bg-surface-hover'
           : 'h-9 rounded-full bg-surface-high px-4 font-medium text-text hover:bg-surface-hover pointer-coarse:h-10',
         className,
       )}
@@ -41,7 +41,7 @@ function SelectContent({ className, children, position = 'popper', ...props }: R
         position={position}
         sideOffset={4}
         className={cn(
-          'relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] overflow-hidden rounded-md bg-surface-popover py-2 text-text shadow-elevation-3',
+          'relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] overflow-hidden glass-sheet rounded-lg py-2 text-text',
           position === 'popper' && 'w-full min-w-(--radix-select-trigger-width)',
           className,
         )}

@@ -53,8 +53,10 @@ Every token is a Tailwind class named after it, without the `--ds-color-` prefix
 
 Pick a color by meaning, never for looks. At most two status colors on one card.
 
-**Color is an accent, never a background.** Panels are `surface-card` with a hairline, and
-the color lives in the small things inside: text, an icon, a progress fill. A full-width
+**Pink glass.** The page is a fixed pink wash (`wash-*` tokens, sampled from the reference
+screen): a magenta wash with a lilac sphere at the top right and a pearl sphere at the bottom right. `StippleBackground` animates that scene slowly in WebGL as a smooth gradient, with no grain; with reduced motion the static CSS scene shows instead. The app sits on a frosted panel over it. Panels are frosted glass (`.glass`, `surface-card`) with no
+outline: the edge is a soft light just inside it (`glass-glow`). Status color still lives in
+the small things inside: text, an icon, a progress fill. A full-width
 tinted panel competes with everything around it, and two of them stacked read as decoration
 rather than as meaning. Only `error` and `warning` keep a tinted chip, because only they
 ask the user to act. The hero, the banner and every other container are neutral.
@@ -62,14 +64,14 @@ ask the user to act. The hero, the banner and every other container are neutral.
 | Meaning | Token family | Used for |
 | --- | --- | --- |
 | Urgent, or money lost | `error` | Closes in 7 days or fewer; expired unused; missed grid cell |
-| Blocks a payout | `warning` | "Not enrolled", "Check amount", the enrollment banner. Nothing else |
+| Blocks a payout | `warning` (the same pink to lilac as a filled button, white text) | "Not enrolled", the enrollment banner. Nothing else |
 | Used or confirmed | `success` | "Credit posted", "Logged by you", used grid cells, fee covered |
-| Worth a look | `primary` | Closes in 8 to 30 days; "Edited"; selected tab; tonal buttons |
-| A plain fact | neutral (`surface-high`, `text-secondary`) | Closes in more than 30 days; "Off" |
+| Worth a look | `primary` | "Edited"; selected tab; tonal buttons |
+| A plain fact | neutral (`surface-high`, `text-secondary`) | Closes in more than 7 days; "Off" |
 
-- **Brand blue** (`--ds-color-brand`, `#008CFF`) is for fills only: progress bars, focus rings,
-  the current-period ring. White text on it fails contrast. Blue that carries text is
-  `--ds-color-primary`.
+- **Brand lavender** (`--ds-color-brand`) and the `ring-start`, `ring-mid`, `ring-end` gradient
+  are for fills only: progress bars (`.fill-glow`), the fee ring, focus rings. Never behind
+  text. Violet that carries text is `--ds-color-primary-text`.
 - **Text** is `--ds-color-text` or `--ds-color-text-secondary`. Both pass 4.5:1 on every surface.
   Don't lower contrast with opacity on text.
 
@@ -81,21 +83,23 @@ ask the user to act. The hero, the banner and every other container are neutral.
 | A section's container | `Surface variant="card"` | A card inside a card |
 | A quiet grouping, explainer or note | `Surface variant="tonal"` | A bordered box |
 | A title above a group | `SectionHeader` | A bold `<div>` or uppercase label |
-| The main action | `Button variant="filled"` | More than one filled button per card, sheet or dialog |
+| The main action | `Button variant="filled"`, the light-mode gear's pink to lilac (`gem-start` to `gem-end`) with white text (`.btn-gem`), a known contrast trade-off at 2.1 to 2.7:1, never berry and never the magenta to violet gem | More than one filled button per card, sheet or dialog |
+| A destructive action (Clear, Disconnect) | `Button tone="danger"`: navy text, or a normal filled button in a confirm. The words carry the warning | Red or berry text on a button. Red is for errors and urgent deadlines only |
 | An action repeated down a list, like one per credit card | `Button variant="outlined"` | Tonal, which stacks into a column of colored pills |
 | A secondary action with weight, used once on a screen | `Button variant="tonal"` | Filled |
 | Cancel, low-emphasis actions | `Button variant="text"` | Tonal |
 | A secondary action on a tonal or colored surface | `Button variant="outlined"` | Tonal (it vanishes) |
 | Three or more card actions | One filled button plus a `DropdownMenu` (⋯) | A row of five text buttons |
 | A status label | `Chip` with a meaningful `tone` | A colored `<span>` |
-| Used, part-used, waiting, skipped or untouched, in a list | The `leading` icon column: a filled check, a check, a dot, a clock, a minus, an empty circle | Nothing, which leaves the list unreadable |
+| What a credit is, in a list | `ListRow leading`: an icon naming it (a plane, a bed), drawn in berry on a 40px blush square in tile lists, with no outline or glow so icons label without competing. A credit used in full (`ListRow done`) swaps its icon for a berry check on the same blush square, on a flatter tile. Never the magenta to violet gem gradient on icons. Every amount carries a word under it: "left" while open, "used" when done | Status circles and dots, which read as decoration |
 | A count on a tab | `Count` | A `Chip` |
 | Progress toward a goal | `Meter` | A styled `<div>` bar |
 | A headline number with a label | `StatTile` in `StatTiles` | Free-floating big text |
-| Any list of the same kind of thing: credits, settings, sync rows | `List` + `ListRow` inside one `Surface` | A card per item, each carrying its own buttons |
+| Credits | `List tiles`: each row is its own glass tile, with no buttons on it | Tiles that carry their own buttons |
+| Other lists of the same kind of thing: settings, sync rows | `List` + `ListRow` inside one `Surface` | A card per item, each carrying its own buttons |
 | An amount or other read-only value at the end of a tappable row | `ListRow meta` | `trailing`, which is for controls and is dropped on tappable rows |
-| The state of every item in a list, at a glance | `ListRow leading`, a 20px icon every row carries | A chip per row, which makes a wall of colored pills |
-| Editing one thing, or any action on a list item | `Sheet`, opened from a tappable `ListRow` | Inline fields or buttons in a long list |
+| The state of every item in a list, at a glance | The section it sits in, the words in its subtitle, and a bar when it's part-used | A chip per row, which makes a wall of colored pills |
+| Editing one thing, or any action on a list item | `Sheet` (frosted glass over a plum scrim), opened from a tappable `ListRow`. The whole row is the one button, with no pill or button inside it | Inline fields or buttons in a long list |
 | Something that blocks a payout | `Banner` | A red or amber Callout |
 | Confirming a change | `Snackbar` with Undo | A confirm dialog before the change |
 | Replacing or clearing a batch of data | `AlertDialog` | `window.confirm` |
@@ -104,7 +108,7 @@ ask the user to act. The hero, the banner and every other container are neutral.
 | Switching views of the same content | `SegmentedButton` | Tabs, or two toggling buttons |
 | A setting that applies at once | `Switch` in a `ListRow` with `asLabel` | A checkbox |
 | Secondary actions on a card | `DropdownMenu` behind a ⋮ `Button size="icon"` | A row of text buttons |
-| Navigation | One main page (your credits). Settings is a gear in the header; the full year is a "See the full year" link in the hero. Each opens its own page with a back arrow | Tabs or a view switcher |
+| Navigation | One main page (your credits). Settings is a round gear button in the pink-to-violet `gear-*` gradient in light mode (a plain gray icon in dark), with no badge (the "credits need sorting" prompt on the main page carries that), and opens its own page with a back arrow. Light and dark live at the top of Settings, not in the header. The full-year view is hidden until it is redesigned | Tabs or a view switcher |
 | An icon | `lucide-react`, sized by the component it sits in | Inline SVG |
 
 ## Layout
@@ -115,9 +119,9 @@ ask the user to act. The hero, the banner and every other container are neutral.
   full pills for buttons, chips and tabs.
 - Flat at rest. Cards lift on hover (`shadow-elevation-1`); menus, dialogs and the snackbar
   float (`shadow-elevation-3`).
-- **One container per group, not one per item.** Seven credits as seven bordered cards put
-  seven borders, seven shadows and twenty-one buttons on a screen. The same seven as hairline
-  rows in one Surface carry no buttons at all: the row opens a Sheet that holds every action.
+- **Tiles carry no buttons.** Credits are glass tiles, one per credit, but a tile only opens
+  a Sheet that holds every action. Seven tiles with three buttons each would be twenty-one
+  buttons on a screen.
 - Touch targets are at least 40px tall on touch screens. There's no bottom bar on phones; the
   header works the same at every width.
 - Headings: one `h1` per page at `text-title-lg` (the app name, or a sub-page's title beside a

@@ -107,7 +107,7 @@ export const Menu: Story = {
 export const Confirm: Story = {
   render: () => (
     <AlertDialog>
-      <AlertDialogTrigger asChild><Button variant="text" tone="danger">Clear what I logged in 2026</Button></AlertDialogTrigger>
+      <AlertDialogTrigger asChild><Button variant="text" tone="danger">Clear what you logged in 2026</Button></AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogTitle>Clear what you logged in 2026?</AlertDialogTitle>
         <AlertDialogDescription>
