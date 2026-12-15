@@ -392,16 +392,17 @@ export default function App() {
             )}
             {/* The full-year view is hidden until it's redesigned. Its code below still works:
                 bring back a button that calls setTab('year') to show it again. */}
-            {/* Always rendered, so the header buttons don't shift when Settings opens. */}
-            {(
+            {/* Not on the page it leads to: the back arrow already leaves, the title already
+                says where she is, and a control that cannot act is still read as one. The
+                sync button taking its place for that visit is the cheaper trade. */}
+            {tab !== 'settings' && (
               <Button variant="text" tone="neutral" size="icon"
                 className="gem-button group relative rounded-full"
-                aria-current={tab === 'settings' ? 'page' : undefined}
-                onClick={() => { if (tab !== 'settings') setTab('settings') }}
+                onClick={() => setTab('settings')}
                 aria-label={match.unclaimed.length > 0
                   ? `Settings, ${match.unclaimed.length} ${match.unclaimed.length === 1 ? 'credit' : 'credits'} to sort`
                   : 'Settings'}>
-                <SettingsIcon className="transition-transform duration-emphasis ease-spring group-hover:rotate-90 group-aria-[current=page]:rotate-90" />
+                <SettingsIcon className="transition-transform duration-emphasis ease-spring group-hover:rotate-90" />
               </Button>
             )}
           </div>
