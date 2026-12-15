@@ -18,7 +18,8 @@ export interface Benefit {
   category: Category
   /** Needs one-time enrollment in the Amex app before it pays out. */
   enroll: boolean
-  note: string
+  /** Omitted when `TERMS` in terms.ts owns this credit's fine print, which is dated. */
+  note?: string
   confidence: Confidence
   /** Off by default - benefit ended or may no longer be offered. */
   retired?: boolean
@@ -41,7 +42,6 @@ export const BENEFITS: Benefit[] = [
     category: 'Travel',
     enroll: false,
     confidence: 'verified',
-    note: 'Prepaid booking through Amex Travel, including Airbnb Luxe. From January 1, 2027, Fine Hotels + Resorts bookings need two nights; The Hotel Collection already requires them. Book by Jun 30 and Dec 31. The halves don\u2019t roll over.',
   },
   {
     id: 'airline',

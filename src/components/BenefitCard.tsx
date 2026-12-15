@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { alertFor, noteFor, pendingChange, shortDate } from '../terms'
 import {
   Activity, BedDouble, Car, Check, Dumbbell, Gift, IdCard, Plane, ScanFace, Shirt, ShoppingBag, ShoppingCart,
   Ticket, Tv, UtensilsCrossed, type LucideIcon,
@@ -100,6 +101,8 @@ interface Props {
   onSetSkipped: (skipped: boolean) => void
   /** Show the deadline on the row itself, for views not already grouped by deadline. */
   showDeadline?: boolean
+  /** The app's live clock, so a rule with a start date turns over without a reload. */
+  now: Date
 }
 
 /**
@@ -109,7 +112,7 @@ interface Props {
  */
 export function CreditRow({
   benefit, period, amount, used, daysLeft, onSetUsed, onSetEnrolled, skipped, onSetSkipped,
-  auto, awaiting, manualOnly, showDeadline,
+  auto, awaiting, manualOnly, showDeadline, now,
 }: Props) {
   const [open, setOpen] = useState(false)
   const [opener, setOpener] = useState<HTMLButtonElement | null>(null)
@@ -129,6 +132,20 @@ export function CreditRow({
       return () => clearTimeout(id)
     }
   }, [done, benefit.id])
+  /**
+   * Why the fine print is worth a word on the row. A change Amex has announced gets a quiet
+   * chip in the weeks before it lands, so a booking made now is made against the rule that
+   * will actually apply. One the checker found gets a louder one, because it means the page
+   * stopped saying what this app records and the note may now be wrong.
+   */
+  const found = alertFor(benefit.id)
+  const soon = pendingChange(benefit.id, now)
+  const termsChange = found
+    ? { kind: 'found' as const, on: found.on }
+    : soon && soon.days <= 60
+      ? { kind: 'coming' as const, on: soon.from }
+      : null
+
   const remaining = Math.max(0, amount - used)
   // A posted credit is proof. A tick of your own only records that you spent the money.
   // Only a credit Amex has paid in full counts as confirmed; a partial one still has money left.
@@ -198,6 +215,11 @@ export function CreditRow({
             {/* The banner above this list already says which credits need enrolling.
                 Repeating it on every row put six amber chips on one screen. */}
             {!benefit.enrolled && !skipped && showDeadline && <Chip tone="warning">Not enrolled</Chip>}
+            {termsChange && (
+              <Chip tone={termsChange.kind === 'found' ? 'warning' : undefined}>
+                {termsChange.kind === 'found' ? 'Terms changed' : `Rules change ${shortDate(termsChange.on)}`}
+              </Chip>
+            )}
           </>
         }
         meta={
@@ -288,7 +310,13 @@ export function CreditRow({
         </List>
 
         <div className="glass mt-3 flex flex-col gap-2 rounded-lg px-4 py-3 text-body-sm text-text-secondary [&_p]:m-0">
-          <p>{benefit.note}</p>
+          <p>{noteFor(benefit.id, benefit.note ?? '', now)}</p>
+          {termsChange?.kind === 'found' && (
+            <p className="text-text">
+              Amex&rsquo;s own page stopped saying what&rsquo;s written above, so these terms may
+              have changed since {shortDate(termsChange.on)}. Check them in the Amex app.
+            </p>
+          )}
           {benefit.confidence === 'check' && (
             <p>Sources disagreed on this amount, so check it against your statement and correct it in Settings if it&rsquo;s wrong.</p>
           )}

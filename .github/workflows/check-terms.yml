@@ -1,0 +1,50 @@
+# Watches the fine print on each credit and raises a pull request when a source page stops
+# saying what src/terms.ts records.
+#
+# A pull request rather than a push to main, because the checker only knows that a phrase
+# went missing; whether the rule changed, the page moved, or Amex reworded a heading is a
+# judgment for a person. The PR carries the evidence and waits. Merging it is what puts the
+# "Terms changed" chip on the credit in the app.
+name: Check credit terms
+
+on:
+  schedule:
+    # Mondays, 13:00 UTC. Weekly is the right cadence for terms that change a few times a
+    # year, and it keeps Amex from seeing anything that looks like scraping.
+    - cron: '0 13 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Read the sources
+        id: check
+        # The script exits 1 on a change, which is the signal, not a failure of the job.
+        run: |
+          set +e
+          node scripts/check-terms.mjs | tee report.txt
+          echo "changed=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Raise it for review
+        if: steps.check.outputs.changed == '1'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: terms-watch
+          title: A credit's terms may have changed
+          commit-message: |
+            Record that a credit's source page stopped saying what we recorded
+
+            Raised by scripts/check-terms.mjs. Confirm the rule against Amex before
+            merging, and update the record in src/terms.ts to match.
+          body-path: report.txt
+          add-paths: src/terms-alerts.json

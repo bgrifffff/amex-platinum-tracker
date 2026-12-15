@@ -13,6 +13,7 @@
     "test:unit": "vitest run --project=unit",
     "test:stories": "vitest run --project=storybook",
     "tokens": "node scripts/build-tokens.mjs",
+    "check:terms": "node scripts/check-terms.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
     "build:demo": "tsc -b && VITE_DEMO=1 vite build --outDir dist-demo --emptyOutDir && storybook build --quiet -o dist-demo/storybook"

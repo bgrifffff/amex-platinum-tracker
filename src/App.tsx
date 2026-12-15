@@ -320,6 +320,7 @@ export default function App() {
         used={r.used}
         daysLeft={r.left}
         showDeadline={showDeadline}
+        now={now}
         auto={(autoTotals.get(key) ?? 0) > 0}
         awaiting={awaiting.has(key)}
         manualOnly={UNDETECTABLE[b.id]}
