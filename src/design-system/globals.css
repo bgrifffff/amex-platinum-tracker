@@ -38,14 +38,31 @@
   --ease-spring: var(--ds-motion-easing-spring);
   --animate-fade-in: ds-fade-in var(--ds-motion-duration-short) var(--ds-motion-easing-standard);
   --animate-menu-in: ds-menu-in var(--ds-motion-duration-short) var(--ds-motion-easing-standard);
-  --animate-dialog-in: ds-dialog-in var(--ds-motion-duration-medium) var(--ds-motion-easing-standard);
-  --animate-sheet-up: ds-sheet-up var(--ds-motion-duration-medium) var(--ds-motion-easing-standard);
   --animate-snack-in: ds-snack-in var(--ds-motion-duration-medium) var(--ds-motion-easing-standard);
 
+  /* Arriving and leaving are not the same length. A sheet travels the height of itself, so
+     it takes `long`; a dialog only scales in place, so it takes `medium`. Both leave on
+     `short`: waiting for something you have already dismissed is the one wait with nothing
+     to look at. The veil moves on the sheet's clock, a touch ahead of it, so the room dims
+     and then the sheet lands. */
+  --animate-scrim-in: ds-fade-in var(--ds-motion-duration-medium) var(--ds-motion-easing-standard);
+  --animate-scrim-out: ds-fade-out var(--ds-motion-duration-short) var(--ds-motion-easing-standard);
+  --animate-dialog-in: ds-dialog-in var(--ds-motion-duration-medium) var(--ds-motion-easing-standard);
+  --animate-dialog-out: ds-dialog-out var(--ds-motion-duration-short) var(--ds-motion-easing-standard);
+  --animate-sheet-up: ds-sheet-up var(--ds-motion-duration-long) var(--ds-motion-easing-standard);
+  --animate-sheet-down: ds-sheet-down var(--ds-motion-duration-short) var(--ds-motion-easing-standard);
+
   @keyframes ds-fade-in { from { opacity: 0; } }
+  @keyframes ds-fade-out { to { opacity: 0; } }
   @keyframes ds-menu-in { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
-  @keyframes ds-dialog-in { from { opacity: 0; transform: scale(.96); } }
   @keyframes ds-sheet-up { from { transform: translateY(100%); } }
+  @keyframes ds-sheet-down { to { transform: translateY(100%); } }
+  /* The centered dialog and the snackbar are held in place by Tailwind's -translate-x-1/2,
+     which compiles to the independent `translate` property, not to `transform`. The two
+     compose, so these keyframes scale and shift the element around a center that stays put.
+     Restating the -50% here would apply it twice and start them off-center. */
+  @keyframes ds-dialog-in { from { opacity: 0; transform: scale(.96); } }
+  @keyframes ds-dialog-out { to { opacity: 0; transform: scale(.96); } }
   @keyframes ds-snack-in { from { opacity: 0; transform: translateY(8px); } }
 
   /* Material 3 roles, by their own names. Prefer these in our components. */
