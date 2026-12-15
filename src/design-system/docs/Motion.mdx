@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { MotionScale } from './Foundations'
+
+<Meta title="Foundations/Motion" />
+
+# Motion
+
+Durations and easings are tokens, the way color is. Nothing in a component writes a number:
+it reaches for `duration-short` through `duration-reveal`, with `ease-standard`, or
+`ease-spring` where a control snaps to a new position. `no-raw-motion.test.ts` fails the
+build on a stray `300ms`, `cubic-bezier(...)`, `duration-300` or `ease-[...]`, the same way
+`no-raw-colors.test.ts` fails on a hex.
+
+The first three steps cover almost everything. `emphasis` and `reveal` are specific moments,
+and a screen should hold at most one of them: the fee ring drawing on arrival is the app's
+single `reveal`, and it earns it by happening once a visit.
+
+Two rules decide the easing. `ease-standard` goes on everything, entering and leaving.
+`ease-spring` overshoots and comes back, so it belongs only on a control landing in a new
+position, like the segmented thumb or the gear's quarter turn. On something appearing, or on
+a size change, that overshoot reads as a glitch rather than as life.
+
+<MotionScale />
+
+## Motion that runs from JavaScript
+
+The hero counts its figure up with `requestAnimationFrame` rather than a CSS transition, so
+it reads the same scale through `motionDuration('--ds-motion-duration-reveal', 1200)`. One
+clock then drives the figure, the ring's arc and the percentage inside it, which is what
+keeps the card from showing a number none of its other parts have reached yet.
+
+Stagger the same way: as a fraction of a duration, never as a second number.
+
+```css
+.check-draw path { animation-delay: calc(var(--ds-motion-duration-emphasis) * 0.45); }
+```
+
+Retiming the token then retimes the stagger with it.

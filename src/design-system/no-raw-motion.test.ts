@@ -7,10 +7,12 @@ import { describe, expect, it } from 'vitest'
  * the scale, so this test fails on the first one it finds.
  *
  * Components and stylesheets are covered. Plain `.ts` is not: timings there are physics
- * (dragScroll's per-frame friction), not motion design.
+ * (dragScroll's per-frame friction), not motion design. Nor is `docs/`, whose whole job is
+ * to print the tokens' own values on screen.
  */
 const SOURCES = import.meta.glob<string>(
-  ['/src/**/*.{tsx,css}', '!/src/design-system/tokens.css', '!/src/**/*.test.*'],
+  ['/src/**/*.{tsx,css}', '!/src/design-system/tokens.css', '!/src/design-system/docs/**',
+    '!/src/**/*.test.*'],
   { query: '?raw', import: 'default', eager: true },
 )
 

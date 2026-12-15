@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import light from '../tokens/light.tokens.json'
 import primitives from '../tokens/primitives.tokens.json'
 import { ThemeProvider } from '../components/ThemeProvider'
@@ -113,5 +114,79 @@ export function SpaceAndRadius() {
         </div>
       </div>
     </>
+  )
+}
+
+const PLAY = 'inline-flex h-9 items-center rounded-full bg-surface-high px-4 text-label font-medium text-text hover:bg-surface-hover'
+
+/** One rail the dot crosses, so a duration or an easing can be watched rather than read. */
+function Track({ on, duration, easing }: { on: boolean; duration: string; easing: string }) {
+  return (
+    <div style={{
+      position: 'relative', height: 24, flex: 1, minWidth: 160,
+      borderRadius: 999, background: 'var(--ds-color-surface-high)',
+    }}>
+      <div style={{
+        position: 'absolute', top: 4, width: 16, height: 16, borderRadius: 999,
+        background: 'var(--ds-color-brand)',
+        left: on ? 'calc(100% - 20px)' : '4px',
+        transition: `left ${duration} ${easing}`,
+      }} />
+    </div>
+  )
+}
+
+/**
+ * The motion scale, played rather than listed: press Play and every duration runs at once,
+ * so the steps are a comparison instead of five numbers. The easings run at the same length
+ * as each other, which is the only way to see what separates them.
+ */
+export function MotionScale() {
+  const [on, setOn] = useState(false)
+  const durations = entries(primitives.motion.duration as unknown as Record<string, unknown>)
+  const easings = entries(primitives.motion.easing as unknown as Record<string, unknown>)
+  const row = { display: 'flex', alignItems: 'center', gap: 16, padding: '10px 0' } as const
+  const meta = { width: 230, flexShrink: 0 } as const
+
+  return (
+    <div style={{ padding: 8 }}>
+      <button type="button" className={PLAY} onClick={() => setOn((v) => !v)}>
+        {on ? 'Send them back' : 'Play'}
+      </button>
+
+      <div className="text-title-md font-medium" style={{ margin: '28px 0 4px' }}>Duration</div>
+      {durations.map(([name, t]) => (
+        <div key={name} style={row}>
+          <div style={meta}>
+            <code style={{ fontSize: 13 }}>duration-{name}</code>{' '}
+            <span className="text-body-sm text-text-secondary">{String(t.$value)}</span>
+            <div className="text-body-sm text-text-secondary">{t.$description}</div>
+          </div>
+          <Track on={on} duration={`var(--ds-motion-duration-${name})`}
+            easing="var(--ds-motion-easing-standard)" />
+        </div>
+      ))}
+
+      <div className="text-title-md font-medium" style={{ margin: '28px 0 4px' }}>Easing</div>
+      {easings.map(([name, t]) => (
+        <div key={name} style={row}>
+          <div style={meta}>
+            <code style={{ fontSize: 13 }}>ease-{name}</code>
+            <div className="text-body-sm text-text-secondary" style={{ marginTop: 2 }}>
+              cubic-bezier({(t.$value as number[]).join(', ')})
+            </div>
+            <div className="text-body-sm text-text-secondary">{t.$description}</div>
+          </div>
+          <Track on={on} duration="var(--ds-motion-duration-emphasis)"
+            easing={`var(--ds-motion-easing-${name})`} />
+        </div>
+      ))}
+
+      <p className="text-body-sm text-text-secondary" style={{ marginTop: 24 }}>
+        Nothing moves here if your system asks for reduced motion: one global rule cuts every
+        animation and transition to 0.01ms. That is the reason motion can emphasize a change
+        but can never be the only thing that reports one.
+      </p>
+    </div>
   )
 }
