@@ -5,7 +5,7 @@ import { Snackbar } from './Snackbar'
 const meta = {
   title: 'Components/Snackbar',
   component: Snackbar,
-  args: { message: 'Logged $300 for Hotel credit', actionLabel: 'Undo', onAction: fn(), inline: true },
+  args: { message: 'Logged $300 for Lodging credit', actionLabel: 'Undo', onAction: fn(), inline: true },
   parameters: { docs: { description: { component: 'Every write gets a snackbar with Undo instead of a confirmation beforehand. The message is past tense and names the thing that changed.' } } },
 } satisfies Meta<typeof Snackbar>
 

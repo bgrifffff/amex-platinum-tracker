@@ -49,7 +49,7 @@ export function ColorTokens() {
 const ROLE_SAMPLE: Record<string, string> = {
   display: '$880',
   'title-large': 'Platinum Benefits',
-  'title-medium': 'Hotel credit',
+  'title-medium': 'Lodging credit',
   'body-medium': 'Amex pays these only after you enroll in the Amex app.',
   'body-small': 'Every six months, Jul to Dec 2026',
   'label-medium': '21 days left',

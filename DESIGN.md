@@ -162,7 +162,7 @@ or `ease-[...]`.
 - Sentence case everywhere. No all-caps labels, no exclamation marks.
 - Buttons start with a verb and name the thing: "Log $300 spent", "Restore a backup". Never
   "Submit" or "OK".
-- Snackbars are past tense and name what changed: "Logged $300 for Hotel credit". Offer "Undo".
+- Snackbars are past tense and name what changed: "Logged $300 for Lodging credit". Offer "Undo".
 - Deadlines: "21 days left", "Ends today", "Closes Dec 31". Money uses `fmtMoney` and tabular
   figures (`num`).
 - Errors say how to fix it: "Enter an amount of $0 or more", not "Invalid input".

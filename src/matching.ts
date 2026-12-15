@@ -76,7 +76,8 @@ interface Rule {
 export const RULES: Rule[] = [
   {
     benefitId: 'hotel',
-    // "Lodging" is the wording Amex actually uses; the rest are its marketing names.
+    // Amex posts it as "Lodging", which is what we call it too; the rest are the
+    // program names a statement line may carry instead.
     credit: [/lodging/i, /fine hotels/i, /hotel collection/i, /\bFHR\b/i, /hotel credit/i],
     purchase: [/amex travel/i, /american express travel/i, /amextravel/i],
   },

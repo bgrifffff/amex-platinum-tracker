@@ -35,13 +35,13 @@ export interface Benefit {
 export const BENEFITS: Benefit[] = [
   {
     id: 'hotel',
-    name: 'Hotel credit',
+    name: 'Lodging credit',
     amount: 300,
     cadence: 'semiannual',
     category: 'Travel',
     enroll: false,
     confidence: 'verified',
-    note: 'Prepaid booking through Amex Travel. Fine Hotels + Resorts requires a two-night minimum; The Hotel Collection does too. Book by Jun 30 and Dec 31. The halves don\u2019t roll over.',
+    note: 'Prepaid booking through Amex Travel, including Airbnb Luxe. From January 1, 2027, Fine Hotels + Resorts bookings need two nights; The Hotel Collection already requires them. Book by Jun 30 and Dec 31. The halves don\u2019t roll over.',
   },
   {
     id: 'airline',

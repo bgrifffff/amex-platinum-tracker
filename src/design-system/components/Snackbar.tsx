@@ -2,7 +2,7 @@ import type { HTMLAttributes } from 'react'
 import { cn } from '../lib/utils'
 
 export interface SnackbarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'role'> {
-  /** Past tense, names the thing: "Logged $300 for Hotel credit". */
+  /** Past tense, names the thing: "Logged $300 for Lodging credit". */
   message: string
   /** Usually "Undo". One action at most. */
   actionLabel?: string

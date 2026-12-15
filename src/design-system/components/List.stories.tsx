@@ -42,7 +42,7 @@ export const WithTrailingControl: Story = {
 export const SettingsList: Story = {
   render: () => (
     <List label="Benefits and amounts">
-      <ListRow title="Hotel credit" subtitle="$300 every six months" onClick={() => {}} actionLabel="Edit Hotel credit" />
+      <ListRow title="Lodging credit" subtitle="$300 every six months" onClick={() => {}} actionLabel="Edit Lodging credit" />
       <ListRow title="Uber Cash" subtitle={<><span>$15 a month</span><Chip tone="primary">Edited</Chip></>} onClick={() => {}} actionLabel="Edit Uber Cash" />
       <ListRow title="Equinox credit" subtitle={<><span>$300 a year</span><Chip tone="primary">Edited</Chip></>} onClick={() => {}} actionLabel="Edit Equinox credit" />
       <ListRow title="Walmart+ credit" subtitle={<><span>$12.95 a month</span><Chip>Off</Chip></>} muted onClick={() => {}} actionLabel="Edit Walmart+ credit" />
