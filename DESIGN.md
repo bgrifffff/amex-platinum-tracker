@@ -54,7 +54,12 @@ Every token is a Tailwind class named after it, without the `--ds-color-` prefix
 Pick a color by meaning, never for looks. At most two status colors on one card.
 
 **Pink glass.** The page is a fixed pink wash (`wash-*` tokens, sampled from the reference
-screen): a magenta wash with a lilac sphere at the top right and a pearl sphere at the bottom right. `StippleBackground` animates that scene slowly in WebGL as a smooth gradient, with no grain; with reduced motion the static CSS scene shows instead. The app sits on a frosted panel over it. Panels are frosted glass (`.glass`, `surface-card`) with no
+screen): a magenta wash with a lilac sphere at the top right and a pearl sphere at the bottom right. `StippleBackground` animates that scene slowly in WebGL as a smooth gradient, with no grain; with reduced motion the static CSS scene shows instead. The app sits on a frosted panel over it.
+The static scene is painted on the root element, where a background is propagated to the viewport
+canvas and sits under everything by definition; the WebGL canvas layers above it at `z-index: 0`
+and the app's own panels at `z-index: 1`. Nothing in the background stack uses a negative
+`z-index`: WKWebView composites those behind its own backdrop, which left the packaged iOS app
+showing dark text on a black screen while the web build looked correct. Panels are frosted glass (`.glass`, `surface-card`) with no
 outline: the edge is a soft light just inside it (`glass-glow`). Status color still lives in
 the small things inside: text, an icon, a progress fill. A full-width
 tinted panel competes with everything around it, and two of them stacked read as decoration

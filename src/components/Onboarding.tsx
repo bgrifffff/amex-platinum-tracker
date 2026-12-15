@@ -55,7 +55,7 @@ export function Onboarding({
   const back = () => setStep(ORDER[Math.max(0, i - 1)])
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[840px] flex-col px-4 py-6 pb-[calc(16px+env(safe-area-inset-bottom))] sm:px-6">
+    <div className="relative z-[1] mx-auto flex min-h-dvh max-w-[840px] flex-col px-4 py-6 pb-[calc(16px+env(safe-area-inset-bottom))] sm:px-6">
       {/* Where you are, without numbering the screens: four questions is short enough that a
           "Step 2 of 4" label would be the loudest thing on a page that is mostly one field. */}
       <div className="mb-8 flex gap-1.5" role="presentation">
