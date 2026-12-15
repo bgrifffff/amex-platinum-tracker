@@ -13,8 +13,21 @@ export interface BridgeStatus {
 const LEARNED_KEY = 'amex-platinum-tracker.learned'
 const DISMISSED_KEY = 'amex-platinum-tracker.dismissed'
 
+/**
+ * Where the Plaid bridge lives.
+ *
+ * On the web this is empty, so `/api/status` stays a same-origin path and Vite's dev proxy
+ * (or whatever serves the built site) forwards it. A packaged app has no proxy and no server
+ * of its own: it loads from `capacitor://localhost`, where a relative `/api` resolves to the
+ * app bundle and finds nothing. There it needs the bridge's full address, which is also the
+ * thing that has to change when the bridge stops being a process on one laptop.
+ *
+ * Set `VITE_API_BASE` at build time, with no trailing slash.
+ */
+const API_BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '')
+
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
+  const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
   })

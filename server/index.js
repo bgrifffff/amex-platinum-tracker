@@ -34,7 +34,17 @@ const plaid = new PlaidClient({
 })
 
 const app = express()
-app.use(cors({ origin: ['http://localhost:5273', 'http://127.0.0.1:5273'] }))
+// The web app in development, and the packaged iOS app, which WKWebView serves from a
+// capacitor:// origin rather than from a host. Listed rather than opened up, because this
+// bridge holds a token that can read a real statement.
+app.use(cors({
+  origin: [
+    'http://localhost:5273',
+    'http://127.0.0.1:5273',
+    'capacitor://localhost',
+    'ionic://localhost',
+  ],
+}))
 app.use(express.json())
 
 function fail(res, err, where) {
