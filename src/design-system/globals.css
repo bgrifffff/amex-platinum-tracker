@@ -162,10 +162,20 @@ body::before {
 .ds-scene { background: var(--ds-scene); }
 /* The demo's device preview: inside the frame, no desktop scrollbar, as on a real device.
    The frame also draws that device's status bar over the top, and sets its height here, so
-   the app starts below it the way it would clear a real screen's safe area. */
+   the app starts below it the way it would clear a real screen's safe area.
+   The panel's own top margin then absorbs what the bar already took, instead of adding a
+   second one under it: the gap above the panel is the margin or the bar, whichever is
+   larger, never the two stacked. */
 .in-device { scrollbar-width: none; }
 .in-device ::-webkit-scrollbar { display: none; }
 .in-device body { padding-top: var(--ds-device-status-bar, 0px); }
+.in-device main {
+  margin-top: max(0.75rem, calc(4rem - var(--ds-device-status-bar, 0px)));
+  /* Nested, so it always follows the line above: as a separate block it lost to it. */
+  @media (min-width: 640px) {
+    margin-top: max(0.75rem, calc(5rem - var(--ds-device-status-bar, 0px)));
+  }
+}
 /* Drag scrolling in the device frames (src/dragScroll.ts): a fingertip dot replaces the
    cursor, and text doesn't select mid-drag. */
 .drag-scroll, .drag-scroll * { cursor: none !important; }
