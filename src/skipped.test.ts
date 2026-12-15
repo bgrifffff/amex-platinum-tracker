@@ -21,10 +21,10 @@ function skipping(...keys: string[]) {
 describe('periods the cardholder cannot use', () => {
   it('drops a skipped annual credit out of what is on offer', () => {
     const before = yearTotals(benefits, noClaims, 2026, NOW, OPENED)
-    // CLEAR was billed for 2026 before the card existed, so its $209 was never reachable.
+    // CLEAR was billed for 2026 before the card existed, so its $219 was never reachable.
     const after = yearTotals(benefits, noClaims, 2026, NOW, OPENED, skipping('clear|2026'))
 
-    expect(before.available - after.available).toBe(209)
+    expect(before.available - after.available).toBe(219)
   })
 
   it('drops only the named period of a monthly credit', () => {
@@ -50,7 +50,7 @@ describe('periods the cardholder cannot use', () => {
 
   it('leaves everything else untouched', () => {
     const after = yearTotals(benefits, noClaims, 2026, NOW, OPENED, skipping('clear|2026'))
-    const expectedWithoutClear = 1354 - 209
+    const expectedWithoutClear = 1364 - 219
     expect(after.available).toBe(expectedWithoutClear)
   })
 

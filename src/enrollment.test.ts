@@ -41,8 +41,8 @@ describe('enrollment', () => {
   it('counts the money that will not pay out until enrollment happens', () => {
     const stuck = live({}).filter((b) => b.enabled && !b.enrolled)
     const perPeriod = stuck.reduce((sum, b) => sum + b.amount, 0)
-    // airline 200 + resy 100 + lululemon 75 + digital 25 + uber-one 120 + clear 209
+    // airline 200 + resy 100 + lululemon 75 + digital 25 + uber-one 120 + clear 219
     // + equinox 25 + oura 200
-    expect(perPeriod).toBe(954)
+    expect(perPeriod).toBe(964)
   })
 })

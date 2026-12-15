@@ -101,11 +101,11 @@ export const BENEFITS: Benefit[] = [
   {
     id: 'clear',
     name: 'CLEAR Plus membership credit',
-    amount: 209,
+    amount: 219,
     cadence: 'annual',
     category: 'Travel',
     enroll: true,
-    confidence: 'check',
+    confidence: 'verified',
   },
   {
     id: 'equinox',
@@ -115,7 +115,7 @@ export const BENEFITS: Benefit[] = [
     category: 'Wellness',
     enroll: true,
     confidence: 'check',
-    note: 'Up to $300 a year on Equinox club memberships or Equinox+. Reported as both a monthly $25 and an annual $300. Adjust the cadence if your statement differs.',
+    note: 'Up to $300 a year on Equinox club memberships or Equinox+. Reported as both a monthly $25 and an annual $300, so adjust the cadence if your statement differs. Amex\u2019s public benefits page no longer lists this credit, so keep an eye on your statement in case it ends.',
   },
   {
     id: 'oura',

@@ -150,7 +150,8 @@ export const TERMS: Record<string, TermsRecord> = {
   'walmart-plus': {
     rule:
       'Covers one auto-renewing monthly Walmart+ membership, up to $12.95 plus tax a month. ' +
-      'The annual plan doesn\u2019t qualify.',
+      'The annual plan doesn\u2019t qualify. Amex still lists this credit, but it stays off here ' +
+      'until you turn it on in Settings.',
     sources: [CARD],
     expect: ['$12.95', 'monthly Walmart+ membership'],
     checked: '2026-12-15',

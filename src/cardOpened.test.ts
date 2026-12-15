@@ -65,7 +65,7 @@ describe('yearTotals with an opening date', () => {
       + 75        // lululemon, Q4
       + 300       // hotel, Jul-Dec
       + 200       // airline, annual
-      + 209       // CLEAR, annual
+      + 219       // CLEAR, annual
       + 120       // Uber One, annual
       + 200       // Oura Ring, annual
 
