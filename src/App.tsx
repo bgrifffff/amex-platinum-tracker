@@ -8,6 +8,7 @@ import {
 } from '@/design-system'
 import { motionDuration } from './design-system/lib/utils'
 import { DateField } from './components/DateField'
+import { Onboarding } from './components/Onboarding'
 import { SummaryHero } from './components/SummaryHero'
 import { StippleBackground } from './components/StippleBackground'
 import { CADENCE_NOUN, CreditRow, daysPhrase, deadlineTone } from './components/BenefitCard'
@@ -369,6 +370,30 @@ export default function App() {
 
   const groupHead = 'mx-1 mb-2.5 flex flex-wrap items-center justify-between gap-3'
   const groupTitle = 'm-0 text-body font-medium'
+
+  // First run comes before everything else on the page, including the header and the gear:
+  // there is nothing to go back to yet, and a figure in a hero built from defaults nobody
+  // has confirmed is exactly what setup exists to stop showing.
+  if (!t.state.onboarded) {
+    return (
+      <ThemeProvider appearance={appearance}>
+        <StippleBackground />
+        <Onboarding
+          benefits={t.benefits}
+          annualFee={t.state.annualFee}
+          cardOpened={t.state.cardOpened}
+          today={now}
+          linked={Boolean(bridge.status?.linked)}
+          setAnnualFee={t.setAnnualFee}
+          setCardOpened={t.setCardOpened}
+          setEnabled={(id, enabled) => t.setOverride(id, { enabled })}
+          onRefresh={bridge.refresh}
+          onError={bridge.setError}
+          onDone={() => t.setOnboarded(true)}
+        />
+      </ThemeProvider>
+    )
+  }
 
   return (
     <ThemeProvider appearance={appearance}>

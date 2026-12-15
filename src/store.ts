@@ -42,6 +42,12 @@ export interface AppState {
    * missed would blame them for something they could not have done.
    */
   skipped: Record<string, Record<string, boolean>>
+  /**
+   * False until first-run setup has been answered or skipped. A stored state that predates
+   * this field belongs to someone already using the app, so it reads as true: setup exists
+   * to ask questions whose answers they have already given.
+   */
+  onboarded: boolean
 }
 
 function emptyState(): AppState {
@@ -54,10 +60,16 @@ function emptyState(): AppState {
     oneOffs: {},
     enrolled: {},
     skipped: {},
+    onboarded: false,
   }
 }
 
-function load(): AppState {
+/**
+ * Exported for the first-run test. Whether a stored state counts as already set up is the
+ * one piece of this that silently ruins an existing install if it is wrong: get it backwards
+ * and everyone who already uses the app is marched back through setup.
+ */
+export function load(): AppState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return emptyState()
@@ -71,6 +83,7 @@ function load(): AppState {
       oneOffs: parsed.oneOffs ?? {},
       enrolled: parsed.enrolled ?? {},
       skipped: parsed.skipped ?? {},
+      onboarded: parsed.onboarded ?? true,
     }
   } catch {
     return emptyState()
@@ -203,12 +216,16 @@ export function useTracker() {
     })
   }, [])
 
+  const setOnboarded = useCallback((onboarded: boolean) => {
+    setState((s) => ({ ...s, onboarded }))
+  }, [])
+
   const importState = useCallback((incoming: AppState) => setState(incoming), [])
 
   return {
     state, benefits, claimFor, setUsed, setOverride, resetOverride,
     setAnnualFee, setCardOpened, setEnrolled, setSkipped, isSkipped, setOneOffYear,
-    clearYear, importState,
+    clearYear, importState, setOnboarded,
     oneOffs: ONE_OFFS,
   }
 }

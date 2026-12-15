@@ -10,7 +10,7 @@ import { UNDETECTABLE, type LearnedRule, type MatchResult, type Txn } from '../m
 import { fmtMoney, shortDate, shortIsoDate } from '../periods'
 import type { LiveBenefit } from '../store'
 
-function LinkButton({ onLinked, onError, label }: {
+export function LinkButton({ onLinked, onError, label }: {
   onLinked: () => void
   onError: (m: string) => void
   label: string

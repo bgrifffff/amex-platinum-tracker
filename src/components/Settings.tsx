@@ -173,6 +173,9 @@ export function Settings({
           oneOffs: parsed.oneOffs ?? {},
           enrolled: parsed.enrolled ?? state.enrolled,
           skipped: parsed.skipped ?? {},
+          // Anyone with a backup to restore has been through setup, whether or not the file
+          // is old enough to say so.
+          onboarded: true,
         })
       } catch {
         setImportError('That file isn’t a backup from this app. Look for a platinum-tracker file ending in .json.')
