@@ -223,7 +223,22 @@
 .has-device-bar body { padding-top: 76px; }
 
 /* The live stippled scene (StippleBackground). It covers the root scene once WebGL runs. */
-.stipple-bg { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Hidden until it has colors and a running loop. It sits above the root scene now, so a
+   canvas that is present but not yet drawing would cover the page with its own blank
+   black rather than letting the scene underneath show. */
+.stipple-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+.stipple-bg[data-live='true'] {
+  opacity: 1;
+  transition: opacity var(--ds-motion-duration-emphasis) linear;
+}
 
 /* The frosted panel the whole app sits in, like the phone in the reference. */
 .glass-panel {

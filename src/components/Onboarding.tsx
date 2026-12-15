@@ -164,11 +164,14 @@ export function Onboarding({
         )}
       </div>
 
+      {/* Wraps rather than crushing, like the rows in List: three controls and a button
+          named for the whole of American Express do not fit one phone-width line, and a
+          primary action with its last letter cut off is worse than one on its own line. */}
       {step !== 'what' && (
-        <div className="glass sticky bottom-4 mt-8 flex items-center justify-between gap-3 rounded-lg px-3 py-2">
+        <div className="glass sticky bottom-4 mt-8 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg px-3 py-2">
           <Button variant="text" onClick={back}>Back</Button>
           {step === 'connect' && !linked ? (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
               <Button variant="text" onClick={next}>Not now</Button>
               <LinkButton label="Connect American Express" onLinked={() => { onRefresh(); next() }} onError={onError} />
             </div>

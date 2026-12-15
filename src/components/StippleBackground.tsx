@@ -109,14 +109,26 @@ void main() {
 }
 `
 
-function readColors(): number[] {
+/**
+ * The scene's nine colors, read off the theme at runtime.
+ *
+ * Returns null when a token doesn't resolve, which happens if this runs before the
+ * stylesheet has applied. Falling back to black per channel, as this used to, paints an
+ * opaque black scene over the whole page: the one failure that makes the app unreadable
+ * rather than merely plain. The CSS scene underneath is the right answer instead.
+ */
+function readColors(): number[] | null {
   const probe = document.createElement('span')
   probe.style.display = 'none'
   document.body.appendChild(probe)
   const out: number[] = []
   for (const name of TOKENS) {
     probe.style.color = `var(--ds-color-${name})`
-    const m = getComputedStyle(probe).color.match(/[\d.]+/g) ?? ['0', '0', '0']
+    const m = getComputedStyle(probe).color.match(/[\d.]+/g)
+    if (!m || m.length < 3 || m.some((v) => !Number.isFinite(Number(v)))) {
+      probe.remove()
+      return null
+    }
     out.push(Number(m[0]) / 255, Number(m[1]) / 255, Number(m[2]) / 255)
   }
   probe.remove()
@@ -173,7 +185,15 @@ export function StippleBackground() {
     document.documentElement.addEventListener('pointerleave', onLeave)
     window.addEventListener('blur', onLeave)
 
-    const setColors = () => gl.uniform3fv(uC, new Float32Array(readColors()))
+    /** Keeps the last good set, so a theme swap that reads early doesn't black the scene. */
+    const first = readColors()
+    if (!first) return
+    let colors: number[] = first
+    const setColors = () => {
+      const next = readColors()
+      if (next) colors = next
+      gl.uniform3fv(uC, new Float32Array(colors))
+    }
     setColors()
     // Light and dark swap the tokens; pick the new ones up.
     const themeWatch = new MutationObserver(setColors)
