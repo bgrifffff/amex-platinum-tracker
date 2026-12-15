@@ -72,7 +72,9 @@ export interface ListRowProps {
   asLabel?: boolean
 }
 
-const ROW = 'flex w-full items-center gap-3 rounded-sm bg-transparent px-2 py-3 text-left text-text'
+// Wraps rather than crushing: a row whose trailing control cannot sit beside a title of
+// at least 10rem puts that control on its own line instead.
+const ROW = 'flex w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-sm bg-transparent px-2 py-3 text-left text-text'
 
 /**
  * One settings or sync row. Tappable rows open a Sheet; never put a second action
@@ -87,7 +89,7 @@ export function ListRow({ leading, title, subtitle, progress, trailing, meta, on
     <span data-leading className={cn('flex size-5 shrink-0 items-center justify-center [&_svg]:size-5', muted && 'opacity-50 saturate-50')} aria-hidden>{leading}</span>
   ) : null
   const body = (
-    <div className={cn('min-w-0 flex-1', muted && 'opacity-60')}>
+    <div className={cn('min-w-[10rem] flex-1', muted && 'opacity-60')}>
       <div className="text-body font-medium">{title}</div>
       {subtitle && (
         <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-body-sm text-text-secondary">{subtitle}</div>

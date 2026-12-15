@@ -253,9 +253,9 @@ export function CreditsToSort({ match, benefits, teach, dismiss, undismiss, dism
   if (match.unclaimed.length === 0 && match.refunds.length === 0) return null
 
   const picker = (t: { id: string; name: string }, canDismiss: boolean) => (
-    <div className="flex items-center gap-1">
+    <div className="flex flex-1 flex-wrap items-center justify-end gap-1">
       <Select onValueChange={(v) => teach(t.name, v)}>
-        <SelectTrigger className="w-[190px]" aria-label={`Assign ${t.name} to a benefit`}>
+        <SelectTrigger className="w-[190px] max-w-full" aria-label={`Assign ${t.name} to a benefit`}>
           <SelectValue placeholder="Pick a benefit" />
         </SelectTrigger>
         <SelectContent>
