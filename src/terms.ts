@@ -47,6 +47,9 @@ export interface TermsRecord {
  * off the pages listed, so an entry without that reading would be a lie the checker then
  * reports on.
  */
+/** Amex's own card page, which carries the published wording for most of these credits. */
+const CARD = 'https://www.americanexpress.com/us/credit-cards/card/platinum/'
+
 export const TERMS: Record<string, TermsRecord> = {
   hotel: {
     rule:
@@ -64,6 +67,102 @@ export const TERMS: Record<string, TermsRecord> = {
       'https://www.americanexpress.com/en-us/travel/platinum-card-hotel-programs/',
     ],
     expect: ['two-night', 'Fine Hotels'],
+    checked: '2026-12-15',
+  },
+
+  airline: {
+    rule:
+      'Pick one qualifying airline each January in your Amex account. Up to $200 a calendar ' +
+      'year on incidental fees: checked bags, seat fees, flight changes, overweight bags, ' +
+      'lounge day passes, pet kennels and phone bookings. Never the ticket itself. Buying a ' +
+      'small gift card on some airlines is a known workaround.',
+    sources: [CARD],
+    expect: ['selected qualifying airline', 'flight-change fees'],
+    checked: '2026-12-15',
+  },
+
+  resy: {
+    rule:
+      'Up to $100 a quarter on eligible purchases at qualifying US Resy restaurants. ' +
+      'Enrollment required. The quarters don\u2019t roll over.',
+    sources: [CARD],
+    expect: ['$100 in statement credits each quarter', 'qualifying U.S. Resy restaurants'],
+    checked: '2026-12-15',
+  },
+
+  lululemon: {
+    rule:
+      'Up to $75 a quarter at US lululemon stores and lululemon.com. Outlets are excluded. ' +
+      'Enrollment required.',
+    sources: [CARD],
+    expect: ['U.S. lululemon retail stores (excluding outlets)', '$75 in statement credits each quarter'],
+    checked: '2026-12-15',
+  },
+
+  'digital-entertainment': {
+    rule:
+      'Up to $25 a month on Disney+ (and the Disney+ bundle), ESPN, Hulu, Paramount+, ' +
+      'Peacock, YouTube Premium, YouTube TV, The New York Times and The Wall Street Journal. ' +
+      'Netflix, Spotify and Max don\u2019t count. Subscribe directly with the service: charges ' +
+      'through an app store usually don\u2019t qualify. Enrollment required.',
+    sources: [CARD],
+    expect: ['$25 in statement credits each month', 'YouTube TV', 'The Wall Street Journal'],
+    checked: '2026-12-15',
+  },
+
+  'uber-cash': {
+    rule:
+      'Add the Platinum as a payment method in your Uber account to receive it. $15 a month ' +
+      'plus a $20 bonus in December, for rides and Uber Eats in the US. Unused Uber Cash is ' +
+      'forfeited at month end; it doesn\u2019t accumulate.',
+    sources: [CARD],
+    expect: ['$15 in Uber Cash each month', 'bonus $20 in December'],
+    checked: '2026-12-15',
+  },
+
+  'uber-one': {
+    rule:
+      'Separate from Uber Cash. Up to $120 a calendar year after you buy an auto-renewing ' +
+      'Uber One membership with the card.',
+    sources: [CARD],
+    expect: ['$120 in statement credits each calendar year', 'auto-renewing Uber One membership'],
+    checked: '2026-12-15',
+  },
+
+  clear: {
+    rule:
+      'Up to $219 a calendar year after you pay for an auto-renewing CLEAR+ membership, ' +
+      'taxes and fees excluded.',
+    sources: [CARD],
+    expect: ['$219 in statement credits per calendar year', 'CLEAR+ Membership'],
+    checked: '2026-12-15',
+  },
+
+  oura: {
+    rule:
+      'Up to $200 a calendar year when you buy an Oura Ring at ouraring.com with the card. ' +
+      'Enrollment required.',
+    sources: [CARD],
+    expect: ['$200 in statement credits', 'ouraring.com'],
+    checked: '2026-12-15',
+  },
+
+  'walmart-plus': {
+    rule:
+      'Covers one auto-renewing monthly Walmart+ membership, up to $12.95 plus tax a month. ' +
+      'The annual plan doesn\u2019t qualify.',
+    sources: [CARD],
+    expect: ['$12.95', 'monthly Walmart+ membership'],
+    checked: '2026-12-15',
+  },
+
+  'global-entry': {
+    rule:
+      'Charge the application fee to the card. Global Entry is reimbursed $120 once every ' +
+      'four years; TSA PreCheck up to $85 for a five-year membership booked through an ' +
+      'official enrollment provider. Global Entry includes TSA PreCheck.',
+    sources: [CARD],
+    expect: ['statement credit every 4 years after you apply for Global Entry', 'TSA PreCheck'],
     checked: '2026-12-15',
   },
 }

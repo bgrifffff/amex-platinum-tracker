@@ -27,9 +27,14 @@ const dry = process.argv.includes('--dry')
  */
 function loadTerms() {
   const src = readFileSync(join(root, 'src/terms.ts'), 'utf8')
+  // Records may name a shared URL by a const rather than repeating it, so resolve those
+  // first. Without this a record's sources parse as empty and the credit goes unwatched.
+  const consts = Object.fromEntries(
+    [...src.matchAll(/^const ([A-Z][A-Z0-9_]*) = '([^']+)'/gm)].map((m) => [m[1], m[2]]),
+  )
   const out = {}
   // Each record: an id, then the first sources/expect/checked arrays that follow it.
-  const block = /^ {2}([a-z0-9-]+): \{$/gm
+  const block = /^ {2}'?([a-z0-9-]+)'?: \{$/gm
   let m
   while ((m = block.exec(src))) {
     const rest = src.slice(m.index)
@@ -37,7 +42,17 @@ function loadTerms() {
     const body = rest.slice(0, end === -1 ? undefined : end)
     const list = (name) => {
       const hit = new RegExp(`${name}: \\[([^\\]]*)\\]`, 's').exec(body)
-      return hit ? [...hit[1].matchAll(/'([^']+)'/g)].map((x) => x[1]) : []
+      if (!hit) return []
+      return hit[1]
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .map((part) => {
+          const quoted = /^'(.*)'$/s.exec(part)
+          if (quoted) return quoted[1]
+          return consts[part] ?? null
+        })
+        .filter((v) => v !== null)
     }
     const checked = /checked: '([^']+)'/.exec(body)
     out[m[1]] = { sources: list('sources'), expect: list('expect'), checked: checked?.[1] ?? null }
@@ -80,10 +95,18 @@ if (ids.length === 0) {
 const today = new Date().toISOString().slice(0, 10)
 const alerts = {}
 const unreachable = []
+const broken = []
 
 for (const id of ids) {
   const { sources, expect } = terms[id]
-  if (expect.length === 0 || sources.length === 0) continue
+  // A record that parses to nothing is a bug in the record or in this loader, not a credit
+  // with no rule. Skipping it quietly would leave the credit unwatched and say everything
+  // was fine, which is the one answer this script must never give wrongly.
+  if (expect.length === 0 || sources.length === 0) {
+    console.error(`BROKEN   ${id}: ${sources.length} sources, ${expect.length} phrases parsed`)
+    broken.push(id)
+    continue
+  }
 
   /** A phrase counts as present if ANY source still carries it. */
   const seen = new Set()
@@ -124,5 +147,9 @@ if (!dry) {
 }
 
 const changed = Object.keys(alerts).length
+if (broken.length > 0) {
+  console.error(`\n${broken.length} record(s) could not be read: ${broken.join(', ')}`)
+  process.exit(2)
+}
 console.log(changed === 0 ? '\nNo terms changes found.' : `\n${changed} credit(s) need checking by hand.`)
 process.exit(changed === 0 ? 0 : 1)

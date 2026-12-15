@@ -10,6 +10,7 @@ import { DateField } from './DateField'
 import { CADENCE_LABEL, fmtMoney, type Cadence } from '../periods'
 import { annualValue, type AppState, type LiveBenefit, type Override } from '../store'
 import { BENEFITS, type OneOffBenefit } from '../benefits'
+import { noteFor } from '../terms'
 
 const CADENCES: Cadence[] = ['monthly', 'quarterly', 'semiannual', 'annual']
 
@@ -81,6 +82,9 @@ export function Settings({
 
   const editingBenefit = benefits.find((b) => b.id === editing)
   const editingOneOffItem = oneOffs.find((o) => o.id === editingOneOff)
+  const oneOffNote = editingOneOffItem
+    ? noteFor(editingOneOffItem.id, editingOneOffItem.note ?? '', today)
+    : ''
 
   function openBenefit(b: LiveBenefit, el: HTMLElement) {
     opener.current = el
@@ -404,6 +408,13 @@ export function Settings({
             onKeyDown={(e) => { if (e.key === 'Enter') commitYear() }}
           />
         </Field>
+        {/* A multi-year credit is the one you reach for least often, so the rule for
+            claiming it is the thing you are least likely to remember. */}
+        {oneOffNote && (
+          <div className="glass mt-3 rounded-lg px-4 py-3 text-body-sm text-text-secondary">
+            <p className="m-0">{oneOffNote}</p>
+          </div>
+        )}
       </Sheet>
 
       <AlertDialog open={pending !== null} onOpenChange={(o) => { if (!o) setPending(null) }}>

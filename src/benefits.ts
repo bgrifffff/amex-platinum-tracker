@@ -51,7 +51,6 @@ export const BENEFITS: Benefit[] = [
     category: 'Travel',
     enroll: true,
     confidence: 'verified',
-    note: 'Pick one qualifying airline each January in your Amex account. Covers checked bags, seat assignments and lounge day passes, not the ticket itself. Buying a small gift card on some airlines is a known workaround.',
   },
   {
     id: 'resy',
@@ -60,8 +59,7 @@ export const BENEFITS: Benefit[] = [
     cadence: 'quarterly',
     category: 'Dining',
     enroll: true,
-    confidence: 'check',
-    note: 'Most 2026 sources say $100 per quarter ($400/yr); a few list $75 per quarter ($300/yr). Confirm your amount in the Amex app. US Resy-booked restaurants only.',
+    confidence: 'verified',
   },
   {
     id: 'lululemon',
@@ -71,7 +69,6 @@ export const BENEFITS: Benefit[] = [
     category: 'Shopping',
     enroll: true,
     confidence: 'verified',
-    note: 'US stores and lululemon.com. Outlet locations excluded.',
   },
   {
     id: 'digital-entertainment',
@@ -81,7 +78,6 @@ export const BENEFITS: Benefit[] = [
     category: 'Entertainment',
     enroll: true,
     confidence: 'verified',
-    note: 'Eligible: Disney+ (and the Disney+ bundle), ESPN, Hulu, Paramount+, Peacock, YouTube Premium, YouTube TV, The New York Times and The Wall Street Journal. Netflix, Spotify and Max do not count. You must subscribe directly with the service: charges through an app store, a cable bundle or any reseller are excluded, as are gift cards. The $25 is a monthly pool across all eligible charges combined, so two $12 services use it up.',
   },
   {
     id: 'uber-cash',
@@ -92,7 +88,6 @@ export const BENEFITS: Benefit[] = [
     enroll: false,
     confidence: 'verified',
     monthOverrides: { 11: 35 },
-    note: 'Add the Platinum as a payment method in your Uber account to receive it. $15 a month plus a $20 bonus in December. Unused Uber Cash is forfeited at month end. It doesn\u2019t accumulate.',
   },
   {
     id: 'uber-one',
@@ -101,8 +96,7 @@ export const BENEFITS: Benefit[] = [
     cadence: 'annual',
     category: 'Transport',
     enroll: true,
-    confidence: 'check',
-    note: 'Separate from Uber Cash. Requires an auto-renewing Uber One membership charged to the card. Confirm the amount and whether it pays monthly or annually on your statement.',
+    confidence: 'verified',
   },
   {
     id: 'clear',
@@ -112,7 +106,6 @@ export const BENEFITS: Benefit[] = [
     category: 'Travel',
     enroll: true,
     confidence: 'check',
-    note: 'Sources list both $209 and $219, tracking CLEAR’s own price changes. Set this to whatever CLEAR actually bills you.',
   },
   {
     id: 'equinox',
@@ -131,8 +124,7 @@ export const BENEFITS: Benefit[] = [
     cadence: 'annual',
     category: 'Wellness',
     enroll: true,
-    confidence: 'check',
-    note: 'Added after a "Platinum Oura Ring Credit" appeared on a real statement. The amount and the reset period are inferred from a single posted credit rather than from a published benefit list, so check both against your Amex account.',
+    confidence: 'verified',
   },
   {
     id: 'walmart-plus',
@@ -141,9 +133,8 @@ export const BENEFITS: Benefit[] = [
     cadence: 'monthly',
     category: 'Shopping',
     enroll: false,
-    confidence: 'check',
+    confidence: 'verified',
     retired: true,
-    note: 'Covers a monthly Walmart+ membership (not the annual plan). Only one 2026 source still lists this; others have dropped it. Off by default. Turn it on if it\u2019s still on your card.',
   },
   {
     id: 'saks',
@@ -163,7 +154,8 @@ export interface OneOffBenefit {
   name: string
   amount: number
   everyYears: number
-  note: string
+  /** Omitted when `TERMS` in terms.ts owns this credit's fine print. */
+  note?: string
 }
 
 export const ONE_OFFS: OneOffBenefit[] = [
@@ -172,7 +164,6 @@ export const ONE_OFFS: OneOffBenefit[] = [
     name: 'Global Entry / TSA PreCheck / NEXUS application fee',
     amount: 120,
     everyYears: 4,
-    note: 'Reimbursed once every four years for Global Entry ($120) or once every 4.5 years for TSA PreCheck. Charge the application fee directly to the card.',
   },
 ]
 

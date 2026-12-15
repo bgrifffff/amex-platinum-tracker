@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { BENEFITS } from './benefits'
+import { BENEFITS, ONE_OFFS } from './benefits'
 import { TERMS, noteFor, pendingChange } from './terms'
 
 const on = (d: string) => new Date(d + 'T12:00:00')
 
 describe('terms records', () => {
+  const known = [...BENEFITS, ...ONE_OFFS]
+
   it('names a benefit that exists', () => {
     for (const id of Object.keys(TERMS)) {
-      expect(BENEFITS.some((b) => b.id === id), `${id} is not a benefit`).toBe(true)
+      expect(known.some((b) => b.id === id), `${id} is not a benefit`).toBe(true)
     }
   })
 
@@ -22,7 +24,15 @@ describe('terms records', () => {
   /** A benefit the record owns must not also carry its own note, or the two will drift. */
   it('owns the note outright', () => {
     for (const id of Object.keys(TERMS)) {
-      expect(BENEFITS.find((b) => b.id === id)?.note, `${id} has a second note`).toBeUndefined()
+      expect(known.find((b) => b.id === id)?.note, `${id} has a second note`).toBeUndefined()
+    }
+  })
+
+  /** A credit with no record must still say something, or its sheet has an empty box. */
+  it('leaves no credit without a note from one side or the other', () => {
+    for (const b of known) {
+      const has = Boolean(TERMS[b.id]?.rule || b.note)
+      expect(has, `${b.name} has no note and no terms record`).toBe(true)
     }
   })
 })
