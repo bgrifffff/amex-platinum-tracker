@@ -28,7 +28,7 @@ type PipState = 'open' | 'used' | 'partial' | 'missed' | 'skipped' | 'na' | 'fut
 /** One period square. The legend uses the same function, so the two can't drift. */
 function pipClass(state: PipState, opts: { current?: boolean; small?: boolean } = {}) {
   return cn(
-    'flex w-full items-center justify-center rounded-sm p-0 text-body leading-none transition-[background-color,transform] duration-100',
+    'flex w-full items-center justify-center rounded-sm p-0 text-body leading-none transition-[background-color,transform] duration-short',
     opts.small ? 'size-5 rounded-xs text-[11px]' : 'h-10',
     // Today's period gets a bar underneath, so it can't be mistaken for the keyboard focus ring.
     'relative',

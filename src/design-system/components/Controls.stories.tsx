@@ -55,7 +55,10 @@ export const TextFields: Story = {
   ),
 }
 
-/** Outlined inside forms, tonal when it sits in a header as a filter. */
+/**
+ * Outlined inside forms, tonal when it sits in a header as a filter, quiet when that filter
+ * shouldn't pull the eye away from the heading it sits beside.
+ */
 export const Selects: Story = {
   render: () => (
     <div className="flex flex-wrap items-end gap-4">
@@ -71,6 +74,13 @@ export const Selects: Story = {
         <SelectTrigger variant="tonal" aria-label="Year"><SelectValue /></SelectTrigger>
         <SelectContent>
           {['2025', '2026', '2027'].map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}
+        </SelectContent>
+      </Select>
+      <Select defaultValue="deadline">
+        <SelectTrigger variant="quiet" aria-label="Sort order">By deadline</SelectTrigger>
+        <SelectContent align="end">
+          <SelectItem value="deadline">By deadline</SelectItem>
+          <SelectItem value="category">By category</SelectItem>
         </SelectContent>
       </Select>
     </div>

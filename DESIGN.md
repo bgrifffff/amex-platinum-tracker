@@ -128,6 +128,35 @@ ask the user to act. The hero, the banner and every other container are neutral.
   back arrow), `SectionHeader` (`h2`) at `text-title-md`, and group or card headings (`h3`) at
   `text-body` medium.
 
+## Motion
+
+Durations and easings are tokens, the way color is. Never write a number: use the classes
+below with `ease-standard`, or `ease-spring` where a control snaps to a new position.
+`no-raw-motion.test.ts` fails on a hand-written `300ms`, `cubic-bezier(...)`, `duration-300`
+or `ease-[...]`.
+
+| Class | Length | For |
+| --- | --- | --- |
+| `duration-short` | 120ms | The interface answering a finger: hover, press, a color change |
+| `duration-medium` | 200ms | Something appearing or flipping: menus, sheets, the snackbar, a switch |
+| `duration-long` | 300ms | Something travelling: a progress fill, a row moving to a new place, a view transition |
+| `duration-emphasis` | 500ms | A change in shape or layout worth following: the device frame, a quarter turn, the segmented thumb |
+| `duration-reveal` | 1200ms | Once a visit, on first paint: the fee ring and the figure it counts to |
+
+- The first three cover almost everything. `emphasis` and `reveal` are specific moments, and
+  a screen should hold at most one of them.
+- `ease-standard` goes on everything, entering and leaving. `ease-spring` overshoots, so it
+  belongs only on a control landing in a new position, never on something appearing and never
+  on a size change, where the overshoot reads as a glitch.
+- Motion driven from JavaScript reads the same tokens through `motionDuration()`, so the
+  hero's count-up and the ring drawing beside it run the same length.
+- Stagger as a fraction of a duration
+  (`calc(var(--ds-motion-duration-emphasis) * 0.45)`), never a second number, so retiming a
+  token retimes the stagger with it.
+- **Reduced motion cancels all of it.** One global rule cuts every animation and transition to
+  0.01ms. Motion can emphasize a change; it can never be the only thing that reports one.
+  Every state has to be legible in a still frame.
+
 ## Writing in the UI
 
 - Sentence case everywhere. No all-caps labels, no exclamation marks.

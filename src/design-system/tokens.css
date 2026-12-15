@@ -193,10 +193,13 @@
   --ds-radius-lg: 16px; /** Cards, tiles, banners. */
   --ds-radius-xl: 28px; /** The hero panel and sheets. */
   --ds-radius-full: 999px; /** Buttons, chips, tabs, counts. */
-  --ds-motion-duration-short: 0.12s; /** Hover and press feedback. */
-  --ds-motion-duration-medium: 0.2s; /** Snackbars, sheets, nav indicators. */
-  --ds-motion-duration-long: 0.3s; /** Progress fills and view transitions. */
-  --ds-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ds-motion-duration-short: 0.12s; /** The interface answering a finger: hover, press, a color change. */
+  --ds-motion-duration-medium: 0.2s; /** Something appearing or flipping: menus, sheets, the snackbar, a switch. */
+  --ds-motion-duration-long: 0.3s; /** Something travelling: a progress fill, a row moving to a new place, a view transition. */
+  --ds-motion-duration-emphasis: 0.5s; /** A change in shape or layout worth following: the device frame, a quarter turn, the segmented thumb. */
+  --ds-motion-duration-reveal: 1.2s; /** Once a visit, on first paint: the fee ring drawing to this year's total. */
+  --ds-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1); /** Everything, entering and leaving. Quick to start, settles gently. */
+  --ds-motion-easing-spring: cubic-bezier(0.34, 1.35, 0.64, 1); /** Overshoots and comes back. Only where a control snaps to a new position: the segmented thumb, the gear's quarter turn. */
 }
 
 :root, .light {

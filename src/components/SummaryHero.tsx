@@ -1,11 +1,16 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { fmtMoney } from '../periods'
+import { motionDuration } from '../design-system/lib/utils'
 
 const reduceMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Counts from the last shown value to `target`, easing out, in about 0.9s. */
-function useCountUp(target: number, ms = 900) {
+/**
+ * Counts from the last shown value to `target`, easing out, over the reveal token: the same
+ * span the ring takes to draw, so the number and the ring land together.
+ */
+function useCountUp(target: number) {
+  const [ms] = useState(() => motionDuration('--ds-motion-duration-reveal', 1200))
   const [shown, setShown] = useState(reduceMotion() ? target : 0)
   const from = useRef(shown)
   useEffect(() => {
@@ -30,20 +35,18 @@ function useCountUp(target: number, ms = 900) {
  * A ring that fills lilac to lavender toward the fee, like the dial in the reference, with a
  * white knob at its end. It stays in the theme's pinks when full, and only gains a glow.
  */
-function FeeRing({ pct, size, stroke, label, boxStyle, children }:
-  { pct: number; size: number; stroke: number; label?: string; boxStyle?: CSSProperties; children?: ReactNode }) {
+function FeeRing({ pct, valueNow, size, stroke, label, boxStyle, children }:
+  { pct: number; valueNow?: number; size: number; stroke: number; label?: string; boxStyle?: CSSProperties; children?: ReactNode }) {
   const id = useId()
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
-  // Start empty and fill on the next frame, so the ring draws itself in.
-  const [drawn, setDrawn] = useState(0)
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => setDrawn(pct))
-    return () => cancelAnimationFrame(raf)
-  }, [pct])
+  // `pct` already arrives animating, from the same count-up that drives the figure beside
+  // this, so the arc takes no transition of its own: one clock moves the number, the
+  // percentage and the arc together. `valueNow` is the settled value, so a screen reader is
+  // told where the ring ends up rather than read a number mid-climb.
   const done = pct >= 100
   const a11y = label
-    ? { role: 'progressbar', 'aria-valuenow': Math.round(pct), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': label }
+    ? { role: 'progressbar', 'aria-valuenow': Math.round(valueNow ?? pct), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': label }
     : { 'aria-hidden': true }
   return (
     <div className="relative shrink-0" style={boxStyle ?? { width: size, height: size }} {...a11y}>
@@ -64,11 +67,10 @@ function FeeRing({ pct, size, stroke, label, boxStyle, children }:
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeLinecap="round"
           style={{ strokeWidth: `calc(${stroke}px * (0.5 + 0.5 * var(--p, 0)))` }}
           stroke={`url(#${id})`} strokeDasharray={c}
-          strokeDashoffset={c * (1 - Math.min(100, drawn) / 100)}
-          className={`transition-[stroke-dashoffset] duration-[1200ms] ease-[cubic-bezier(0.2,0,0,1)] ${done ? 'hero-ring-glow' : ''}`} />
+          strokeDashoffset={c * (1 - Math.min(100, pct) / 100)}
+          className={done ? 'hero-ring-glow' : undefined} />
         {/* The knob rides the end of the arc: it starts at the top and turns with the fill. */}
-        <g className="transition-transform duration-[1200ms] ease-[cubic-bezier(0.2,0,0,1)]"
-          style={{ transformOrigin: 'center', transform: `rotate(${Math.min(100, drawn) * 3.6}deg)` }}>
+        <g style={{ transformOrigin: 'center', transform: `rotate(${Math.min(100, pct) * 3.6}deg)` }}>
           <circle cx={size - stroke / 2} cy={size / 2} r={stroke * 0.55} fill="var(--ds-color-knob)"
             style={{ filter: 'drop-shadow(0 1px 3px var(--ds-color-glass-shadow))', opacity: 'clamp(0, 1 - var(--p, 0) * 2, 1)' }} />
         </g>
@@ -103,7 +105,10 @@ const fadeIn = 'clamp(0, (var(--p) - 0.55) * 2.5, 1)'
  */
 export function SummaryHero({ openCount, used, fee }: SummaryHeroProps) {
   const amount = useCountUp(used)
-  const pct = Math.min(100, (used / Math.max(1, fee)) * 100)
+  // The ring and both percentages read off the counting figure, not the target, so nothing
+  // in the card shows a number the others haven't reached yet. `settled` is where it lands.
+  const pct = Math.min(100, (amount / Math.max(1, fee)) * 100)
+  const settled = Math.min(100, (used / Math.max(1, fee)) * 100)
   const covered = used >= fee
   const toGo = covered ? `Covered, ${fmtMoney(used - fee)} to spare` : `${fmtMoney(fee - used)} to go`
 
@@ -201,8 +206,8 @@ export function SummaryHero({ openCount, used, fee }: SummaryHeroProps) {
               <div className="num text-body font-medium">{Math.round(pct)}% of your fee</div>
               <div className="num text-label-sm text-text-secondary">{toGo}</div>
             </div>
-            <FeeRing pct={pct} size={132} stroke={12} boxStyle={ringBox}
-              label={`${Math.round(pct)} percent of the annual fee earned back`}>
+            <FeeRing pct={pct} valueNow={settled} size={132} stroke={12} boxStyle={ringBox}
+              label={`${Math.round(settled)} percent of the annual fee earned back`}>
               <div className="flex flex-col items-center" style={{ opacity: 'clamp(0, 1 - var(--p) * 2, 1)' }}>
                 <span className="num text-title-lg font-light leading-none">{Math.round(pct)}%</span>
               </div>

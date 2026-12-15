@@ -28,7 +28,7 @@ function SegmentedButton({ className, value, onValueChange, children, ...props }
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-y-1 left-1 rounded-full bg-surface-lowest shadow-elevation-1 transition-transform duration-[450ms] ease-[cubic-bezier(0.34,1.35,0.64,1)]"
+        className="pointer-events-none absolute inset-y-1 left-1 rounded-full bg-surface-lowest shadow-elevation-1 transition-transform duration-emphasis ease-spring"
         style={{ width: `calc((100% - 8px) / ${count})`, transform: `translateX(${index * 100}%)` }}
       />
       {children}
@@ -41,7 +41,7 @@ function SegmentedButtonItem({ className, children, ...props }: React.ComponentP
     <ToggleGroupPrimitive.Item
       className={cn(
         'relative z-10 inline-flex flex-1 items-center justify-center rounded-full px-4 text-label font-medium outline-none',
-        'text-text-secondary transition-colors duration-200',
+        'text-text-secondary transition-colors duration-medium',
         'hover:text-text data-[state=on]:text-text data-[state=on]:hover:bg-transparent',
         'focus-visible:ring-2 focus-visible:ring-ring',
         className,

@@ -10,19 +10,24 @@ const SelectValue = SelectPrimitive.Value
 /**
  * - `outlined`: inside forms and sheets, matching Input.
  * - `tonal`: a compact filter in a section header, like the year picker.
+ * - `quiet`: the same job as `tonal` where the filter shouldn't pull the eye. No fill until
+ *   you reach for it, so the heading beside it stays the loudest thing in the row. Pass the
+ *   value as a short phrase ("By deadline") instead of a `SelectValue`, and name the control
+ *   with a noun in `aria-label` ("Sort order"), which reads cleanly in front of that phrase.
  */
 function SelectTrigger({ className, children, variant = 'outlined', ...props }:
-  React.ComponentProps<typeof SelectPrimitive.Trigger> & { variant?: 'outlined' | 'tonal' }) {
+  React.ComponentProps<typeof SelectPrimitive.Trigger> & { variant?: 'outlined' | 'tonal' | 'quiet' }) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        'inline-flex items-center justify-between gap-2 text-body whitespace-nowrap outline-none transition-colors',
+        'inline-flex items-center justify-between gap-2 whitespace-nowrap outline-none transition-colors duration-short',
         'focus-visible:ring-2 focus-visible:ring-brand disabled:pointer-events-none disabled:opacity-40',
-        'data-[placeholder]:text-text-secondary [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-text-secondary',
-        variant === 'outlined'
-          ? 'h-10 w-full rounded-md bg-surface-high px-3 text-text hover:bg-surface-hover'
-          : 'h-9 rounded-full bg-surface-high px-4 font-medium text-text hover:bg-surface-hover pointer-coarse:h-10',
+        'data-[placeholder]:text-text-secondary [&_svg]:shrink-0 [&_svg]:text-text-secondary',
+        variant === 'outlined' && 'h-10 w-full rounded-md bg-surface-high px-3 text-body text-text hover:bg-surface-hover [&_svg]:size-4',
+        variant === 'tonal' && 'h-9 rounded-full bg-surface-high px-4 text-body font-medium text-text hover:bg-surface-hover pointer-coarse:h-10 [&_svg]:size-4',
+        // Quiet: the gap closes to the chevron and the hover surface is the only chrome.
+        variant === 'quiet' && 'h-9 gap-1 rounded-full px-2 text-label text-text-secondary hover:bg-surface-hover hover:text-text pointer-coarse:h-10 [&_svg]:size-3.5',
         className,
       )}
       {...props}

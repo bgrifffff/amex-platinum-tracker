@@ -54,7 +54,7 @@ function NavTrigger({ className, icon, label, badge, ...props }:
       {...props}
     >
       <span className={cn(
-        'hidden max-[600px]:flex h-8 w-16 items-center justify-center rounded-full transition-colors duration-200',
+        'hidden max-[600px]:flex h-8 w-16 items-center justify-center rounded-full transition-colors duration-medium',
         'group-data-[state=active]:bg-primary-container group-data-[state=active]:text-on-primary-container',
         'group-focus-visible:ring-2 group-focus-visible:ring-brand',
       )}>{icon}</span>

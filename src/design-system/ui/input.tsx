@@ -12,7 +12,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentPropsWithoutRef<
       data-slot="input"
       className={cn(
         'h-10 w-full min-w-0 rounded-md bg-surface-high px-3 text-body text-text outline-none',
-        'transition-[background-color,box-shadow] duration-150 placeholder:text-text-secondary',
+        'transition-[background-color,box-shadow] duration-short placeholder:text-text-secondary',
         'hover:bg-surface-hover focus-visible:bg-surface-lowest focus-visible:ring-2 focus-visible:ring-brand',
         'disabled:pointer-events-none disabled:opacity-40',
         'aria-invalid:ring-2 aria-invalid:ring-error',

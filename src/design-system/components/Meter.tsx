@@ -33,7 +33,7 @@ export function Meter({ value, max, label, size = 'medium', onHero, tone = 'goal
     >
       <span
         className={cn(
-          'block h-full rounded-full transition-[width] duration-300 ease-standard',
+          'block h-full rounded-full transition-[width] duration-long ease-standard',
           tone === 'used' ? 'fill-glow' : value >= max ? 'bg-success-fill' : 'fill-glow',
           value > 0 && (size === 'small' ? 'min-w-1.5' : 'min-w-3'),
         )}

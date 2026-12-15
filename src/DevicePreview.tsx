@@ -228,7 +228,7 @@ export function DevicePreview() {
         {/* Holds the scaled size in the layout, so the device stays centered. */}
         <div style={{ width: outerW * scale, height: outerH * scale }}>
           <div
-            className="origin-top-left transition-[width,height,border-radius] duration-500 ease-[cubic-bezier(0.2,0,0,1)]"
+            className="origin-top-left transition-[width,height,border-radius] duration-emphasis ease-standard"
             style={{
               width: outerW,
               height: outerH,

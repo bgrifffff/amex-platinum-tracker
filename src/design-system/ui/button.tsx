@@ -10,7 +10,7 @@ import { cn } from '@/design-system/lib/utils'
 const buttonVariants = cva(
   [
     'relative inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap select-none',
-    'transition-[background-color,color,box-shadow] duration-150 ease-standard outline-none',
+    'transition-[background-color,color,box-shadow] duration-short ease-standard outline-none',
     'focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
     'disabled:pointer-events-none disabled:opacity-40',
     '[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-[18px]',

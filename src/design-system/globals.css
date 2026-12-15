@@ -35,11 +35,12 @@
   --shadow-elevation-1: var(--ds-elevation-1);
   --shadow-elevation-3: var(--ds-elevation-3);
   --ease-standard: var(--ds-motion-easing-standard);
-  --animate-fade-in: ds-fade-in 150ms ease-out;
-  --animate-menu-in: ds-menu-in 150ms var(--ds-motion-easing-standard);
-  --animate-dialog-in: ds-dialog-in 200ms var(--ds-motion-easing-standard);
-  --animate-sheet-up: ds-sheet-up 250ms var(--ds-motion-easing-standard);
-  --animate-snack-in: ds-snack-in 200ms var(--ds-motion-easing-standard);
+  --ease-spring: var(--ds-motion-easing-spring);
+  --animate-fade-in: ds-fade-in var(--ds-motion-duration-short) var(--ds-motion-easing-standard);
+  --animate-menu-in: ds-menu-in var(--ds-motion-duration-short) var(--ds-motion-easing-standard);
+  --animate-dialog-in: ds-dialog-in var(--ds-motion-duration-medium) var(--ds-motion-easing-standard);
+  --animate-sheet-up: ds-sheet-up var(--ds-motion-duration-medium) var(--ds-motion-easing-standard);
+  --animate-snack-in: ds-snack-in var(--ds-motion-duration-medium) var(--ds-motion-easing-standard);
 
   @keyframes ds-fade-in { from { opacity: 0; } }
   @keyframes ds-menu-in { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
@@ -123,6 +124,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Durations by name, so components never write a number. Pair with ease-standard, or
+   ease-spring where a control snaps to a new position. See Motion in DESIGN.md. */
+@utility duration-short { transition-duration: var(--ds-motion-duration-short); }
+@utility duration-medium { transition-duration: var(--ds-motion-duration-medium); }
+@utility duration-long { transition-duration: var(--ds-motion-duration-long); }
+@utility duration-emphasis { transition-duration: var(--ds-motion-duration-emphasis); }
+@utility duration-reveal { transition-duration: var(--ds-motion-duration-reveal); }
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
@@ -185,7 +194,7 @@ body::before {
   width: 28px; height: 28px; border-radius: 9999px; pointer-events: none;
   background: color-mix(in oklab, var(--ds-palette-pink-navy) 22%, transparent);
   box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ds-palette-pink-paper) 70%, transparent);
-  opacity: 0; transition: opacity 150ms, scale 120ms;
+  opacity: 0; transition: opacity var(--ds-motion-duration-short), scale var(--ds-motion-duration-short);
 }
 .finger-dot[data-visible] { opacity: 1; }
 .finger-dot[data-pressed] { scale: 0.82; background: color-mix(in oklab, var(--ds-palette-pink-navy) 32%, transparent); }
@@ -264,7 +273,7 @@ body::before {
     inset 0 0 14px var(--ds-color-glass-glow),
     inset 0 1px 2px var(--ds-color-glass-glow-top),
     0 12px 26px -20px var(--ds-color-glass-shadow);
-  transition: transform 300ms cubic-bezier(0.34, 1.35, 0.64, 1), box-shadow 300ms ease;
+  transition: transform var(--ds-motion-duration-long) var(--ds-motion-easing-spring), box-shadow var(--ds-motion-duration-long) var(--ds-motion-easing-standard);
 }
 .ds-tiles [data-row]:hover, .glass-tile:hover {
   transform: translateY(-2px);
@@ -340,12 +349,14 @@ body::before {
 .check-draw path, .check-draw polyline, .check-draw circle {
   stroke-dasharray: 80;
   stroke-dashoffset: 80;
-  animation: check-draw 600ms cubic-bezier(.2, 0, 0, 1) forwards;
+  animation: check-draw var(--ds-motion-duration-emphasis) var(--ds-motion-easing-standard) forwards;
 }
-.check-draw circle { animation-delay: 0ms; }
-.check-draw path { animation-delay: 220ms; }
+.check-draw circle { animation-delay: 0s; }
+/* The tick starts a little under halfway through the ring, so the two read as one stroke.
+   Set as a fraction of the duration, so retiming the token retimes the stagger. */
+.check-draw path { animation-delay: calc(var(--ds-motion-duration-emphasis) * 0.45); }
 @keyframes check-draw { to { stroke-dashoffset: 0; } }
-.row-arrive { animation: row-arrive 700ms cubic-bezier(.2, 0, 0, 1); }
+.row-arrive { animation: row-arrive var(--ds-motion-duration-emphasis) var(--ds-motion-easing-standard); }
 @keyframes row-arrive {
   0% { background-color: color-mix(in oklab, var(--ds-color-success-container) 100%, transparent); }
   100% { background-color: transparent; }

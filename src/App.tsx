@@ -24,6 +24,16 @@ import { UNDETECTABLE, awaitingCredit, creditTotals, matchTransactions } from '.
 type Tab = 'now' | 'year' | 'settings'
 type Grouping = 'deadline' | 'category'
 
+/**
+ * What the sort control shows. "Sort by" lives in its accessible name instead: the heading
+ * beside it already says what is being sorted, and spelling it out on screen made a pill
+ * wide enough to compete with that heading.
+ */
+const GROUPING_LABEL: Record<Grouping, string> = {
+  deadline: 'By deadline',
+  category: 'By category',
+}
+
 interface Row {
   benefit: LiveBenefit
   period: ReturnType<typeof periodFor>
@@ -352,7 +362,7 @@ export default function App() {
                 aria-label={match.unclaimed.length > 0
                   ? `Settings, ${match.unclaimed.length} ${match.unclaimed.length === 1 ? 'credit' : 'credits'} to sort`
                   : 'Settings'}>
-                <SettingsIcon className="transition-transform duration-500 ease-[cubic-bezier(0.34,1.35,0.64,1)] group-hover:rotate-90 group-aria-[current=page]:rotate-90" />
+                <SettingsIcon className="transition-transform duration-emphasis ease-spring group-hover:rotate-90 group-aria-[current=page]:rotate-90" />
               </Button>
             )}
           </div>
@@ -440,10 +450,12 @@ export default function App() {
                   title={<span id="credits-title" tabIndex={-1} className="outline-none">Your credits</span>}
                   action={
                     <Select value={grouping} onValueChange={(v) => setGrouping(v as Grouping)}>
-                      <SelectTrigger className="w-auto" aria-label="Sort order"><SelectValue /></SelectTrigger>
+                      <SelectTrigger variant="quiet" className="w-auto" aria-label="Sort order">
+                        {GROUPING_LABEL[grouping]}
+                      </SelectTrigger>
                       <SelectContent align="end">
-                        <SelectItem value="deadline">Sort by deadline</SelectItem>
-                        <SelectItem value="category">Sort by category</SelectItem>
+                        <SelectItem value="deadline">By deadline</SelectItem>
+                        <SelectItem value="category">By category</SelectItem>
                       </SelectContent>
                     </Select>
                   }
@@ -600,7 +612,7 @@ export default function App() {
                 <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg text-text outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                   <span aria-hidden className="gem-icon"><Sparkles /></span>
                   <span className="flex-1 font-medium">How this app decides a credit is used</span>
-                  <ChevronDown aria-hidden className="size-5 shrink-0 text-text-secondary transition-transform duration-300 group-open:rotate-180" />
+                  <ChevronDown aria-hidden className="size-5 shrink-0 text-text-secondary transition-transform duration-long group-open:rotate-180" />
                 </summary>
                 <div className="mt-3 flex flex-col gap-3 pl-[52px] [&_p]:m-0">
                   <p>
