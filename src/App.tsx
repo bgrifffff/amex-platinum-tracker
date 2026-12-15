@@ -191,40 +191,26 @@ export default function App() {
     [bridge.txns, t.benefits, bridge.learned, bridge.dismissed],
   )
   /**
-   * The sync's triage queue, rendered in one place and positioned in two: at the top of
-   * Settings while it holds work, below the settings once all that is left is the refunds
-   * the matcher set aside, which are a record rather than a task.
-   *
-   * Which of the two is decided when Settings opens and held for the whole visit. Sorting
-   * the last credit flips `toSort`, and were the section to move on that, it would unmount
-   * under her hands and rebuild at the bottom of the page mid-task: focus dropped, scroll
-   * pointing at something else, the heading renaming itself as she reads it. So the page
-   * she is on keeps its order, and the new one is right the next time she opens it.
+   * The sync's triage queue: credits Amex posted that the matcher couldn't place, waiting on
+   * her. It opens Settings while it holds work and is not there otherwise. `openedWithWork`
+   * is frozen when the page opens, so sorting the last one resolves the section in place
+   * rather than pulling it out from under the tap that finished it.
    */
   const toSort = match.unclaimed.length > 0
-  const [sortAtTop, setSortAtTop] = useState(toSort)
+  const [openedWithWork, setOpenedWithWork] = useState(toSort)
   const latestToSort = useRef(toSort)
   useEffect(() => { latestToSort.current = toSort }, [toSort])
-  useEffect(() => { if (tab === 'settings') setSortAtTop(latestToSort.current) }, [tab])
+  useEffect(() => { if (tab === 'settings') setOpenedWithWork(latestToSort.current) }, [tab])
 
-  const sortSection = (sortAtTop || toSort || match.refunds.length > 0) && (
+  const sortSection = (openedWithWork || toSort) && (
     <section aria-labelledby="sec-sort">
-      <SectionHeader title={sortAtTop ? 'Credits to sort' : 'Money back'} id="sec-sort" />
-      {sortAtTop && !toSort && match.refunds.length === 0 ? (
-        /* She cleared the queue without leaving the page. Saying so where the list stood
-           beats the section vanishing out from under the last tap she made. */
+      <SectionHeader title="Credits to sort" id="sec-sort" />
+      {toSort ? (
+        <CreditsToSort match={match} benefits={t.benefits} teach={bridge.teach} dismiss={bridge.dismiss} />
+      ) : (
         <Surface variant="tonal" compact>
           <p className="m-0 text-body">Nothing left to sort.</p>
         </Surface>
-      ) : (
-        <CreditsToSort
-          match={match}
-          benefits={t.benefits}
-          teach={bridge.teach}
-          dismiss={bridge.dismiss}
-          undismiss={bridge.undismiss}
-          dismissed={bridge.dismissed}
-        />
       )}
     </section>
   )
@@ -602,7 +588,7 @@ export default function App() {
                   opens the page. Once they are sorted, what's left is the refunds it set
                   aside, which are a record rather than a task, so the section moves below
                   the settings instead of standing between her and them. */}
-              {sortAtTop && sortSection}
+              {sortSection}
               <Settings
                 state={t.state}
                 benefits={t.benefits}
@@ -636,9 +622,11 @@ export default function App() {
                   onUnlink={bridge.unlink}
                   onError={bridge.setError}
                   forget={bridge.forget}
+                  teach={bridge.teach}
+                  undismiss={bridge.undismiss}
+                  dismissed={bridge.dismissed}
                 />
               </section>
-              {!sortAtTop && sortSection}
               <details className="glass-tile group text-body text-text-secondary">
                 <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg text-text outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                   <span aria-hidden className="gem-icon"><Sparkles /></span>
