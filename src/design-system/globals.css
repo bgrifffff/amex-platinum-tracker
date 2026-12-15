@@ -377,6 +377,32 @@ body::before {
    Set as a fraction of the duration, so retiming the token retimes the stagger. */
 .check-draw path { animation-delay: calc(var(--ds-motion-duration-emphasis) * 0.45); }
 @keyframes check-draw { to { stroke-dashoffset: 0; } }
+/*
+ * A section with nothing left to say. It holds its answer long enough to be read, then
+ * folds away on its own: a heading for work that is finished is one more thing to scroll
+ * past, and clearing the last item shouldn't make the page shorter under her thumb while
+ * she is still reading why. The row collapses from 1fr to 0fr so the page closes the gap
+ * as it goes rather than snapping shut at the end. Reduced motion cuts the fade to nothing
+ * and the section is simply gone, which is the same answer told faster.
+ */
+.retiring {
+  display: grid;
+  grid-template-rows: 1fr;
+  /* `linear`, not `standard`. An easing curve shapes travel toward a destination, and this
+     has none: it is a thing ceasing to be there. On `standard` the opacity was below 0.6
+     within 60ms, which looks like a flinch. An even fade is the one that reads as slow. */
+  animation: ds-retire var(--ds-motion-duration-emphasis) linear forwards;
+}
+.retiring > * { overflow: hidden; }
+/* Two moves, not one. It dims while holding its place, and only once it has gone does the
+   page close the gap. Fading and collapsing together on `standard` put nearly all of both
+   in the first 150ms, which reads as a flinch rather than as something retiring. */
+@keyframes ds-retire {
+  0% { opacity: 1; grid-template-rows: 1fr; }
+  60% { opacity: 0; grid-template-rows: 1fr; }
+  100% { opacity: 0; grid-template-rows: 0fr; }
+}
+
 .row-arrive { animation: row-arrive var(--ds-motion-duration-emphasis) var(--ds-motion-easing-standard); }
 @keyframes row-arrive {
   0% { background-color: color-mix(in oklab, var(--ds-color-success-container) 100%, transparent); }

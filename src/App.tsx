@@ -6,6 +6,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Snackbar, StatTile,
   StatTiles, Surface, ThemeProvider,
 } from '@/design-system'
+import { motionDuration } from './design-system/lib/utils'
 import { DateField } from './components/DateField'
 import { SummaryHero } from './components/SummaryHero'
 import { StippleBackground } from './components/StippleBackground'
@@ -202,17 +203,41 @@ export default function App() {
   useEffect(() => { latestToSort.current = toSort }, [toSort])
   useEffect(() => { if (tab === 'settings') setOpenedWithWork(latestToSort.current) }, [tab])
 
-  const sortSection = (openedWithWork || toSort) && (
-    <section aria-labelledby="sec-sort">
-      <SectionHeader title="Credits to sort" id="sec-sort" />
-      {toSort ? (
-        <CreditsToSort match={match} benefits={t.benefits} teach={bridge.teach} dismiss={bridge.dismiss} />
-      ) : (
-        <Surface variant="tonal" compact>
-          <p className="m-0 text-body">Nothing left to sort.</p>
-        </Surface>
-      )}
-    </section>
+  /**
+   * Clearing the queue without leaving the page answers itself where the list stood, waits
+   * long enough to be read, and then retires. Saying nothing at all would pull the section
+   * out from under the tap that finished it; leaving it up would keep a heading for work
+   * that no longer exists.
+   */
+  const resolved = openedWithWork && !toSort
+  const [retiring, setRetiring] = useState(false)
+  const [retired, setRetired] = useState(false)
+  useEffect(() => {
+    if (!resolved) { setRetiring(false); setRetired(false); return }
+    const id = setTimeout(() => setRetiring(true), 3500)
+    return () => clearTimeout(id)
+  }, [resolved])
+  useEffect(() => {
+    if (!retiring) return
+    const id = setTimeout(() => setRetired(true), motionDuration('--ds-motion-duration-emphasis', 500))
+    return () => clearTimeout(id)
+  }, [retiring])
+
+  const sortSection = (openedWithWork || toSort) && !retired && (
+    <div className={retiring ? 'retiring' : undefined}>
+      <section aria-labelledby="sec-sort">
+        <SectionHeader title="Credits to sort" id="sec-sort" />
+        {toSort ? (
+          <CreditsToSort match={match} benefits={t.benefits} teach={bridge.teach} dismiss={bridge.dismiss} />
+        ) : (
+          /* Polite, not assertive: she is looking at the row she just cleared, and a live
+             region that interrupts to say the obvious is worse than silence. */
+          <Surface variant="tonal" compact>
+            <p className="m-0 text-body" role="status">Nothing left to sort.</p>
+          </Surface>
+        )}
+      </section>
+    </div>
   )
 
   const autoTotals = useMemo(() => creditTotals(match.credits), [match.credits])

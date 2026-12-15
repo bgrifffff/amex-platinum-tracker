@@ -157,6 +157,11 @@ or `ease-[...]`.
   0.01ms. Motion can emphasize a change; it can never be the only thing that reports one.
   Every state has to be legible in a still frame.
 
+One exception to the easing tokens: a thing that is simply ceasing to exist, like the sort
+queue retiring once it is empty, fades on `linear`. Easing shapes travel toward a
+destination and a disappearance has none, so a curve built for arrivals makes the fade look
+like a flinch.
+
 ## Writing in the UI
 
 - Sentence case everywhere. No all-caps labels, no exclamation marks.
