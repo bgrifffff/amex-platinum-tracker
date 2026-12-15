@@ -50,7 +50,7 @@ describe('periods the cardholder cannot use', () => {
 
   it('leaves everything else untouched', () => {
     const after = yearTotals(benefits, noClaims, 2026, NOW, OPENED, skipping('clear|2026'))
-    const expectedWithoutClear = 1364 - 219
+    const expectedWithoutClear = 1389.9 - 219
     expect(after.available).toBe(expectedWithoutClear)
   })
 

@@ -25,7 +25,7 @@ describe('enrollment', () => {
   it('treats credits needing no enrollment as enrolled from the start', () => {
     const always = live({}).filter((b) => b.enrolled && b.enabled)
     // Hotel and Uber Cash pay without any activation step.
-    expect(always.map((b) => b.id).sort()).toEqual(['hotel', 'uber-cash'])
+    expect(always.map((b) => b.id).sort()).toEqual(['hotel', 'uber-cash', 'walmart-plus'])
   })
 
   it('clears the flag once the cardholder confirms', () => {

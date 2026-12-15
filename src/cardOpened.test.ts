@@ -61,6 +61,7 @@ describe('yearTotals with an opening date', () => {
       25 * 2      // digital entertainment
       + 15 + 35   // Uber Cash, December pays the bonus
       + 25 * 2    // Equinox
+      + 12.95 * 2 // Walmart+
       + 100       // Resy, Q4
       + 75        // lululemon, Q4
       + 300       // hotel, Jul-Dec

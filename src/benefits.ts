@@ -134,7 +134,6 @@ export const BENEFITS: Benefit[] = [
     category: 'Shopping',
     enroll: false,
     confidence: 'verified',
-    retired: true,
   },
   {
     id: 'saks',
