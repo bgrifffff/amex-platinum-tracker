@@ -230,9 +230,30 @@ export function StippleBackground() {
       // Scene units: x across in screen heights, y up from the bottom, as in the shader.
       gl.uniform3f(uMouse, eased.x / canvas.height, 1 - eased.y / canvas.height, eased.on)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+
+      /*
+       * Look at what was actually drawn, once, before showing it.
+       *
+       * The program links and the colors read back fine, and in WKWebView this still
+       * sometimes renders solid black. Covering the page in black is the one outcome that
+       * makes the app unreadable rather than merely plain, and it is not worth chasing a
+       * driver through a simulator to find out why: the CSS scene underneath is the same
+       * artwork standing still, so where the canvas can't prove it drew the scene, it
+       * stands aside for it.
+       */
+      if (!checked) {
+        checked = true
+        const px = new Uint8Array(4)
+        gl.readPixels(canvas.width >> 1, canvas.height >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px)
+        if (px[0] + px[1] + px[2] < 24) {
+          cancelAnimationFrame(raf)
+          return
+        }
+        canvas.dataset.live = 'true'
+      }
     }
+    let checked = false
     raf = requestAnimationFrame(frame)
-    canvas.dataset.live = 'true'
 
     return () => {
       cancelAnimationFrame(raf)

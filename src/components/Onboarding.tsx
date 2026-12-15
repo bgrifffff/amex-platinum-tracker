@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AlertCircle } from 'lucide-react'
 import { Button, Field, InputWithPrefix, List, ListRow, Surface, Switch } from '@/design-system'
 import { DateField } from './DateField'
 import { LinkButton } from './Connection'
@@ -23,7 +24,7 @@ type Step = 'what' | 'card' | 'connect' | 'credits'
 const ORDER: Step[] = ['what', 'card', 'connect', 'credits']
 
 export function Onboarding({
-  benefits, annualFee, cardOpened, today, linked,
+  benefits, annualFee, cardOpened, today, linked, error,
   setAnnualFee, setCardOpened, setEnabled, onRefresh, onError, onDone,
 }: {
   benefits: LiveBenefit[]
@@ -32,6 +33,8 @@ export function Onboarding({
   today: Date
   /** True once a card is connected, which turns the connect step into a confirmation. */
   linked: boolean
+  /** Why connecting failed, if it did. Shown here because first run has nowhere else. */
+  error: string | null
   setAnnualFee: (fee: number) => void
   setCardOpened: (date: string | null) => void
   /** Turns a credit on or off for this cardholder. */
@@ -127,6 +130,14 @@ export function Onboarding({
                   : 'You sign in with Amex directly through Plaid. The app never sees your password, reads transactions only, and can never move money. Your credits stay on this device.'}
               </p>
             </Surface>
+            {/* Without this the button spins, gives up and says nothing, which on first run
+                leaves her guessing at a bridge that is unreachable or wants its code. */}
+            {!linked && error && (
+              <Surface role="alert" compact className="mt-4 flex items-start gap-3 text-body">
+                <AlertCircle className="mt-0.5 size-5 shrink-0 text-error" aria-hidden />
+                <span>{error}</span>
+              </Surface>
+            )}
             {!linked && (
               <p className="m-0 mt-4 text-body-sm text-text-secondary">
                 You can skip this and tick credits off by hand. Connecting later takes one tap in

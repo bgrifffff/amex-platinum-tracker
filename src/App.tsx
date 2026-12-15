@@ -384,6 +384,7 @@ export default function App() {
           cardOpened={t.state.cardOpened}
           today={now}
           linked={Boolean(bridge.status?.linked)}
+          error={bridge.error}
           setAnnualFee={t.setAnnualFee}
           setCardOpened={t.setCardOpened}
           setEnabled={(id, enabled) => t.setOverride(id, { enabled })}
