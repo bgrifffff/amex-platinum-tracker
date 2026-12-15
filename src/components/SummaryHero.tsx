@@ -35,8 +35,8 @@ function useCountUp(target: number) {
  * A ring that fills lilac to lavender toward the fee, like the dial in the reference, with a
  * white knob at its end. It stays in the theme's pinks when full, and only gains a glow.
  */
-function FeeRing({ pct, valueNow, size, stroke, label, boxStyle, children }:
-  { pct: number; valueNow?: number; size: number; stroke: number; label?: string; boxStyle?: CSSProperties; children?: ReactNode }) {
+function FeeRing({ pct, valueNow, size, stroke, label, boxStyle, className, children }:
+  { pct: number; valueNow?: number; size: number; stroke: number; label?: string; boxStyle?: CSSProperties; className?: string; children?: ReactNode }) {
   const id = useId()
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
@@ -49,7 +49,8 @@ function FeeRing({ pct, valueNow, size, stroke, label, boxStyle, children }:
     ? { role: 'progressbar', 'aria-valuenow': Math.round(valueNow ?? pct), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': label }
     : { 'aria-hidden': true }
   return (
-    <div className="relative shrink-0" style={boxStyle ?? { width: size, height: size }} {...a11y}>
+    <div className={`relative shrink-0${className ? ` ${className}` : ''}`}
+      style={boxStyle ?? { width: size, height: size }} {...a11y}>
       <svg width="100%" height="100%" viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
@@ -110,6 +111,22 @@ export function SummaryHero({ openCount, used, fee }: SummaryHeroProps) {
   const pct = Math.min(100, (amount / Math.max(1, fee)) * 100)
   const settled = Math.min(100, (used / Math.max(1, fee)) * 100)
   const covered = used >= fee
+
+  /**
+   * The one moment this card gets: the half second the ring closes on itself. It fires on
+   * the crossing only, so a visit that opens already covered is not met with a flourish for
+   * something she did last week. The ring keeps its glow either way; this is the arrival.
+   */
+  const [sealing, setSealing] = useState(false)
+  const wasCovered = useRef(covered)
+  useEffect(() => {
+    const crossed = covered && !wasCovered.current
+    wasCovered.current = covered
+    if (!crossed) return
+    setSealing(true)
+    const id = setTimeout(() => setSealing(false), motionDuration('--ds-motion-duration-emphasis', 500))
+    return () => clearTimeout(id)
+  }, [covered])
   const toGo = covered ? `Covered, ${fmtMoney(used - fee)} to spare` : `${fmtMoney(fee - used)} to go`
 
   const spacer = useRef<HTMLDivElement>(null)
@@ -207,6 +224,7 @@ export function SummaryHero({ openCount, used, fee }: SummaryHeroProps) {
               <div className="num text-label-sm text-text-secondary">{toGo}</div>
             </div>
             <FeeRing pct={pct} valueNow={settled} size={132} stroke={12} boxStyle={ringBox}
+              className={sealing ? 'hero-ring-seal' : undefined}
               label={`${Math.round(settled)} percent of the annual fee earned back`}>
               <div className="flex flex-col items-center" style={{ opacity: 'clamp(0, 1 - var(--p) * 2, 1)' }}>
                 <span className="num text-title-lg font-light leading-none">{Math.round(pct)}%</span>

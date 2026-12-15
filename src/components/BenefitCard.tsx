@@ -175,6 +175,7 @@ export function CreditRow({
   return (
     <>
       <ListRow
+        identity={benefit.id}
         leading={done && !skipped ? <Check /> : <CreditIcon />}
         title={benefit.name}
         muted={skipped}

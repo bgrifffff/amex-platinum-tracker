@@ -379,3 +379,23 @@ body::before {
   100% { background-color: transparent; }
 }
 
+/*
+ * A credit that changes state moves to another section, and the browser animates it there
+ * because the row carries a view-transition-name (see ListRow's `identity`). Named rows sit
+ * out of the root snapshot, so the page behind them cross-fades while each card travels.
+ * `long` is the token for something going somewhere.
+ */
+::view-transition-group(*) {
+  animation-duration: var(--ds-motion-duration-long);
+  animation-timing-function: var(--ds-motion-easing-standard);
+}
+
+/* The fee covered. The ring keeps hero-ring-glow afterwards; this is only the crossing,
+   half a second of the dial closing on itself, and it fires once. */
+.hero-ring-seal { animation: hero-seal var(--ds-motion-duration-emphasis) var(--ds-motion-easing-spring); }
+@keyframes hero-seal {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.055); }
+  100% { transform: scale(1); }
+}
+

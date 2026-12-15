@@ -41,6 +41,14 @@ export interface ListRowProps {
    * allowed on a tappable row, because reading it is not a second action.
    */
   meta?: ReactNode
+  /**
+   * A stable id for the thing this row is about, unique in the page. Two jobs, both of
+   * which need the row to be recognisable across a re-render: it is the hook the app uses
+   * to put keyboard focus back on a row that moved to another section, and it gives the
+   * row a view-transition-name, so a browser that supports them animates the row from
+   * where it used to be instead of cross-fading the whole list.
+   */
+  identity?: string
   /** Makes the whole row a button with a chevron, for rows that open a Sheet. */
   onClick?: (el: HTMLButtonElement) => void
   /**
@@ -70,8 +78,11 @@ const ROW = 'flex w-full items-center gap-3 rounded-sm bg-transparent px-2 py-3 
  * One settings or sync row. Tappable rows open a Sheet; never put a second action
  * inside a tappable row.
  */
-export function ListRow({ leading, title, subtitle, progress, trailing, meta, onClick, actionLabel, muted, asLabel, arrived, done }: ListRowProps) {
+export function ListRow({ leading, title, subtitle, progress, trailing, meta, onClick, actionLabel, muted, asLabel, arrived, done, identity }: ListRowProps) {
   const hintId = useId()
+  // Prefixed because a view-transition-name is a custom ident: an id starting with a digit
+  // is not one, and the browser drops the whole name rather than complaining.
+  const named = identity ? { 'data-card': identity, style: { viewTransitionName: `row-${identity}` } } : {}
   const lead = leading ? (
     <span data-leading className={cn('flex size-5 shrink-0 items-center justify-center [&_svg]:size-5', muted && 'opacity-50 saturate-50')} aria-hidden>{leading}</span>
   ) : null
@@ -88,7 +99,7 @@ export function ListRow({ leading, title, subtitle, progress, trailing, meta, on
     return (
       // The list item is a wrapper: a button or label can't take the listitem role itself.
       <div role="listitem" className="contents">
-      <button type="button" data-row aria-describedby={actionLabel ? hintId : undefined} data-done={done || undefined} onClick={(e) => onClick(e.currentTarget)}
+      <button type="button" data-row {...named} aria-describedby={actionLabel ? hintId : undefined} data-done={done || undefined} onClick={(e) => onClick(e.currentTarget)}
         className={cn(ROW, arrived && 'row-arrive', 'transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand')}>
         {lead}
         {body}
@@ -102,7 +113,7 @@ export function ListRow({ leading, title, subtitle, progress, trailing, meta, on
   const Tag = asLabel ? 'label' : 'div'
   return (
     <div role="listitem" className="contents">
-      <Tag data-row className={cn(ROW, asLabel && 'cursor-pointer')}>
+      <Tag data-row {...named} className={cn(ROW, asLabel && 'cursor-pointer')}>
         {lead}
         {body}
         {meta && <div className="shrink-0 text-right">{meta}</div>}
