@@ -189,7 +189,7 @@ export function Settings({
 
       <Section
         title="Your card"
-        intro="Your opening date decides which periods were ever yours, so credits that closed before it aren’t counted against you. The fee is what your credits are measured against."
+        intro="Credits that closed before your opening date aren’t counted against you."
       >
         <div className="mt-4 flex flex-wrap gap-4">
           <Field label="Card opened" htmlFor="card-opened">
@@ -224,7 +224,7 @@ export function Settings({
 
       <Section
         title="Credits and amounts"
-        intro="Amounts come from public 2026 write-ups, and a few disagreed. Your statement is the authority, so tap a credit to correct its amount or turn it off."
+        intro="These amounts came from published guides, so check them against your statement. Tap a credit to change its amount or stop tracking it."
       >
         <List className="mt-3">
           {benefits.map((b) => (
@@ -245,7 +245,7 @@ export function Settings({
 
       <Section
         title="Multi-year credits"
-        intro="These don’t reset every year, so they don’t count toward the annual fee. Tap one to record the year you last used it."
+        intro="These don’t reset every year, so they don’t count toward the fee. Tap one to record when you last used it."
       >
         <List className="mt-3">
           {oneOffs.map((o) => {
@@ -273,7 +273,7 @@ export function Settings({
 
       <Section
         title="Your data"
-        intro="Everything is stored in this browser and never leaves your machine. Clearing site data erases it, so export a backup if you want to keep your history."
+        intro="Everything stays in this browser. Clearing site data erases it, so export a backup."
       >
         <div className="mt-4 flex flex-wrap gap-2">
           <Button variant="tonal" onClick={exportJson}>Export a backup</Button>
@@ -302,10 +302,8 @@ export function Settings({
         title={editingBenefit?.name ?? ''}
         returnFocusTo={opener.current}
         description={editingBenefit && <>
-          {fmtMoney(annualValue(editingBenefit))} a year.{' '}
-          {editingBenefit.confidence === 'check'
-            ? 'Sources disagreed on this amount, so check it against your statement.'
-            : 'You can undo any change after you close this.'}
+          {fmtMoney(annualValue(editingBenefit))} a year.
+          {editingBenefit.confidence === 'check' && 'Sources disagreed, so check your statement.'}
         </>}
         secondaryAction={editingBenefit && (editingBenefit.edited || state.overrides[editingBenefit.id]) && (
           <Button variant="text" size="large" className="-ml-3"
@@ -380,8 +378,7 @@ export function Settings({
         title={editingOneOffItem?.name ?? ''}
         returnFocusTo={opener.current}
         description={editingOneOffItem && <>
-          {fmtMoney(editingOneOffItem.amount)} every {editingOneOffItem.everyYears} years. Enter the
-          year you last used it, or leave it blank if you never have.
+          {fmtMoney(editingOneOffItem.amount)} every {editingOneOffItem.everyYears} years.
         </>}
         secondaryAction={yearDraft !== '' && (
           <Button variant="text" size="large" className="-ml-3" onClick={() => setYearDraft('')}>
@@ -413,9 +410,9 @@ export function Settings({
         <AlertDialogContent>
           <AlertDialogTitle>Restore this backup?</AlertDialogTitle>
           <AlertDialogDescription>
-            It replaces everything in the app now, including your {Object.keys(state.claims).length} logged
-            credits, amounts and settings, with the {Object.keys(pending?.claims ?? {}).length} from the file.
-            You can undo this right after.
+            Replaces your {Object.keys(state.claims).length} logged credits with the
+            {' '}{Object.keys(pending?.claims ?? {}).length} in this file, along with your amounts and
+            settings. You can undo this right after.
           </AlertDialogDescription>
           <AlertDialogFooter>
             <AlertDialogCancel asChild><Button variant="text" size="large">Cancel</Button></AlertDialogCancel>
@@ -430,8 +427,8 @@ export function Settings({
         <AlertDialogContent>
           <AlertDialogTitle>Clear what you logged in {year}?</AlertDialogTitle>
           <AlertDialogDescription>
-            Credits Plaid found on your statement stay, and so do your amounts and settings. You can
-            undo this right after.
+            Credits found on your statement stay, and so do your amounts and settings. You can undo
+            this right after.
           </AlertDialogDescription>
           <AlertDialogFooter>
             <AlertDialogCancel asChild><Button variant="text" size="large">Cancel</Button></AlertDialogCancel>

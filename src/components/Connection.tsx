@@ -303,8 +303,8 @@ export function CreditsToSort({ match, benefits, teach, dismiss, undismiss, dism
           {showRefunds && (
             <>
               <p className="m-0 mt-1 mb-2 text-body-sm text-text-secondary">
-                Money back that reads as a merchant refund rather than a benefit credit, so it
-                isn&rsquo;t counted. Assign one if the app read it wrong.
+                These read as merchant refunds, not benefit credits, so they aren&rsquo;t counted.
+                Assign one if that&rsquo;s wrong.
               </p>
               <List>
                 {match.refunds.slice(0, 20).map((t) => (

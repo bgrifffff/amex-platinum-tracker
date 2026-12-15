@@ -190,6 +190,45 @@ export default function App() {
     () => matchTransactions(bridge.txns, t.benefits, bridge.learned, bridge.dismissed),
     [bridge.txns, t.benefits, bridge.learned, bridge.dismissed],
   )
+  /**
+   * The sync's triage queue, rendered in one place and positioned in two: at the top of
+   * Settings while it holds work, below the settings once all that is left is the refunds
+   * the matcher set aside, which are a record rather than a task.
+   *
+   * Which of the two is decided when Settings opens and held for the whole visit. Sorting
+   * the last credit flips `toSort`, and were the section to move on that, it would unmount
+   * under her hands and rebuild at the bottom of the page mid-task: focus dropped, scroll
+   * pointing at something else, the heading renaming itself as she reads it. So the page
+   * she is on keeps its order, and the new one is right the next time she opens it.
+   */
+  const toSort = match.unclaimed.length > 0
+  const [sortAtTop, setSortAtTop] = useState(toSort)
+  const latestToSort = useRef(toSort)
+  useEffect(() => { latestToSort.current = toSort }, [toSort])
+  useEffect(() => { if (tab === 'settings') setSortAtTop(latestToSort.current) }, [tab])
+
+  const sortSection = (sortAtTop || toSort || match.refunds.length > 0) && (
+    <section aria-labelledby="sec-sort">
+      <SectionHeader title={sortAtTop ? 'Credits to sort' : 'Money back'} id="sec-sort" />
+      {sortAtTop && !toSort && match.refunds.length === 0 ? (
+        /* She cleared the queue without leaving the page. Saying so where the list stood
+           beats the section vanishing out from under the last tap she made. */
+        <Surface variant="tonal" compact>
+          <p className="m-0 text-body">Nothing left to sort.</p>
+        </Surface>
+      ) : (
+        <CreditsToSort
+          match={match}
+          benefits={t.benefits}
+          teach={bridge.teach}
+          dismiss={bridge.dismiss}
+          undismiss={bridge.undismiss}
+          dismissed={bridge.dismissed}
+        />
+      )}
+    </section>
+  )
+
   const autoTotals = useMemo(() => creditTotals(match.credits), [match.credits])
   const awaiting = useMemo(() => awaitingCredit(match), [match])
 
@@ -437,7 +476,7 @@ export default function App() {
               {match.unclaimed.length > 0 && (
                 <Surface variant="tonal" compact className="flex flex-wrap items-center justify-between gap-3">
                   <span className="text-body">
-                    {match.unclaimed.length} {match.unclaimed.length === 1 ? 'credit' : 'credits'} from your last sync {match.unclaimed.length === 1 ? 'needs' : 'need'} sorting.
+                    {match.unclaimed.length} {match.unclaimed.length === 1 ? 'credit needs' : 'credits need'} sorting.
                   </span>
                   <Button variant="outlined" size="small" onClick={() => {
                     setTab('settings')
@@ -555,24 +594,11 @@ export default function App() {
 
           {tab === 'settings' && (
             <div className="flex flex-col gap-8">
-              {/* Also shown when the queue is empty but refunds were set aside, so
-                  nothing the sync classified is hidden from view. */}
-              {(match.unclaimed.length > 0 || match.refunds.length > 0) && (
-                <section aria-labelledby="sec-sort">
-                  <SectionHeader
-                    title={match.unclaimed.length > 0 ? 'Credits to sort' : 'Money back'}
-                    id="sec-sort"
-                  />
-                  <CreditsToSort
-                    match={match}
-                    benefits={t.benefits}
-                    teach={bridge.teach}
-                    dismiss={bridge.dismiss}
-                    undismiss={bridge.undismiss}
-                    dismissed={bridge.dismissed}
-                  />
-                </section>
-              )}
+              {/* Work first, settings second: while the sync has left credits to sort, this
+                  opens the page. Once they are sorted, what's left is the refunds it set
+                  aside, which are a record rather than a task, so the section moves below
+                  the settings instead of standing between her and them. */}
+              {sortAtTop && sortSection}
               <Settings
                 state={t.state}
                 benefits={t.benefits}
@@ -608,6 +634,7 @@ export default function App() {
                   forget={bridge.forget}
                 />
               </section>
+              {!sortAtTop && sortSection}
               <details className="glass-tile group text-body text-text-secondary">
                 <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg text-text outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                   <span aria-hidden className="gem-icon"><Sparkles /></span>
