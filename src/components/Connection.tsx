@@ -3,12 +3,82 @@ import { AlertCircle } from 'lucide-react'
 import { usePlaidLink } from 'react-plaid-link'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogTitle, AlertDialogTrigger, Button, Chip, List, ListRow, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Surface,
+  AlertDialogFooter, AlertDialogTitle, AlertDialogTrigger, Button, Chip, Field, Input, List, ListRow, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Surface,
 } from '@/design-system'
-import { createLinkToken, exchangePublicToken, type BridgeStatus } from '../plaid'
+import {
+  createLinkToken, exchangePublicToken, loadBridgeConfig, saveBridgeConfig, type BridgeStatus,
+} from '../plaid'
 import { UNDETECTABLE, type LearnedRule, type MatchResult, type Txn } from '../matching'
 import { fmtMoney, shortDate, shortIsoDate } from '../periods'
 import type { LiveBenefit } from '../store'
+
+/**
+ * The bridge's address and access code, kept on the device.
+ *
+ * Neither can be fixed when the app is built. The address changes whenever the bridge
+ * moves, and the code reads a real statement, so it belongs in the phone's own storage
+ * rather than in a bundle that can be copied off the phone.
+ */
+function BridgeSettings({ onSaved }: { onSaved: () => void }) {
+  const [draft, setDraft] = useState(loadBridgeConfig)
+  const [saved, setSaved] = useState(false)
+
+  function commit(e: React.FormEvent) {
+    e.preventDefault()
+    saveBridgeConfig(draft)
+    setSaved(true)
+    onSaved()
+  }
+
+  function edit(patch: Partial<typeof draft>) {
+    setDraft({ ...draft, ...patch })
+    setSaved(false)
+  }
+
+  return (
+    <form onSubmit={commit} className="flex flex-col gap-3">
+      <Field
+        label="Bridge address"
+        htmlFor="bridge-url"
+        hint="Empty means the server running on this machine."
+      >
+        <Input
+          id="bridge-url"
+          type="url"
+          inputMode="url"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          placeholder="https://benefits-bridge.fly.dev"
+          value={draft.url}
+          onChange={(e) => edit({ url: e.target.value })}
+        />
+      </Field>
+      <Field
+        label="Access code"
+        htmlFor="bridge-token"
+        hint="The BRIDGE_TOKEN the bridge was started with."
+      >
+        <Input
+          id="bridge-token"
+          type="password"
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          value={draft.token}
+          onChange={(e) => edit({ token: e.target.value })}
+        />
+      </Field>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit">Save and reconnect</Button>
+        {saved && (
+          <span role="status" className="text-body text-text-secondary">Saved.</span>
+        )}
+      </div>
+    </form>
+  )
+}
 
 export function LinkButton({ onLinked, onError, label }: {
   onLinked: () => void
@@ -184,10 +254,14 @@ export function Connection({
         {online === false ? (
           <>
             <p className={`${P} mb-3`}>
-              Syncing needs the local Plaid server, which isn&rsquo;t running. Start it with{' '}
-              <Code>npm run server</Code>. SETUP.md covers the keys it needs.
+              Syncing needs the Plaid bridge, and the app can&rsquo;t reach it. When the bridge runs
+              on this machine, start it with <Code>npm run server</Code>; SETUP.md covers the keys it
+              needs. When it runs anywhere else, give its address and access code here.
             </p>
-            <Button onClick={onRefresh}>Check again</Button>
+            <BridgeSettings onSaved={onRefresh} />
+            <div className="mt-3">
+              <Button variant="text" onClick={onRefresh}>Check again</Button>
+            </div>
           </>
         ) : !status ? (
           <p className={P}>Checking&hellip;</p>
@@ -233,6 +307,19 @@ export function Connection({
               </AlertDialog>
             </div>
           </>
+        )}
+
+        {/* Reachable already, so this is plumbing she needs once and then not again:
+            findable when the bridge moves, out of the way the rest of the time. */}
+        {online !== false && (
+          <details className="group mt-4 border-t border-outline-variant pt-3">
+            <summary className="cursor-pointer list-none text-body text-text-secondary outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+              Where the bridge lives
+            </summary>
+            <div className="mt-3">
+              <BridgeSettings onSaved={onRefresh} />
+            </div>
+          </details>
         )}
       </Surface>
 

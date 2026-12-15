@@ -13,23 +13,59 @@ export interface BridgeStatus {
 const LEARNED_KEY = 'amex-platinum-tracker.learned'
 const DISMISSED_KEY = 'amex-platinum-tracker.dismissed'
 
+const BRIDGE_KEY = 'amex-platinum-tracker.bridge'
+
 /**
- * Where the Plaid bridge lives.
+ * Where the Plaid bridge lives, and the code that gets in.
  *
- * On the web this is empty, so `/api/status` stays a same-origin path and Vite's dev proxy
- * (or whatever serves the built site) forwards it. A packaged app has no proxy and no server
- * of its own: it loads from `capacitor://localhost`, where a relative `/api` resolves to the
- * app bundle and finds nothing. There it needs the bridge's full address, which is also the
- * thing that has to change when the bridge stops being a process on one laptop.
+ * On the web the address is empty, so `/api/status` stays a same-origin path and Vite's dev
+ * proxy forwards it. A packaged app has no proxy and no server of its own: it loads from
+ * `capacitor://localhost`, where a relative `/api` resolves to the app bundle and finds
+ * nothing. There it needs the bridge's full address.
  *
- * Set `VITE_API_BASE` at build time, with no trailing slash.
+ * Both are settable in Settings rather than fixed at build time. The address has to change
+ * whenever the bridge moves, and the access code must never be baked into the bundle: a
+ * build is a file that can be copied off a phone, and this code reads a real statement.
+ * `VITE_API_BASE` still supplies the address a fresh install starts with.
  */
-const API_BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '')
+export interface BridgeConfig {
+  url: string
+  token: string
+}
+
+export function loadBridgeConfig(): BridgeConfig {
+  const fallback = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '')
+  try {
+    const raw = localStorage.getItem(BRIDGE_KEY)
+    if (!raw) return { url: fallback, token: '' }
+    const parsed = JSON.parse(raw) as Partial<BridgeConfig>
+    return {
+      url: (parsed.url ?? fallback).replace(/\/$/, ''),
+      token: parsed.token ?? '',
+    }
+  } catch {
+    return { url: fallback, token: '' }
+  }
+}
+
+export function saveBridgeConfig(config: BridgeConfig): void {
+  const clean = { url: config.url.trim().replace(/\/$/, ''), token: config.token.trim() }
+  try {
+    localStorage.setItem(BRIDGE_KEY, JSON.stringify(clean))
+  } catch {
+    /* Private browsing and the like. The address falls back to the build's own. */
+  }
+}
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
+  const { url, token } = loadBridgeConfig()
+  const res = await fetch(`${url}${path}`, {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(init?.headers ?? {}),
+    },
   })
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))

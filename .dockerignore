@@ -1,0 +1,16 @@
+# Only server/ and the lockfile belong in the image.
+node_modules
+dist
+dist-demo
+storybook-static
+ios
+src
+public
+data
+.env
+.env.*
+.git
+.github
+.storybook
+scripts
+*.md

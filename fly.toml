@@ -1,0 +1,37 @@
+# The Plaid bridge. `fly launch --copy-config` keeps these settings and asks for a name.
+app = "platinum-benefits-bridge"
+primary_region = "iad"
+
+[build]
+
+[env]
+  HOST = "0.0.0.0"
+  PORT = "8080"
+  DATA_DIR = "/data"
+  PLAID_ENV = "production"
+
+[http_service]
+  internal_port = 8080
+  # Plaid access tokens and a real statement: never served over plain http.
+  force_https = true
+  # One person checking a card a few times a day doesn't need a machine running all night.
+  # It wakes on the first request, which costs a second or two on the first sync of the day.
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.http_options.response.headers]
+    # Nothing here is a page, and none of it should ever be cached by anything in between.
+    Cache-Control = "no-store"
+
+  [[http_service.checks]]
+    path = "/api/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+
+# The linked item, its sync cursor and the transactions seen so far. Without this volume
+# every deploy would ask her to link American Express again.
+[mounts]
+  source = "benefits_data"
+  destination = "/data"

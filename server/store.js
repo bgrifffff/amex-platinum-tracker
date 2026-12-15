@@ -3,7 +3,12 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const DATA_DIR = join(here, '..', 'data')
+/**
+ * Where the linked item and its transactions live. A hosted box keeps this on a mounted
+ * volume, which is the difference between surviving a redeploy and asking her to link her
+ * Amex again every time the bridge ships. Locally it stays in the repo's gitignored data/.
+ */
+const DATA_DIR = process.env.DATA_DIR || join(here, '..', 'data')
 const FILE = join(DATA_DIR, 'store.json')
 
 const EMPTY = {

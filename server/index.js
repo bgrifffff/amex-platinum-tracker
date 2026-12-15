@@ -1,10 +1,29 @@
 import 'dotenv/config'
+import { timingSafeEqual } from 'node:crypto'
 import express from 'express'
 import cors from 'cors'
 import { PlaidClient, PlaidEnvironment, PlaidError } from 'plaid'
 import { load, save, update } from './store.js'
 
 const PORT = Number(process.env.PORT || 5274)
+/**
+ * Loopback by default, so the bridge a laptop runs is reachable only from that laptop.
+ * A host sets HOST=0.0.0.0 to publish it, which is also what turns the shared secret
+ * below from optional into mandatory.
+ */
+const HOST = process.env.HOST || '127.0.0.1'
+const LOOPBACK = ['127.0.0.1', 'localhost', '::1'].includes(HOST)
+/**
+ * The shared secret the app sends back as a bearer token.
+ *
+ * Every route here reads or changes a real Amex statement, and CORS does not protect any
+ * of them: it is a rule browsers keep, and anything that is not a browser ignores it
+ * outright. Reachable from the internet without this, /api/transactions hands her whole
+ * transaction history to whoever finds the URL. So a published bridge refuses to start
+ * without one, and a loopback bridge, which the operating system already keeps to this
+ * machine, may run without.
+ */
+const TOKEN = process.env.BRIDGE_TOKEN || ''
 const ENV_NAME = (process.env.PLAID_ENV || 'sandbox').toLowerCase()
 const CLIENT_ID = process.env.PLAID_CLIENT_ID
 const SECRET = process.env.PLAID_SECRET
@@ -19,6 +38,13 @@ if (!CLIENT_ID || !SECRET) {
   console.error('\nMissing PLAID_CLIENT_ID or PLAID_SECRET.')
   console.error('Copy .env.example to .env and add your keys from dashboard.plaid.com.')
   console.error('See SETUP.md for the walkthrough.\n')
+  process.exit(1)
+}
+
+if (!TOKEN && !LOOPBACK) {
+  console.error(`\nBRIDGE_TOKEN is required to listen on ${HOST}.`)
+  console.error('Without it every request is trusted, and /api/transactions is a real')
+  console.error('statement. Generate one with:  openssl rand -base64 32\n')
   process.exit(1)
 }
 
@@ -43,9 +69,29 @@ app.use(cors({
     'http://127.0.0.1:5273',
     'capacitor://localhost',
     'ionic://localhost',
+    ...(process.env.ALLOWED_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean),
   ],
+  allowedHeaders: ['Content-Type', 'Authorization'],
 }))
 app.use(express.json())
+
+/** Compares without leaking, through timing, how much of the token was right. */
+function sameToken(given) {
+  const a = Buffer.from(given)
+  const b = Buffer.from(TOKEN)
+  return a.length === b.length && timingSafeEqual(a, b)
+}
+
+// Everything below the health check needs the secret, when one is configured.
+app.get('/api/health', (_req, res) => res.json({ ok: true }))
+
+app.use('/api', (req, res, next) => {
+  if (!TOKEN) return next()
+  const header = req.get('authorization') ?? ''
+  const given = header.startsWith('Bearer ') ? header.slice(7) : ''
+  if (given && sameToken(given)) return next()
+  res.status(401).json({ error: 'This bridge needs its access code.' })
+})
 
 function fail(res, err, where) {
   const body = err instanceof PlaidError ? err.body : undefined
@@ -164,6 +210,8 @@ app.post('/api/unlink', async (_req, res) => {
   res.json({ ok: true })
 })
 
-app.listen(PORT, () => {
-  console.log(`Plaid bridge on http://localhost:${PORT} (env: ${ENV_NAME})`)
+app.listen(PORT, HOST, () => {
+  const where = LOOPBACK ? `http://localhost:${PORT}` : `${HOST}:${PORT}`
+  const guard = TOKEN ? 'access code required' : 'no access code, loopback only'
+  console.log(`Plaid bridge on ${where} (env: ${ENV_NAME}, ${guard})`)
 })
