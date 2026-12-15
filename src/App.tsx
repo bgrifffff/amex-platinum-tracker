@@ -363,7 +363,10 @@ export default function App() {
       <StippleBackground />
       {/* Gutters follow DESIGN.md: 16px on phones, 24px from 640px up. */}
       <main className="glass-panel mx-auto mt-16 mb-10 w-[calc(100%-32px)] max-w-[840px] px-4 pt-5 pb-24 min-[640px]:mt-20 min-[640px]:mb-12 min-[640px]:w-[calc(100%-48px)] min-[640px]:px-7 min-[640px]:pt-7">
-        <header className="mb-5 flex items-center justify-between gap-3">
+        {/* One height for every view. The Now header carries a title and the date, a sub-page
+            carries a back arrow and a title, and left to themselves they differ by 8px, so
+            everything below them shifted on the way in and back again on the way out. */}
+        <header className="mb-5 flex min-h-12 items-center justify-between gap-3">
           {tab === 'now' ? (
             <div className="min-w-0">
               <h1 className="m-0 text-title-lg font-medium tracking-[-0.01em]">Platinum Benefits</h1>
